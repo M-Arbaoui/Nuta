@@ -10,7 +10,7 @@ interface UiState {
   /** The full-screen player: artwork, controls and lyrics over the artwork's mesh (report §7). */
   fullScreen: boolean;
   setFullScreen: (open: boolean) => void;
-  /** The sidebar as a drawer, below 484px where it's otherwise hidden. */
+  /** The sidebar as a drawer: hidden until a top bar's menu button opens it. */
   drawerOpen: boolean;
   setDrawerOpen: (open: boolean) => void;
   /** The extension install banner, dismissed for this tab only. */
