@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-/** The day's three accent moods: gold mornings, violet days, blue nights. */
+/** The day's three accent moods: sky-blue mornings, violet days, deep-blue nights. */
 export type Daypart = 'morning' | 'evening' | 'night';
 
 export function daypartFor(date: Date = new Date()): Daypart {
@@ -17,7 +17,10 @@ export function daypartFor(date: Date = new Date()): Daypart {
 export function useDaypartAccent(): void {
   useEffect(() => {
     const apply = () => {
-      document.documentElement.dataset.daypart = daypartFor();
+      const part = daypartFor();
+      document.documentElement.dataset.daypart = part;
+      const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"][type="image/svg+xml"]');
+      if (icon) icon.href = `/favicon-${part}.svg`;
     };
     apply();
     const id = setInterval(apply, 60_000);

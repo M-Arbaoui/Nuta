@@ -6,6 +6,7 @@
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0e0e18" />
     <title>Nuta</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -14,11 +15,27 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..800&family=Nunito:wght@900&display=swap"
     />
+      <script>
+      // Pre-paint accent so the splash already has the right colours.
+      (function () {
+        var h = new Date().getHours();
+        document.documentElement.dataset.daypart = h >= 5 && h < 12 ? 'morning' : h >= 20 || h < 5 ? 'night' : 'evening';
+      })();
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div id="nuta-splash" style="position:fixed;inset:0;display:grid;place-items:center;background:#0e0e18">
+      <span style="display:inline-flex;align-items:flex-end;height:72px;gap:3px">
+        <svg viewBox="8 12 248 198" height="72" width="90" style="display:block;overflow:visible" fill="none" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(-40 0)"><path d="M71 200 L66 110 C65 80 90 62 118 72 C150 85 175 130 200 142 C225 152 245 130 240 100 L229 25" stroke="var(--nuta-n-1)"/></g>
+          <g transform="translate(-20 0)"><path d="M71 200 L66 110 C65 80 90 62 118 72 C150 85 175 130 200 142 C225 152 245 130 240 100 L229 25" stroke="var(--nuta-n-2)"/></g>
+          <g><path d="M71 200 L66 110 C65 80 90 62 118 72 C150 85 175 130 200 142 C225 152 245 130 240 100 L229 25" stroke="var(--nuta-n-3)"/></g>
+        </svg>
+        <span style="font:900 62px/0.8 'Nunito',system-ui,sans-serif;letter-spacing:-0.02em;color:#fff;padding-bottom:4px">uta</span>
+      </span>
+    </div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

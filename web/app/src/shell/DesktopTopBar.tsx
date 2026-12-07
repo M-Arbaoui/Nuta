@@ -1,7 +1,7 @@
 import { Menu } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router';
 import { PrefetchLink } from '@/components/PrefetchLink';
-import { LogoMark } from '@/components/icons/LogoMark';
+import { Wordmark } from '@/components/icons/LogoMark';
 import { SearchField } from '@/components/music/SearchField';
 import { useUi } from '@/state/ui';
 import { AccountButton } from './AccountButton';
@@ -28,8 +28,7 @@ export function DesktopTopBar() {
         <Menu size={20} strokeWidth={2} />
       </button>
       <PrefetchLink to="/home" className="inline-flex items-center gap-1.5 type-[700_16px/20px]" aria-label="Nuta, Home">
-        <LogoMark size={20} />
-        <span>Nuta</span>
+        <Wordmark height={24} />
       </PrefetchLink>
       <div className="flex min-w-0 justify-center">
         {!onSearchPage && (

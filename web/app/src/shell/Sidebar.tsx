@@ -1,7 +1,7 @@
 import { ArrowUpRight, ListMusic, Settings, X } from 'lucide-react';
 import { MdOutlineExtension } from 'react-icons/md';
 import { PrefetchLink, PrefetchNavLink } from '@/components/PrefetchLink';
-import { LogoMark } from '@/components/icons/LogoMark';
+import { Wordmark } from '@/components/icons/LogoMark';
 import {
   AlbumsIcon,
   AllPlaylistsIcon,
@@ -146,7 +146,6 @@ export function Sidebar() {
   const spotifySignedIn = useSpotifySignedIn();
   const close = () => setDrawerOpen(false);
   // The mark pulses while something plays (the "dancing logo").
-  const playing = usePlayer((s) => s.status === 'playing');
 
   return (
     <>
@@ -157,9 +156,7 @@ export function Sidebar() {
       >
         <div className="mt-2 ml-2 flex h-18 items-center justify-between pr-3 pl-5">
           <PrefetchLink to="/home" className="inline-flex items-center gap-2 rounded-[6px]" aria-label="Nuta, Home" onClick={close}>
-            {/* Transparent PNG; its tint follows the time of day (LogoMark). */}
-            <LogoMark size={22} className={playing ? 'nuta-logo-dance' : undefined} />
-            <span className="type-[700_19px/24px] tracking-[-0.01em]">Nuta</span>
+            <Wordmark height={28} />
           </PrefetchLink>
           <button className="grid size-8 place-items-center rounded-full text-secondary hover:bg-quinary hover:text-primary" aria-label="Close menu" onClick={close}>
             <X size={18} strokeWidth={2.2} />

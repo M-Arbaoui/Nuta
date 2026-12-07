@@ -403,31 +403,50 @@
   }
 }
 
-/* The sidebar mark pulses while music plays; still when paused, and never
- * for people who prefer reduced motion. */
-@keyframes nuta-logo-dance {
+/* The N of the logo rides the beat while music plays: its three ribbons move
+ * up and down about 80 ms apart, so a ripple passes through the letter. Still
+ * when paused, never for people who prefer reduced motion. "uta" never moves. */
+@keyframes nuta-n-wave {
   0%,
   100% {
-    transform: scaleY(1);
+    transform: translateY(0);
   }
-  30% {
-    transform: scaleY(0.86);
+  35% {
+    transform: translateY(-9px);
   }
-  55% {
-    transform: scaleY(1.08);
-  }
-  75% {
-    transform: scaleY(0.94);
+  70% {
+    transform: translateY(5px);
   }
 }
 
-.nuta-logo-dance {
-  animation: nuta-logo-dance 0.9s ease-in-out infinite;
-  transform-origin: bottom center;
+.nuta-n-play path {
+  animation: nuta-n-wave 0.9s ease-in-out infinite;
+}
+
+.nuta-n-play g:nth-child(2) path {
+  animation-delay: 80ms;
+}
+
+.nuta-n-play g:nth-child(3) path {
+  animation-delay: 160ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nuta-logo-dance {
+  .nuta-n-play path {
     animation: none;
   }
+}
+
+/* "uta" of the wordmark: still, white, set tight against the N. */
+.nuta-wordmark-text {
+  font-family: 'Nunito', 'DM Sans', system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+/* Header polish: an accent hairline under the glass bar. */
+header.glass-material {
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, rgba(var(--keyColor-rgb), 0.55), transparent) 1;
 }
