@@ -9,6 +9,7 @@ import { PrefetchLink } from '@/components/PrefetchLink';
 import { config } from '@/config';
 import { useExtension } from '@/extension/useExtension';
 import { useDaypartAccent } from '@/lib/daypart';
+import { useScrollRestoration } from '@/lib/useScrollRestoration';
 import { isMobileBrowser } from '@/lib/platform';
 import { useUi } from '@/state/ui';
 import { useKeyboardShortcuts } from './useKeyboardShortcuts';
@@ -34,6 +35,7 @@ export function AppShell() {
   useDiscordPresence();
   // Time-of-day accent: re-tints the key-colour tokens app-wide (tokens.css).
   useDaypartAccent();
+  useScrollRestoration();
   // Listen Together: pick a party back up after a reload, and keep the player in step with it.
   useEffect(() => {
     resumeSession();
