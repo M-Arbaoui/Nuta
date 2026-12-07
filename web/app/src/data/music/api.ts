@@ -141,6 +141,7 @@ export async function fetchPlaylist(id: string): Promise<{ page: PlaylistPage; m
 /** See All, moods and genres: whatever the browse id renders as. */
 export async function fetchBrowse({ browseId, params }: BrowseLink): Promise<BrowsePage> {
   const yt = await getMusicClient();
+  if (browseId.startsWith('MPSPP')) return fetchPodcastShow(browseId);
   const { YTNodes } = await import('youtubei.js/web');
   const response = await yt.actions.execute('/browse', {
     browseId,
@@ -157,6 +158,41 @@ export async function fetchBrowse({ browseId, params }: BrowseLink): Promise<Bro
   ];
   const header = memo?.getType(YTNodes.MusicHeader)?.[0] ?? (response.header as unknown);
   return mapBrowse({ header, sections }, '');
+}
+
+/**
+ * A podcast show (MPSPP… browse id). YouTube.js can't parse its episode rows
+ * (MusicMultiRowListItem), so they are read from the raw response: each row's
+ * watch endpoint carries the episode's own videoId.
+ */
+async function fetchPodcastShow(browseId: string): Promise<BrowsePage> {
+  const yt = await getMusicClient();
+  const response = await yt.actions.execute('/browse', { browseId, client: 'YTMUSIC', parse: false });
+  const data = (response as { data?: unknown }).data;
+  const header = collect(data, 'musicResponsiveHeaderRenderer')[0];
+  const title = runsText(header?.title) || 'Podcast';
+  const tracks: Track[] = [];
+  for (const row of collect(data, 'musicMultiRowListItemRenderer')) {
+    const videoId = ((row.onTap as Raw | undefined)?.watchEndpoint as Raw | undefined)?.videoId;
+    if (typeof videoId !== 'string' || !videoId) continue;
+    const thumbs = ((row.thumbnail as Raw | undefined)?.musicThumbnailRenderer as Raw | undefined)?.thumbnail as Raw | undefined;
+    const list = (thumbs?.thumbnails as { url?: string }[] | undefined) ?? [];
+    const progress = collect(row.playbackProgress, 'durationText')[0];
+    const dur = /(?:(\d+)\s*hr)?\s*(?:(\d+)\s*min)?/.exec(runsText(progress).replace(/^\s*•\s*/, ''));
+    const durationSec = dur && (dur[1] || dur[2]) ? Number(dur[1] ?? 0) * 3600 + Number(dur[2] ?? 0) * 60 : null;
+    tracks.push({
+      videoId,
+      title: runsText(row.title),
+      artists: [{ name: title, id: null }],
+      album: null,
+      durationSec,
+      explicit: false,
+      thumbnail: list[list.length - 1]?.url ?? null,
+      index: null,
+      plays: null,
+    });
+  }
+  return { title, shelves: [], grid: [], tracks };
 }
 
 // ---- Signed in (prompt §5.3) ------------------------------------------------------

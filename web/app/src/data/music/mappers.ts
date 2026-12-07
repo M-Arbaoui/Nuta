@@ -81,6 +81,7 @@ function kindOf(itemType: string | undefined, id: string | undefined): ItemKind 
     case 'podcast_show':
       return 'podcast';
   }
+  if (id?.startsWith('MPSPP')) return 'podcast';
   if (id?.startsWith('MPREb_')) return 'album';
   if (id?.startsWith('VL') || id?.startsWith('PL')) return 'playlist';
   if (id?.startsWith('UC')) return 'artist';
