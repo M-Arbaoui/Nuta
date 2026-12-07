@@ -21,6 +21,7 @@ import { useLibraryPlaylists, useSignedIn } from '@/data/music/queries';
 import { useSpotifyPlaylists } from '@/data/spotify/queries';
 import { useExtensionUpdate } from '@/extension/useExtensionUpdate';
 import { useSpotifySignedIn } from '@/extension/useSpotifyAuth';
+import { usePlayer } from '@/state/player';
 import { useUi } from '@/state/ui';
 import { AccountButton } from './AccountButton';
 
@@ -144,6 +145,8 @@ export function Sidebar() {
   const signedIn = useSignedIn();
   const spotifySignedIn = useSpotifySignedIn();
   const close = () => setDrawerOpen(false);
+  // The mark pulses while something plays (the "dancing logo").
+  const playing = usePlayer((s) => s.status === 'playing');
 
   return (
     <>
@@ -154,8 +157,8 @@ export function Sidebar() {
       >
         <div className="mt-2 ml-2 flex h-18 items-center justify-between pr-3 pl-5">
           <PrefetchLink to="/home" className="inline-flex items-center gap-2 rounded-[6px]" aria-label="Nuta, Home" onClick={close}>
-            {/* White on dark, as Apple's own wordmark; it follows the label colour so it stays visible in light. */}
-            <LogoMark size={22} className="text-[#8B8CFF]" />
+            {/* Transparent PNG; its tint follows the time of day (LogoMark). */}
+            <LogoMark size={22} className={playing ? 'nuta-logo-dance' : undefined} />
             <span className="type-[700_19px/24px] tracking-[-0.01em]">Nuta</span>
           </PrefetchLink>
           <button className="grid size-8 place-items-center rounded-full text-secondary hover:bg-quinary hover:text-primary" aria-label="Close menu" onClick={close}>

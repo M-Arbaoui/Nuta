@@ -12,7 +12,7 @@ export function MobileTopBar() {
         <Menu size={22} strokeWidth={2} />
       </button>
       <PrefetchLink to="/home" className="inline-flex items-center gap-1.5 justify-self-center type-[700_16px/20px]" aria-label="Nuta, Home">
-        <LogoMark size={20} className="text-[#8B8CFF]" />
+        <LogoMark size={20} />
         <span>Nuta</span>
       </PrefetchLink>
       <span className="w-11" />

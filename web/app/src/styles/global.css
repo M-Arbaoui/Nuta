@@ -402,3 +402,32 @@
     }
   }
 }
+
+/* The sidebar mark pulses while music plays; still when paused, and never
+ * for people who prefer reduced motion. */
+@keyframes nuta-logo-dance {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  30% {
+    transform: scaleY(0.86);
+  }
+  55% {
+    transform: scaleY(1.08);
+  }
+  75% {
+    transform: scaleY(0.94);
+  }
+}
+
+.nuta-logo-dance {
+  animation: nuta-logo-dance 0.9s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nuta-logo-dance {
+    animation: none;
+  }
+}

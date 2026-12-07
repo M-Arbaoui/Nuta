@@ -186,6 +186,7 @@ export default function HomePage() {
     <>
       <Greeting />
       <Chips value={filter} onChange={setFilter} />
+      {(showAll || filter === 'Playlists') && <SpotifyShelf />}
       {pick && (
         <div>
           <p className="mx-(--body-gutter) pt-9 type-callout text-secondary">{pick.note}</p>
@@ -197,7 +198,6 @@ export default function HomePage() {
       {showMusic && recent.length > 0 && <JumpBackIn tracks={recent} />}
       <Shelves shelves={lead} />
       <Shelves shelves={others} />
-      {(showAll || filter === 'Playlists') && <SpotifyShelf />}
       {showMusic && recent.length > 0 && <TrackShelf title={RECENT_TITLE} to="/library/recent" tracks={recent} source={RECENT_SOURCE} />}
       <div ref={sentinel} />
       {home.isFetchingNextPage && <ShelfSkeleton kind="square" />}

@@ -1,16 +1,25 @@
-import markSvg from '@/assets/logo-mark.svg?raw';
+import { daypartFor, type Daypart } from '@/lib/daypart';
 
-// BitChord's mark, the same file the desktop app ships, recoloured to
-// currentColor so it follows the text colour it sits in.
-const markup = markSvg.replace(/width="\d+" height="\d+"/, 'width="100%" height="100%"');
+// The waveform as transparent PNGs, one per accent mood (tokens.css follows
+// the same daypart, so the mark always matches the app's key colour).
+const SRC: Record<Daypart, string> = {
+  morning: '/logo-mark-morning.png',
+  evening: '/logo-mark.png',
+  night: '/logo-mark-night.png',
+};
 
+/** The Nuta mark. A flat PNG, so callers tint it by daypart, not currentColor. */
 export function LogoMark({ size = 20, className }: { size?: number; className?: string }) {
   return (
-    <span
+    <img
       aria-hidden="true"
+      alt=""
+      src={SRC[daypartFor()]}
+      width={Math.round(size)}
+      height={Math.round((size * 484) / 730)}
+      draggable={false}
       className={className}
-      style={{ display: 'inline-flex', width: size, height: (size * 484) / 730 }}
-      dangerouslySetInnerHTML={{ __html: markup }}
+      style={{ width: size, height: (size * 484) / 730 }}
     />
   );
 }

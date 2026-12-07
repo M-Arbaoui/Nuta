@@ -277,3 +277,23 @@
   --systemQuaternary: #ffffff2e;
   --systemQuinary: #ffffff1a;
 }
+
+/* Time-of-day accent (AppShell sets data-daypart): gold mornings and blue
+ * nights; the default Indigo Violet above stays the daytime look. */
+:root[data-daypart='morning'] {
+  --keyColor: #ffc45c;
+  --keyColor-rgb: 255, 196, 92;
+  --keyColor-rollover: #ffd58a;
+  --keyColor-pressed: #f0b04a;
+  --keyColorBG: #d99a35;
+  --selectionColor: #c48a2e;
+}
+
+:root[data-daypart='night'] {
+  --keyColor: #5c8cff;
+  --keyColor-rgb: 92, 140, 255;
+  --keyColor-rollover: #85abff;
+  --keyColor-pressed: #4a7bf0;
+  --keyColorBG: #3d63d8;
+  --selectionColor: #3557c0;
+}

@@ -28,7 +28,7 @@ export function DesktopTopBar() {
         <Menu size={20} strokeWidth={2} />
       </button>
       <PrefetchLink to="/home" className="inline-flex items-center gap-1.5 type-[700_16px/20px]" aria-label="Nuta, Home">
-        <LogoMark size={20} className="text-[#8B8CFF]" />
+        <LogoMark size={20} />
         <span>Nuta</span>
       </PrefetchLink>
       <div className="flex min-w-0 justify-center">
