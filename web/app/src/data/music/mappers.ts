@@ -64,6 +64,10 @@ function artistsOf(list: { name: string; channel_id?: string | undefined }[] | u
 }
 
 function kindOf(itemType: string | undefined, id: string | undefined): ItemKind {
+  // A podcast show's tile reaches YouTube.js as a "video" (it only looks at the
+  // subtitle), so the id decides first: MPSPP… is a show, MPED… an episode page.
+  if (id?.startsWith('MPSPP')) return 'podcast';
+  if (id?.startsWith('MPED')) return 'episode';
   switch (itemType) {
     case 'song':
       return 'song';
@@ -81,7 +85,6 @@ function kindOf(itemType: string | undefined, id: string | undefined): ItemKind 
     case 'podcast_show':
       return 'podcast';
   }
-  if (id?.startsWith('MPSPP')) return 'podcast';
   if (id?.startsWith('MPREb_')) return 'album';
   if (id?.startsWith('VL') || id?.startsWith('PL')) return 'playlist';
   if (id?.startsWith('UC')) return 'artist';
@@ -128,7 +131,8 @@ export function mapTwoRowItem(node: YTNodes.MusicTwoRowItem): MusicItem | null {
   const artists = artistsOf(node.artists ?? (node.author ? [node.author] : undefined));
   return {
     kind,
-    id,
+    // An episode's page id is MPED + its videoId.
+    id: id.startsWith('MPED') ? id.slice(4) : id,
     title: text(node.title),
     subtitle: text(node.subtitle),
     artists,
