@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Greeting } from '@/components/Greeting';
 import { Artwork } from '@/components/music/Artwork';
 import { playList } from '@/components/music/play';
@@ -27,54 +27,65 @@ function useRecentlyPlayed(): Track[] {
   return first.filter((t) => !seen.has(t.videoId) && seen.add(t.videoId)).slice(0, RECENT_LIMIT);
 }
 
-/**
- * The wide card under the greeting: the last song played, over its own
- * blurred artwork, with Resume picking the history back up from the top.
- */
-function ContinueListening({ tracks }: { tracks: Track[] }) {
-  const track = tracks[0];
-  if (!track) return null;
-  const artists = track.artists.map((a) => a.name).join(', ');
+const FILTERS = ['All', 'Music', 'Artists', 'Playlists'] as const;
+type Filter = (typeof FILTERS)[number];
+
+const hasKind = (shelf: Shelf, kinds: string[]) => shelf.items.some((i) => kinds.includes(i.kind));
+
+/** What each chip keeps: visual filter over the feed's own shelves. */
+function matchesFilter(shelf: Shelf, filter: Filter): boolean {
+  if (filter === 'All') return true;
+  if (filter === 'Artists') return shelf.layout === 'circle' || hasKind(shelf, ['artist']);
+  if (filter === 'Playlists') return hasKind(shelf, ['playlist', 'album', 'spotify-playlist']);
+  return shelf.layout !== 'circle' && hasKind(shelf, ['song', 'video']);
+}
+
+function Chips({ value, onChange }: { value: Filter; onChange: (f: Filter) => void }) {
   return (
-    <section className="mx-(--body-gutter) mt-6" aria-label="Continue listening">
-      <div className="relative overflow-hidden rounded-[12px]">
-        {track.thumbnail && (
-          <img
-            className="absolute inset-0 size-full scale-150 object-cover opacity-60 blur-2xl"
-            src={track.thumbnail}
-            alt=""
-            referrerPolicy="no-referrer"
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            aria-hidden="true"
-          />
-        )}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(90deg, color-mix(in srgb, var(--pageBG) 92%, transparent) 15%, color-mix(in srgb, var(--pageBG) 55%, transparent) 60%, color-mix(in srgb, var(--pageBG) 30%, transparent))',
-          }}
-          aria-hidden="true"
-        />
-        <div className="relative flex items-center gap-5 p-5">
-          <div className="w-24 flex-none sm:w-28">
-            <Artwork src={track.thumbnail} displayWidth={112} radius="var(--radius-artwork-medium)" eager />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="type-callout-emphasized tracking-[0.08em] text-secondary uppercase">Continue listening</p>
-            <h2 className="mt-1 truncate type-title-1-emphasized">{track.title}</h2>
-            <p className="mt-0.5 truncate type-body-reduced text-secondary">{artists || track.album?.name || ''}</p>
-            <button
-              className="mt-3 inline-flex items-center gap-1.5 rounded-pill bg-key px-4 py-1.5 type-body-emphasized text-white hover:brightness-[1.12]"
-              onClick={() => playList(tracks, 0, { source: RECENT_SOURCE })}
-            >
-              <PlayIcon size={16} />
-              Resume
-            </button>
-          </div>
-        </div>
+    <div className="mx-(--body-gutter) flex gap-2 pt-5" role="tablist" aria-label="Filter home">
+      {FILTERS.map((f) => (
+        <button
+          key={f}
+          role="tab"
+          aria-selected={value === f}
+          onClick={() => onChange(f)}
+          className={`rounded-pill px-3.5 py-1.5 type-callout-emphasized transition-colors ${
+            value === f ? 'bg-key-bg text-white' : 'bg-quinary text-primary hover:bg-quaternary'
+          }`}
+        >
+          {f}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const JUMP_LIMIT = 8;
+
+/** Compact tiles for the last songs played, Spotify-style; any tile plays the history from there. */
+function JumpBackIn({ tracks }: { tracks: Track[] }) {
+  const items = tracks.slice(0, JUMP_LIMIT);
+  if (items.length === 0) return null;
+  return (
+    <section className="pt-9" aria-label="Jump back in">
+      <h2 className="mx-(--body-gutter) mb-3.5 type-title-2-emphasized">Jump back in</h2>
+      <div className="mx-(--body-gutter) grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 min-[1260px]:grid-cols-4">
+        {items.map((track, i) => (
+          <button
+            key={track.videoId}
+            className="group/tile flex h-14 min-w-0 items-center gap-3 overflow-hidden rounded-[10px] bg-quinary pr-3 text-left transition-colors hover:bg-quaternary"
+            onClick={() => playList(tracks, i, { source: RECENT_SOURCE })}
+            aria-label={`Play ${track.title}`}
+          >
+            <div className="w-14 flex-none">
+              <Artwork src={track.thumbnail} displayWidth={56} radius="0px" />
+            </div>
+            <span className="min-w-0 flex-1 truncate type-body-emphasized">{track.title}</span>
+            <span className="grid size-8 flex-none place-items-center rounded-full bg-key-bg text-white opacity-0 transition-opacity group-hover/tile:opacity-100">
+              <PlayIcon size={14} />
+            </span>
+          </button>
+        ))}
       </div>
     </section>
   );
@@ -109,13 +120,14 @@ function timePick(shelves: Shelf[], now: Date): { shelf: Shelf; note: string } |
   return shelf ? { shelf, note: pick.note } : null;
 }
 
-/** YouTube Music's home feed, as a clean Spotify-style Home: greeting, the wide
- *  Continue listening card, the moment's own mix, the feed's shelves, the
+/** YouTube Music's home feed, as a clean Spotify-style Home: greeting, chips,
+ *  the moment's own mix, Jump back in, the feed's shelves, the
  *  Spotify playlists, and the listening history. */
 export default function HomePage() {
   const { missing } = useYouTubeReady();
   const home = useHome();
   const recent = useRecentlyPlayed();
+  const [filter, setFilter] = useState<Filter>('All');
   const sentinel = useRef<HTMLDivElement>(null);
 
   // Loads the next shelves before the bottom comes into view; after a failed
@@ -156,13 +168,24 @@ export default function HomePage() {
   const feed = home.data.pages
     .flatMap((page) => page.data)
     .filter((shelf) => !(recent.length > 0 && shelf.title.trim().toLowerCase() === RECENT_TITLE.toLowerCase()));
-  const pick = timePick(feed, new Date());
-  const shelves = pick ? feed.filter((shelf) => shelf !== pick.shelf) : feed;
+  const asCovers = (shelf: Shelf): Shelf => (shelf.layout === 'tracks' ? { ...shelf, layout: 'square' } : shelf);
+  const visible = feed.filter((shelf) => matchesFilter(shelf, filter)).map(asCovers);
+  const pick = filter === 'All' || filter === 'Music' ? timePick(visible, new Date()) : null;
+  const rest = pick ? visible.filter((shelf) => shelf !== pick.shelf) : visible;
+  // Spotify-like order: song mixes, made for you, popular artists, then everything else.
+  const find = (re: RegExp, from: Shelf[]) => from.find((shelf) => re.test(shelf.title.toLowerCase()));
+  const mixes = find(/mix/, rest);
+  const made = find(/made for|for you|recommended|your daily|picked/, rest.filter((s) => s !== mixes));
+  const artists = rest.find((shelf) => shelf.layout === 'circle');
+  const lead = [mixes, made, artists].filter((s): s is Shelf => !!s);
+  const others = rest.filter((shelf) => !lead.includes(shelf));
+  const showAll = filter === 'All';
+  const showMusic = showAll || filter === 'Music';
 
   return (
     <>
       <Greeting />
-      {recent.length > 0 && <ContinueListening tracks={recent} />}
+      <Chips value={filter} onChange={setFilter} />
       {pick && (
         <div>
           <p className="mx-(--body-gutter) pt-9 type-callout text-secondary">{pick.note}</p>
@@ -171,9 +194,11 @@ export default function HomePage() {
           </div>
         </div>
       )}
-      <Shelves shelves={shelves} />
-      <SpotifyShelf />
-      {recent.length > 0 && <TrackShelf title={RECENT_TITLE} to="/library/recent" tracks={recent} source={RECENT_SOURCE} />}
+      {showMusic && recent.length > 0 && <JumpBackIn tracks={recent} />}
+      <Shelves shelves={lead} />
+      <Shelves shelves={others} />
+      {(showAll || filter === 'Playlists') && <SpotifyShelf />}
+      {showMusic && recent.length > 0 && <TrackShelf title={RECENT_TITLE} to="/library/recent" tracks={recent} source={RECENT_SOURCE} />}
       <div ref={sentinel} />
       {home.isFetchingNextPage && <ShelfSkeleton kind="square" />}
       {home.isFetchNextPageError && <LoadMoreError onRetry={() => void home.fetchNextPage()} />}
