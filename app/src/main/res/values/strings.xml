@@ -353,7 +353,18 @@
     <string name="show_listen_together_button">Show Listen Together button</string>
     <string name="show_listen_together_button_subtitle">Off, the player shows only the audio output button between lyrics and the queue</string>
     <string name="app_icon">App icon</string>
-    <string name="app_icon_default">Default</string>
+    <string name="app_icon_default">Night</string>
+    <string name="app_icon_sky" translatable="false">Sky</string>
+    <string name="app_icon_violet" translatable="false">Violet</string>
+    <string name="app_icon_aurora" translatable="false">Aurora</string>
+    <string name="app_icon_glass_dark_n" translatable="false">Glass dark</string>
+    <string name="app_icon_glass_clear_n" translatable="false">Glass clear</string>
+    <string name="app_icon_neon_cyan_n" translatable="false">Neon cyan</string>
+    <string name="app_icon_neon_violet_n" translatable="false">Neon violet</string>
+    <string name="app_icon_silver" translatable="false">Silver</string>
+    <string name="app_icon_themed" translatable="false">Themed</string>
+    <string name="made_by" translatable="false">Made by</string>
+    <string name="made_by_name" translatable="false">Mohammed</string>
     <string name="app_icon_monochrome" translatable="false">Monochrome</string>
     <string name="app_icon_liquid_glass" translatable="false">Liquid Glass</string>
     <string name="app_icon_liquid_glass_dark" translatable="false">Liquid Glass Dark</string>

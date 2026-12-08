@@ -4,9 +4,11 @@ import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
@@ -19,13 +21,35 @@ import androidx.compose.ui.unit.sp
 import com.music.bitchord.R
 import com.music.bitchord.data.settings.AppFont
 
-// Nuta's lime green. The one accent used for the spots (Replay's rank badge)
-// that want the brand color regardless of light or dark theme.
-val AccentRed = Color(0xFFA8E63A)
+// Nuta's accent follows the time of day, as on the web app: sky blue in the
+// morning (05:00 to 12:00), violet through the day, deep blue at night
+// (20:00 to 05:00). Dark theme only.
+enum class Daypart(val accent: Color, val onAccent: Color) {
+    Morning(Color(0xFF5CC8FF), Color(0xFF06202F)),
+    Day(Color(0xFF8175FF), Color(0xFF0F0B2E)),
+    Night(Color(0xFF3F6BFF), Color(0xFFFFFFFF)),
+    ;
 
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFFA8E63A),
-    onPrimary = Color(0xFF17210A),
+    companion object {
+        fun at(hour: Int): Daypart = when {
+            hour in 5..11 -> Morning
+            hour >= 20 || hour < 5 -> Night
+            else -> Day
+        }
+
+        fun now(): Daypart = at(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY))
+    }
+}
+
+/** The current daypart, shared by every reader; BitChordTheme refreshes it every minute. */
+private val liveDaypart = mutableStateOf(Daypart.now())
+
+/** The brand accent right now. Read inside composition so it re-tints with the daypart. */
+val AccentRed: Color get() = liveDaypart.value.accent
+
+private fun darkColors(d: Daypart) = darkColorScheme(
+    primary = d.accent,
+    onPrimary = d.onAccent,
     background = Color(0xFF151824),
     onBackground = Color(0xFFEDF1E4),
     surface = Color(0xFF1D2231),
@@ -33,18 +57,6 @@ private val DarkColors = darkColorScheme(
     surfaceVariant = Color(0xFF282E40),
     onSurfaceVariant = Color(0xFF9AA1B2),
     outline = Color(0xFF353C50),
-)
-
-private val LightColors = lightColorScheme(
-    primary = Color(0xFF5E8C00),
-    onPrimary = Color.White,
-    background = Color(0xFFF7F8F2),
-    onBackground = Color(0xFF161A22),
-    surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF161A22),
-    surfaceVariant = Color(0xFFEBEFE2),
-    onSurfaceVariant = Color(0xFF68705C),
-    outline = Color(0xFFD6DACB),
 )
 
 /**
@@ -140,12 +152,19 @@ private fun Typography.withFamily(family: FontFamily) = Typography(
 
 @Composable
 fun BitChordTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    // Kept so existing callers and previews still compile; Nuta is dark only.
+    @Suppress("UNUSED_PARAMETER") darkTheme: Boolean = true,
     font: AppFont = AppFont.DEFAULT,
     content: @Composable () -> Unit,
 ) {
+    LaunchedEffect(Unit) {
+        while (true) {
+            liveDaypart.value = Daypart.now()
+            delay(60_000L)
+        }
+    }
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = darkColors(liveDaypart.value),
         typography = when (font) {
             AppFont.DEFAULT -> BitChordTypography
             AppFont.LEGACY -> LegacyTypography

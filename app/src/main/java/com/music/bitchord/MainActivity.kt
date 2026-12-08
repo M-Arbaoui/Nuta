@@ -447,11 +447,8 @@ class MainActivity : AppCompatActivity() {
             LaunchedEffect(highPerformance, performanceRefreshRate, composeView) {
                 applyPerformanceMode(highPerformance, performanceRefreshRate, composeView)
             }
-            val darkTheme = when (theme) {
-                ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
-            }
+            // Nuta is dark only: the stored Light/System choice is ignored.
+            val darkTheme = true
             BitChordTheme(darkTheme = darkTheme, font = appFont) {
                 // The glass surfaces sample this layer, and a layer records only
                 // what is drawn into it — which, for BitChord, is a page that
@@ -715,6 +712,16 @@ private fun BitChordApp(
     // after it.
     var showDiscordLogin by remember { mutableStateOf(false) }
     var showSpotifyLogin by remember { mutableStateOf(false) }
+    // Home's "Spotify Playlists" shelf: only while Spotify is connected in Settings > Accounts.
+    val homeSpotifyCookie by AppSettings.spotifySpdcToken.collectAsStateWithLifecycle()
+    var homeSpotifyPlaylists by remember { mutableStateOf<List<com.music.bitchord.data.spotify.SpotifyPlaylist>>(emptyList()) }
+    LaunchedEffect(homeSpotifyCookie) {
+        homeSpotifyPlaylists = if (homeSpotifyCookie.isBlank()) {
+            emptyList()
+        } else {
+            runCatching { com.music.bitchord.data.spotify.SpotifyLibrary.playlists() }.getOrDefault(emptyList())
+        }
+    }
     var discordDialog by remember { mutableStateOf<DiscordDialog?>(null) }
     var songActions by remember { mutableStateOf<Song?>(null) }
     var showLyricsOffset by remember { mutableStateOf(false) }
@@ -3558,6 +3565,17 @@ private fun BitChordApp(
                             )
                         } else when ((destination as? AppDestination.Tab)?.index ?: selectedTab) {
                             TAB_HOME -> HomeScreen(
+                                spotifyPlaylists = homeSpotifyPlaylists,
+                                onSpotifyPlaylistClick = { playlist ->
+                                    viewModel.openDetail(
+                                        browseId = SPOTIFY_PAGE_PREFIX + playlist.id,
+                                        title = playlist.name,
+                                        subtitle = playlist.owner ?: context.getString(R.string.spotify),
+                                        thumbnailUrl = playlist.imageUrl,
+                                        type = BrowseType.PLAYLIST,
+                                    )
+                                },
+                                onSpotifyShowAll = { navigator.push(AppRoute.Spotify) },
                                 state = visibleHomeState,
                                 listState = homeListState,
                                 currentSong = player.song,

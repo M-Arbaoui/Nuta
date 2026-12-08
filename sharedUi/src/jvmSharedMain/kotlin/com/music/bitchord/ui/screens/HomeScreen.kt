@@ -75,6 +75,7 @@ import com.music.bitchord.data.model.UiState
 import java.util.Locale
 import com.music.bitchord.data.model.artworkAt
 import com.music.bitchord.ui.components.MessageState
+import com.music.bitchord.ui.components.NutaWordmark
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.RowMoreButton
 import com.music.bitchord.ui.components.PullToRefresh
@@ -155,6 +156,10 @@ fun HomeScreen(
     artworkMotion: Boolean = true,
     /** The Replay year story's button beside the wordmark, or null for none. See [ReplayYearButton]. */
     replayYear: ReplayYearBadge? = null,
+    /** The signed-in Spotify account's playlists; the shelf is first on Home and absent while empty. */
+    spotifyPlaylists: List<com.music.bitchord.data.spotify.SpotifyPlaylist> = emptyList(),
+    onSpotifyPlaylistClick: (com.music.bitchord.data.spotify.SpotifyPlaylist) -> Unit = {},
+    onSpotifyShowAll: (() -> Unit)? = null,
 ) {
     // Top Picks' pictures and motion wait for the feed — see LocalArtworkImages.
     val feedReady = state !is UiState.Loading
@@ -187,7 +192,7 @@ fun HomeScreen(
             },
         ) {
             if (title != null) {
-                item { HomeTitle(title, replayYear) }
+                item { HomeTitle(title, replayYear, isPlaying) }
             }
             if (!signedIn && onSignIn != null) {
                 item {
@@ -198,6 +203,11 @@ fun HomeScreen(
                         modifier = Modifier.padding(bottom = 8.dp),
                         motion = LocalArtworkMotion.current && !listState.isScrollInProgress,
                     )
+                }
+            }
+            if (spotifyPlaylists.isNotEmpty()) {
+                item(key = "spotify-playlists") {
+                    SpotifyPlaylistsShelf(spotifyPlaylists, onSpotifyPlaylistClick, onSpotifyShowAll)
                 }
             }
             if (onTopPickClick != null) {
@@ -462,6 +472,7 @@ fun CompactTrackRow(
 private fun HomeTitle(
     title: String,
     replayYear: ReplayYearBadge? = null,
+    isPlaying: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val style = MaterialTheme.typography.displayLarge
@@ -474,14 +485,7 @@ private fun HomeTitle(
             modifier = Modifier.padding(bottom = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                painter = painterResource(Res.drawable.ic_logo),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier
-                    .height(logoHeight)
-                    .aspectRatio(LOGO_ASPECT),
-            )
+            NutaWordmark(height = logoHeight, playing = isPlaying)
             if (replayYear != null) {
                 Spacer(Modifier.width(14.dp))
                 ReplayYearButton(replayYear, height = logoHeight * 0.68f)
@@ -497,10 +501,10 @@ private fun HomeTitle(
 }
 
 /** The wordmark's height against the heading's font size. */
-private const val LOGO_TO_FONT = 0.9f
+private const val LOGO_TO_FONT = 1.15f
 
 /** ic_logo's viewport, 730 x 484. */
-private const val LOGO_ASPECT = 730f / 484f
+private const val LOGO_ASPECT = 240f / 195f
 
 /**
  * Shared by the home feed, Explore and Library so headings line up across tabs.
@@ -1035,5 +1039,35 @@ internal fun ShelfCard(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+    }
+}
+
+
+/** "Spotify Playlists": the connected account's playlists, first on Home. */
+@Composable
+private fun SpotifyPlaylistsShelf(
+    playlists: List<com.music.bitchord.data.spotify.SpotifyPlaylist>,
+    onClick: (com.music.bitchord.data.spotify.SpotifyPlaylist) -> Unit,
+    onShowAll: (() -> Unit)?,
+) {
+    Column(Modifier.padding(bottom = 26.dp)) {
+        SectionHeader(title = "Spotify Playlists", onShowAll = onShowAll)
+        ShelfRow(
+            contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            items(playlists.take(12), key = { it.id }) { playlist ->
+                ShelfCard(
+                    item = ShelfItem(
+                        title = playlist.name,
+                        subtitle = playlist.owner ?: "Spotify",
+                        thumbnailUrl = playlist.imageUrl,
+                        videoId = null,
+                        browseId = com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX + playlist.id,
+                    ),
+                    onClick = { onClick(playlist) },
+                )
+            }
+        }
     }
 }
