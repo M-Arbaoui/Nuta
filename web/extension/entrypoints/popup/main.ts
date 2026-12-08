@@ -167,6 +167,28 @@ let youtubeState: YtAuthState | null = null;
 let spotifyState: SpotifyAuthState | null = null;
 let discordStateNow: DiscordState | null = null;
 
+/** The accent follows the time of day, as on the site: sky blue, violet, deep blue. */
+function applyDaypart(): void {
+  const h = new Date().getHours();
+  const [key, dark, light] =
+    h >= 5 && h < 12
+      ? ['#5cc8ff', '#50a0ce', '#b8e8ff']
+      : h >= 20 || h < 5
+        ? ['#3f6bff', '#2f4fc4', '#8fb4ff']
+        : ['#8175ff', '#6a64d0', '#bdb6ff'];
+  const style = document.documentElement.style;
+  style.setProperty('--key', key);
+  style.setProperty('--key-dark', dark);
+  style.setProperty('--key-light', light);
+}
+
+/** Connect, Sign in and Retry read as the positive action; Disconnect stays red. */
+function markActions(): void {
+  for (const action of list.querySelectorAll('.action')) {
+    action.classList.toggle('primary', action.textContent !== 'Disconnect');
+  }
+}
+
 function render(): void {
   const youtube = youtubeRow(youtubeState, setYoutube) as HTMLLIElement & { problemRow?: HTMLLIElement };
   const discord = discordRow(discordStateNow);
@@ -176,6 +198,7 @@ function render(): void {
     spotifyRow(spotifyState),
     ...(discord ? [discord] : []),
   );
+  markActions();
 }
 
 function setYoutube(state: YtAuthState): void {
@@ -195,6 +218,7 @@ document.getElementById('version')!.textContent = `v${browser.runtime.getManifes
 const site = document.getElementById('site') as HTMLAnchorElement;
 site.href = __SITE_ORIGINS__[0] ?? '#';
 
+applyDaypart();
 render();
 call('yt.authState', {})
   .then(setYoutube)

@@ -1,22 +1,17 @@
+/* Nuta popup: dark only. --key is the time-of-day accent, set in main.ts
+   (morning sky blue, day violet, night deep blue). */
 :root {
-  color-scheme: light dark;
-  --primary: #000000e0;
-  --secondary: #0000008f;
-  --group: #0000000d;
-  --divider: #00000026;
-  --key: #d60017;
-  --bg: #ffffff;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --primary: #ffffffeb;
-    --secondary: #ffffffa3;
-    --group: #ffffff0d;
-    --divider: #ffffff1a;
-    --key: #fa586a;
-    --bg: #1f1f1f;
-  }
+  color-scheme: dark;
+  --primary: #ffffffeb;
+  --secondary: #8a90a5;
+  --group: #1d2231;
+  --divider: #2c3248;
+  --key: #3f6bff;
+  --key-dark: #2f4fc4;
+  --key-light: #8fb4ff;
+  --bg: #14172a;
+  --danger: #ff8a8a;
+  --danger-bg: #3a2530;
 }
 
 body {
@@ -49,7 +44,7 @@ body {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--group);
   overflow: hidden;
 }
@@ -161,4 +156,44 @@ body {
   line-height: 16px;
   color: var(--secondary);
   word-break: break-word;
+}
+
+/* Header mark: three ribbons in the accent. */
+.logo .r1 { stroke: var(--key-dark); }
+.logo .r2 { stroke: var(--key); }
+.logo .r3 { stroke: var(--key-light); }
+
+.name {
+  font-size: 20px;
+  line-height: 24px;
+}
+
+.header {
+  align-items: center;
+}
+
+.action {
+  padding: 5px 12px;
+  border-radius: 13px;
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.action:hover {
+  background: #4a2d3a;
+}
+
+/* Connect / Sign in / Retry are the positive actions: accent, not red. */
+.action.primary {
+  background: color-mix(in srgb, var(--key) 22%, transparent);
+  color: var(--key-light);
+}
+
+.site {
+  margin-top: 18px;
+  font-weight: 600;
+}
+
+.action.primary:hover {
+  background: color-mix(in srgb, var(--key) 34%, transparent);
 }
