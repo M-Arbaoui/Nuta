@@ -58,7 +58,7 @@ export function AppShell() {
         detail="Phone browsers can’t run the Nuta extension. The Android app has everything."
         action={
           <a className={bannerButtonClass} href={config.androidAppUrl} target="_blank" rel="noreferrer">
-            Get the App
+            Download for Android
           </a>
         }
       />
