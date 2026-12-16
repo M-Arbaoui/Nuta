@@ -11,7 +11,7 @@ Nuta is a rebrand of the open-source [BitChord](https://github.com/kushagrasingh
 
 - A wavy three-ribbon **N** as the logo, with the **Nuta** wordmark in the header.
 - Accent colors that follow the time of day: sky blue in the morning, violet through the day, deep blue at night.
-- Dark only. No light mode.
+- Dark by default, with a light theme you can pick in Settings > Appearance.
 - **Spotify Playlists** first on Home once you connect Spotify (Settings > Accounts > Spotify).
 - Ten launcher icons to pick from in Settings.
 
