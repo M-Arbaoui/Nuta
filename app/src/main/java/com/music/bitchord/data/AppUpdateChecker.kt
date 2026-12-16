@@ -30,7 +30,7 @@ import java.io.IOException
 import java.security.MessageDigest
 
 /**
- * BitChord ships as a sideloaded APK off GitHub Releases rather than through
+ * Nuta ships as a sideloaded APK off GitHub Releases rather than through
  * a store, so there's nothing to push an update notice on its own — this
  * polls the repo's releases once per launch and compares them against the
  * running build. The phone app goes by the latest release's tag; the TV app,
@@ -78,7 +78,7 @@ object AppUpdateChecker {
     private var activeCall: Call? = null
 
     private const val RELEASES_URL =
-        "https://api.github.com/repos/kushagrasinghx/BitChord/releases"
+        "https://api.github.com/repos/M-Arbaoui/Nuta/releases"
     private const val LATEST_RELEASE_URL = "$RELEASES_URL/latest"
     /** Newest first; how far back the TV app looks for the last release that shipped it. */
     private const val RECENT_RELEASES_URL = "$RELEASES_URL?per_page=30"
