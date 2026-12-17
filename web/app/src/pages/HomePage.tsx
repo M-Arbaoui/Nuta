@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Greeting } from '@/components/Greeting';
 import { Artwork } from '@/components/music/Artwork';
-import { playList, toTrack } from '@/components/music/play';
-import { HomeHero } from '@/components/music/HomeHero';
+import { playList } from '@/components/music/play';
+import { TrendingHero } from '@/components/music/TrendingHero';
 import { Shelves, ShelfView, TrackShelf } from '@/components/music/ShelfView';
 import { SpotifyShelf } from '@/components/music/SpotifyShelf';
 import { LoadError, LoadMoreError, NeedsExtension } from '@/components/music/States';
@@ -131,6 +131,16 @@ export default function HomePage() {
   const [filter, setFilter] = useState<Filter>('All');
   const sentinel = useRef<HTMLDivElement>(null);
 
+  // YouTube's feed can carry its own, older Recently Played; the history wins, as on the phone.
+  // Memoised because a new array per render would re-shuffle the hero mid-view.
+  const pages = home.data?.pages;
+  const feed = useMemo(() => {
+    const all = pages?.flatMap((page) => page.data) ?? [];
+    return all.filter(
+      (shelf) => !(recent.length > 0 && shelf.title.trim().toLowerCase() === RECENT_TITLE.toLowerCase()),
+    );
+  }, [pages, recent.length]);
+
   // Loads the next shelves before the bottom comes into view; after a failed
   // page it waits for Try Again rather than retrying on every scroll.
   useEffect(() => {
@@ -165,10 +175,6 @@ export default function HomePage() {
   }
   if (!home.data) return <HomeSkeleton />;
 
-  // YouTube's feed can carry its own, older Recently Played; the history wins, as on the phone.
-  const feed = home.data.pages
-    .flatMap((page) => page.data)
-    .filter((shelf) => !(recent.length > 0 && shelf.title.trim().toLowerCase() === RECENT_TITLE.toLowerCase()));
   const asCovers = (shelf: Shelf): Shelf => (shelf.layout === 'tracks' ? { ...shelf, layout: 'square' } : shelf);
   const visible = feed.filter((shelf) => matchesFilter(shelf, filter)).map(asCovers);
   const pick = filter === 'All' || filter === 'Music' ? timePick(visible, new Date()) : null;
@@ -183,21 +189,10 @@ export default function HomePage() {
   const showAll = filter === 'All';
   const showMusic = showAll || filter === 'Music';
 
-  // The hero resumes the newest history entry; with no history yet it offers the
-  // first thing the feed does, which is the only honest "start here" there is.
-  const resuming = recent[0];
-  const firstInFeed = feed.flatMap((shelf) => shelf.items)[0];
-  const hero = resuming ?? firstInFeed;
   return (
     <>
       <Greeting />
-      {hero && (
-        <HomeHero
-          track={toTrack(hero)}
-          eyebrow={resuming ? 'Pick up where you left off' : 'Start here'}
-          subtitle={'subtitle' in hero ? hero.subtitle : null}
-        />
-      )}
+      <TrendingHero shelves={feed} />
       <Chips value={filter} onChange={setFilter} />
       {(showAll || filter === 'Playlists') && <SpotifyShelf />}
       {pick && (
