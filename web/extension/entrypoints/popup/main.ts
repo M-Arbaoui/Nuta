@@ -50,7 +50,7 @@ function youtubeRow(state: YtAuthState | null, refresh: (state: YtAuthState) => 
   let action: HTMLElement;
 
   if (!state.browserSignedIn) {
-    who.append(el('span', 'title', 'YouTube Music'), el('span', 'detail', 'Not signed in in this browser'));
+    who.append(el('span', 'title', 'YouTube Music'), el('span', 'detail', 'Not signed in'));
     const link = el('a', 'action', 'Sign in');
     (link as HTMLAnchorElement).href = 'https://music.youtube.com/';
     (link as HTMLAnchorElement).target = '_blank';
@@ -112,7 +112,7 @@ function spotifyRow(state: SpotifyAuthState | null): HTMLLIElement {
   const who = el('span', 'who');
   let action: HTMLElement;
   if (!state.browserSignedIn) {
-    who.append(el('span', 'title', 'Spotify'), el('span', 'detail', 'Not signed in in this browser'));
+    who.append(el('span', 'title', 'Spotify'), el('span', 'detail', 'Not signed in'));
     action = button('Sign in', () => void call('spotify.signIn', {}));
   } else if (!state.connected) {
     who.append(el('span', 'title', 'Spotify'), el('span', 'detail', 'Disconnected'));
