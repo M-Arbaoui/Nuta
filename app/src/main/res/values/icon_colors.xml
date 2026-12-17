@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background_dark">#151824</color>
+    <color name="ic_launcher_background_amoled">#000000</color>
+    <color name="ic_launcher_background_neon_gradient">#0A0714</color>
+    <color name="ic_launcher_background_glassmorphism">#0B0C12</color>
+    <color name="ic_launcher_background_liquid_chrome">#08090C</color>
+    <color name="ic_launcher_background_prismatic_layers">#0A0710</color>
+    <color name="ic_launcher_background_pink_blush">#0F0A10</color>
+    <color name="ic_launcher_background_ceramic_clay">#0E1018</color>
+</resources>
