@@ -57,11 +57,11 @@ jobs:
         [ -n "$KEY_PASSWORD" ] || fail "KEY_PASSWORD is empty: the release cannot be signed."
 
         size=$(stat -c%s bitchord-release.jks)
-        magic=$(od -An -tx1 -N2 bitchord-release.jks | tr -d ' \n')
+        magic=$(od -An -tx1 -N4 bitchord-release.jks | tr -d ' \n')
         echo "keystore: $size bytes, first bytes $magic"
         case "$magic" in
-          feedfeed) echo "type: JKS" ;;
-          3082|3081|edfe) echo "type: PKCS12" ;;
+          feedfeed*) echo "type: JKS" ;;
+          3082*|3081*|3080*) echo "type: PKCS12" ;;
           *)
             fail "KEYSTORE_BASE64 does not decode to a keystore: the file starts with bytes $magic, not a JKS (feedfeed) or PKCS12 (3082) header. It is almost certainly base64 of base64, or base64 of a text file. Re-create it with: base64 -w0 your-keystore.jks > keystore.b64, then paste the contents of keystore.b64."
             ;;
@@ -71,8 +71,8 @@ jobs:
           cat keytool-out.txt
           fail "keytool cannot open the store with KEYSTORE_PASSWORD: the password does not match this keystore."
         fi
-        grep -q "Your keystore contains" keytool-out.txt || true
-        if ! grep -qi -- "$KEY_ALIAS" keytool-out.txt; then
+
+        if ! grep -qiw -- "$KEY_ALIAS" keytool-out.txt; then
           echo "aliases in the store:"; grep -i "PrivateKeyEntry\|trustedCertEntry" keytool-out.txt || true
           fail "KEY_ALIAS ($KEY_ALIAS) is not an entry in this keystore. Use one of the aliases listed above."
         fi
