@@ -38,9 +38,11 @@ val androidSdk: String? = file("local.properties")
     ?: System.getenv("ANDROID_SDK_ROOT")
 
 if (androidSdk != null && file(androidSdk).isDirectory) {
+    // The phone app only. The tv/ and wearos/ trees stay in the repo, because
+    // app/build.gradle.kts compiles wearos/protocol into the phone app, but
+    // they are not Gradle modules any more: assembleProdRelease now builds the
+    // phone APK alone, and nothing ships for TV or the watch.
     include(":app")
-    include(":tv")
-    include(":wearos")
 } else {
     logger.lifecycle("No Android SDK found — building the desktop targets only.")
 }
