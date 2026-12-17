@@ -6031,7 +6031,7 @@ private fun BitChordPageLayout(
 private fun BitChordReplayOverlays(
     replayStoryState: MutableState<ReplayStoryPage?>,
     showReplayShareState: MutableState<Boolean>,
-    replaySharePageState: MutableState<ReplayStoryPage>,
+    replaySharePageState: MutableState<ReplayStoryPage?>,
     yearStoryOpenState: MutableState<Boolean>,
     accountState: State<Account?>,
     replay: ReplayState,
