@@ -4,7 +4,7 @@ import { startPartySync } from '@/party/partySync';
 import { useDiscordPresence } from '@/playback/discordPresence';
 import { startHistoryReporting } from '@/playback/historyReporting';
 import { startLivePresence } from '@/playback/livePresence';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { config } from '@/config';
 import { useAndroidRelease } from '@/data/androidRelease';
@@ -50,6 +50,12 @@ export function AppShell() {
   // The banner's download follows the newest release, not a pinned APK.
   const android = useAndroidRelease();
   const bannerDismissed = useUi((s) => s.installBannerDismissed);
+  const { pathname } = useLocation();
+  // Home already carries the extension pitch in its own words, and saying it
+  // twice on one screen reads as an advert. Home's block is the one that stays:
+  // it cannot be dismissed, so the way to the extension is still there after
+  // this banner is. Every other page keeps the banner.
+  const homePitchesExtension = pathname === '/home';
   const dismissBanner = useUi((s) => s.dismissInstallBanner);
   const fullScreen = useUi((s) => s.fullScreen);
 
@@ -67,7 +73,7 @@ export function AppShell() {
         }
       />
     );
-  } else if (extension.state === 'missing' && !bannerDismissed) {
+  } else if (extension.state === 'missing' && !bannerDismissed && !homePitchesExtension) {
     banner = (
       <Banner
         title="Play YouTube Music with the Nuta extension."
