@@ -2,11 +2,14 @@ package com.music.bitchord.data
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.music.bitchord.BuildConfig
+import com.music.bitchord.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -314,7 +317,7 @@ object AppUpdateChecker {
         _download.value = DownloadState.Downloading(0f)
 
         val dir = File(context.cacheDir, CACHE_SUBDIR).apply { mkdirs() }
-        val target = File(dir, "bitchord-${info.version}.apk")
+        val target = File(dir, "nuta-${info.version}.apk")
         val partial = File(dir, target.name + PARTIAL_SUFFIX)
         // Drop anything that isn't this version's partial download.
         dir.listFiles()?.forEach { if (it != partial) it.delete() }
@@ -494,10 +497,19 @@ object AppUpdateChecker {
      * Some TV builds have no such settings screen; there the installer is
      * launched anyway and shows its own "not allowed" prompt with a way in.
      */
+    /**
+     * The APK an install was left waiting on, while the user is off turning on
+     * "install unknown apps". Held here rather than in the UI so the install
+     * continues from wherever the switch was flipped.
+     */
+    @Volatile
+    private var pendingInstall: File? = null
+
     fun installApk(context: Context, file: File) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            !context.packageManager.canRequestPackageInstalls()
-        ) {
+        if (!canInstallPackages(context)) {
+            // Coming back from that switch resumes the install through
+            // [resumePendingInstall], so the user taps Install once.
+            pendingInstall = file
             val opened = runCatching {
                 context.startActivity(
                     Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
@@ -506,20 +518,73 @@ object AppUpdateChecker {
                 )
             }.isSuccess
             if (opened) return
+            // No such screen on this build (some TVs): fall through and let the
+            // installer show its own refusal.
+            pendingInstall = null
         }
+        launchInstaller(context, file)
+    }
+
+    /**
+     * Called whenever the app returns to the foreground. If an install was
+     * waiting on the "install unknown apps" switch and it is on now, the
+     * installer opens without the user having to find Install again.
+     */
+    fun resumePendingInstall(context: Context) {
+        val file = pendingInstall ?: return
+        if (!canInstallPackages(context)) return
+        pendingInstall = null
+        launchInstaller(context, file)
+    }
+
+    /** Whether this app may start the package installer at all (Android 8 and up gate it). */
+    private fun canInstallPackages(context: Context): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+            context.packageManager.canRequestPackageInstalls()
+
+    /**
+     * Hands [file] to the system installer, after refusing the two APKs that
+     * would fail there with nothing but "App not installed" to show for it: one
+     * built for another package, one signed with a different key than the app
+     * on the phone. The second matters now that Nuta is signed with its own
+     * release key: an install of the new build over one signed with the old key
+     * cannot succeed, and the fix is an uninstall, which no system error says.
+     */
+    private fun launchInstaller(context: Context, file: File) {
+        val pm = context.packageManager
         // Digest and size are checked before this point; also refuse an APK
-        // that is a different package, which would otherwise hand the user a
-        // silent failed install after a 100 MB download.
+        // that is a different package, one signed with another key, or one
+        // older than what is installed, each of which would otherwise hand the
+        // user a silent failed install after a 100 MB download.
         //
         // Reported through the download state, never thrown: both the phone
         // and TV dialogs call this straight from a click handler, so an
         // exception here would crash the app (e.g. a dev build offered the
         // release package).
-        val archive = runCatching { context.packageManager.getPackageArchiveInfo(file.absolutePath, 0) }.getOrNull()
+        val archive = runCatching {
+            pm.getPackageArchiveInfo(file.absolutePath, signingFlags)
+        }.getOrNull()
         if (!isExpectedPackage(archive?.packageName, context.packageName)) {
             file.delete()
             _download.value = DownloadState.Failed("Downloaded APK is not ${context.packageName}")
             return
+        }
+        val installed = runCatching {
+            pm.getPackageInfo(context.packageName, signingFlags)
+        }.getOrNull()
+        if (archive != null && installed != null) {
+            val theirs = signerDigests(archive)
+            val ours = signerDigests(installed)
+            if (!sharesSigner(ours, theirs)) {
+                file.delete()
+                _download.value = DownloadState.Failed(context.getString(R.string.update_new_signing_key))
+                return
+            }
+            if (versionCodeOf(archive) < versionCodeOf(installed)) {
+                file.delete()
+                _download.value = DownloadState.Failed(context.getString(R.string.update_older_build))
+                return
+            }
         }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         context.startActivity(
@@ -537,6 +602,47 @@ object AppUpdateChecker {
     /** Whether a downloaded APK's package is the one installed; an unreadable archive is not. */
     internal fun isExpectedPackage(archivePackage: String?, ownPackage: String): Boolean =
         archivePackage != null && archivePackage == ownPackage
+
+    /**
+     * Whether an update may be installed over what is on the phone: Android
+     * only replaces an app with one signed by the same key. An empty set means
+     * the signer could not be read, and is not treated as a mismatch — the
+     * installer gets the last word rather than the app refusing a good file.
+     */
+    internal fun sharesSigner(installed: Set<String>, update: Set<String>): Boolean =
+        installed.isEmpty() || update.isEmpty() || installed.any { it in update }
+
+    /**
+     * The flag that asks for signing certificates: [PackageManager.GET_SIGNING_CERTIFICATES]
+     * from Android 9, the older [PackageManager.GET_SIGNATURES] below it, where
+     * the newer constant is not honoured.
+     */
+    private val signingFlags: Int
+        @Suppress("DEPRECATION")
+        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            PackageManager.GET_SIGNING_CERTIFICATES
+        } else {
+            PackageManager.GET_SIGNATURES
+        }
+
+    /** [PackageInfo.longVersionCode] only exists from Android 9; the old int is the same number below it. */
+    @Suppress("DEPRECATION")
+    private fun versionCodeOf(info: PackageInfo): Long =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode else info.versionCode.toLong()
+
+    /** SHA-256 of each signing certificate in [info], as lowercase hex. */
+    private fun signerDigests(info: PackageInfo): Set<String> {
+        val signatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            info.signingInfo?.apkContentsSigners
+        } else {
+            @Suppress("DEPRECATION")
+            info.signatures
+        }
+        return signatures.orEmpty().mapTo(mutableSetOf()) { signature ->
+            MessageDigest.getInstance("SHA-256").digest(signature.toByteArray())
+                .joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
+        }
+    }
 
     /** A version split into its numeric dotted parts and whether it carries a "-suffix" (e.g. "-beta2"). */
     private data class ParsedVersion(val parts: List<Int>, val isPreRelease: Boolean)

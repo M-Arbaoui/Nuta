@@ -158,6 +158,8 @@
     <string name="update_downloading_body">Downloading Nuta %1$s…</string>
     <string name="update_ready_body">Nuta %1$s is ready to install.</string>
     <string name="update_failed_body">Couldn’t download Nuta %1$s.</string>
+    <string name="update_new_signing_key">This update is signed with a new key, so Android can’t install it over the app on this phone. Uninstall Nuta once, then install it again from the releases page.</string>
+    <string name="update_older_build">This APK is older than the version already installed.</string>
     <string name="download_now">Download Now</string>
     <string name="install_now">Install Now</string>
     <string name="later">Later</string>
