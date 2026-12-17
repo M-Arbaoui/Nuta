@@ -5,5 +5,6 @@ dist/
 *.tsbuildinfo
 .env.local
 
-# Built extension zips (web/extension: pnpm package)
-app/public/downloads/
+# The extension zips are built by `pnpm --dir web/extension package` and are
+# committed on purpose: Vercel deploys what is in git, so an ignored downloads
+# folder is a dead download button on the Extension page.
