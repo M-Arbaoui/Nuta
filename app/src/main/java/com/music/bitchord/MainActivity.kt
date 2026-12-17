@@ -127,6 +127,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.music.bitchord.auth.DiscordLoginScreen
@@ -7042,6 +7044,11 @@ private fun UpdateDialogHost(
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
+    // An install left waiting on the "install unknown apps" switch continues by
+    // itself once the user comes back from that screen.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        AppUpdateChecker.resumePendingInstall(context)
+    }
     UpdateAvailableDialog(
         version = update.version,
         notes = update.notes,
