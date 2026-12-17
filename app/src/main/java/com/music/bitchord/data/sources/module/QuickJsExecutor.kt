@@ -138,8 +138,17 @@ internal object QuickJsExecutor {
         // not [Http.client]: a module is untrusted code and must never be
         // handed the WebDAV credential that client attaches.
         Http.transportClient.newBuilder()
-            .connectTimeout(20, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
+            // A dead add-on must cost a moment, not a song. These were twenty
+            // seconds each, which was also the entire patience of a cold track
+            // load: a host that refused the connection or simply never answered
+            // held playback for that long before the source chain moved on, and
+            // from the outside it looked like the user's internet. Two seconds
+            // is more than a healthy host needs to accept a connection and five
+            // is generous for the small JSON a module fetches; the call cap
+            // bounds a host that dribbles bytes to keep the read alive.
+            .connectTimeout(2, TimeUnit.SECONDS)
+            .readTimeout(5, TimeUnit.SECONDS)
+            .callTimeout(8, TimeUnit.SECONDS)
             .followRedirects(false)
             .followSslRedirects(false)
             .build()
