@@ -4,6 +4,7 @@ import { FaChrome, FaFirefoxBrowser } from 'react-icons/fa';
 import { SiDiscord, SiSpotify, SiYoutubemusic } from 'react-icons/si';
 import type { Capability } from '@bitchord/shared/bridge';
 import { PageHeader } from '@/components/PageHeader';
+import { DownloadSection } from '@/components/DownloadSection';
 import { config } from '@/config';
 import { useExtension, type ExtensionStatus } from '@/extension/useExtension';
 import { downloadUrl, useExtensionUpdate, usePublishedExtension, type PublishedExtension } from '@/extension/useExtensionUpdate';
@@ -123,6 +124,7 @@ export default function ExtensionPage() {
     <div className={settingsUi.centered}>
       <PageHeader title="Nuta Extension" />
       <div className={settingsUi.body}>
+        <DownloadSection />
         <section className={settingsUi.group} aria-live="polite">
           <div className={settingsUi.row}>
             <span>Status</span>

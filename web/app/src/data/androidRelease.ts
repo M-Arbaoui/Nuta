@@ -25,13 +25,16 @@ export interface AndroidRelease {
   url: string;
   /** The tag without its `v`, when it was resolved. */
   version: string | null;
+  /** The APK's size in bytes, so the page can say how big the download is. */
+  size: number | null;
 }
 
-const FALLBACK: AndroidRelease = { url: ANDROID_RELEASES_PAGE, version: null };
+const FALLBACK: AndroidRelease = { url: ANDROID_RELEASES_PAGE, version: null, size: null };
 
 interface Asset {
   name: string;
   browser_download_url: string;
+  size?: number;
 }
 
 /**
@@ -79,6 +82,7 @@ export function fetchAndroidRelease(): Promise<AndroidRelease> {
       const release: AndroidRelease = {
         url: asset.browser_download_url,
         version: (body.tag_name ?? '').replace(/^v/, '') || null,
+        size: typeof asset.size === 'number' ? asset.size : null,
       };
       writeCache(release);
       return release;
