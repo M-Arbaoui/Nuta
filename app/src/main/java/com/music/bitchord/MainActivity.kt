@@ -36,10 +36,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -95,6 +97,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
@@ -134,6 +139,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.music.bitchord.auth.DiscordLoginScreen
 import com.music.bitchord.auth.SpotifyLoginScreen
 import com.music.bitchord.auth.WebSessionMode
+import com.music.bitchord.auth.GoogleAccountSession
 import com.music.bitchord.auth.YtMusicLoginScreen
 import com.music.bitchord.data.AppUpdateChecker
 import com.music.bitchord.data.LocalMediaRepository
@@ -295,6 +301,7 @@ import com.music.bitchord.ui.components.backdrop.backdrops.LayerBackdrop
 import com.music.bitchord.ui.components.backdrop.backdrops.layerBackdrop
 import com.music.bitchord.ui.components.backdrop.backdrops.rememberLayerBackdrop
 import com.music.bitchord.ui.components.backdrop.backdrops.rememberSnapshotBackdrop
+import com.music.bitchord.ui.components.backdrop.backdrops.SnapshotBackdrop
 import com.music.bitchord.ui.components.backdrop.backdrops.snapshotBackdropSource
 import com.music.bitchord.ui.components.isGlassSupported
 import com.music.bitchord.data.sources.SourceConfig
@@ -393,6 +400,8 @@ import com.music.bitchord.ui.replay.ReplayShareSheet
 import com.music.bitchord.ui.replay.ReplayStories
 import com.music.bitchord.ui.replay.ReplayStoryPage
 import com.music.bitchord.ui.replay.rememberReplayState
+import com.music.bitchord.ui.replay.ReplayState
+import com.music.bitchord.ui.replay.year.ReplayYear
 import com.music.bitchord.ui.theme.BitChordTheme
 import com.music.bitchord.ui.theme.rememberArtworkPalette
 import com.music.bitchord.data.canvas.AppleArtistArtRepository
@@ -402,6 +411,9 @@ import com.music.bitchord.ui.utils.guardSheetFromContentTouches
 import com.music.bitchord.ui.utils.rememberIosOverscrollFactory
 import com.music.bitchord.ui.performance.resolvePerformanceRefreshRate
 import dev.chrisbanes.haze.HazeState
+import com.music.bitchord.data.model.Account
+import com.music.bitchord.ui.navigation.AppNavigator
+import kotlinx.coroutines.CoroutineScope
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
@@ -610,7 +622,8 @@ private fun BitChordApp(
     // rather than inside the bar because the page's scroll is what drives it,
     // and the page is a sibling of the bar rather than a child.
     val navBarScroll = rememberFloatingTabBarScrollConnection()
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    val selectedTabState = rememberSaveable { mutableIntStateOf(0) }
+    var selectedTab by selectedTabState
     // Explore loads the first time it's shown, not at launch beside Home.
     LaunchedEffect(selectedTab) {
         if (selectedTab == TAB_EXPLORE) viewModel.onExploreShown()
@@ -689,63 +702,87 @@ private fun BitChordApp(
      * What the in-app browser is open for, or null while it is closed —
      * signing in, or picking a channel in YouTube Music's own Accounts list.
      */
-    var webSession by remember { mutableStateOf<WebSessionMode?>(null) }
+    val webSessionState = remember { mutableStateOf<WebSessionMode?>(null) }
+    var webSession by webSessionState
     // Replay: the page (a route on the back stack — see [AppNavigator]), the
     // stories over it, and the share sheet over those. Closing one has to
     // reveal what it was opened from.
     // Library cards use the same Replay page as every other entry point, but
     // category cards ask it to start at their matching ranked section.
     var replayLandingPage by rememberSaveable { mutableStateOf(ReplayStoryPage.INTRO) }
-    var replayStory by rememberSaveable { mutableStateOf<ReplayStoryPage?>(null) }
-    var showReplayShare by rememberSaveable { mutableStateOf(false) }
+    val replayStoryState = rememberSaveable { mutableStateOf<ReplayStoryPage?>(null) }
+    var replayStory by replayStoryState
+    val showReplayShareState = rememberSaveable { mutableStateOf(false) }
+    var showReplayShare by showReplayShareState
     /** Which story card the share sheet is for, or null for the whole Replay. */
-    var replaySharePage by rememberSaveable { mutableStateOf<ReplayStoryPage?>(null) }
+    val replaySharePageState = rememberSaveable { mutableStateOf<ReplayStoryPage?>(null) }
+    var replaySharePage by replaySharePageState
     // The Replay year story, opened from its button on Home, and the card of it
     // the share sheet is up for. Apart from the ordinary Replay's, because the
     // year story is drawn from a calendar year rather than the page's period.
-    var yearStoryOpen by rememberSaveable { mutableStateOf(false) }
-    var showSpotifyCanvasAuth by remember { mutableStateOf(false) }
+    val yearStoryOpenState = rememberSaveable { mutableStateOf(false) }
+    var yearStoryOpen by yearStoryOpenState
+    val showSpotifyCanvasAuthState = remember { mutableStateOf(false) }
+    var showSpotifyCanvasAuth by showSpotifyCanvasAuthState
 
     // Hosted here rather than inside SourcesScreen so its frosted card has
     // something to blur: that screen is drawn inside the `hazeSource` subtree,
     // and a haze effect sampling the layer it is itself part of renders with no
     // background at all. Hosting it here also puts the scrim over the tab bar
     // and the mini player, like every other alert in the app.
-    var editingSource by remember { mutableStateOf<SourceConfig?>(null) }
-    var editingSourceProxy by remember { mutableStateOf<SourceConfig?>(null) }
-    var showProxyEditor by remember { mutableStateOf(false) }
-    var choosingSourceQuality by remember { mutableStateOf<SourceConfig?>(null) }
-    var confirmJioSaavn by remember { mutableStateOf(false) }
-    var confirmBitPerfect by remember { mutableStateOf<BitPerfectMode?>(null) }
-    var confirmFixedVolume by remember { mutableStateOf(false) }
+    val editingSourceState = remember { mutableStateOf<SourceConfig?>(null) }
+    var editingSource by editingSourceState
+    val editingSourceProxyState = remember { mutableStateOf<SourceConfig?>(null) }
+    var editingSourceProxy by editingSourceProxyState
+    val showProxyEditorState = remember { mutableStateOf(false) }
+    var showProxyEditor by showProxyEditorState
+    val choosingSourceQualityState = remember { mutableStateOf<SourceConfig?>(null) }
+    var choosingSourceQuality by choosingSourceQualityState
+    val confirmJioSaavnState = remember { mutableStateOf(false) }
+    var confirmJioSaavn by confirmJioSaavnState
+    val confirmBitPerfectState = remember { mutableStateOf<BitPerfectMode?>(null) }
+    var confirmBitPerfect by confirmBitPerfectState
+    val confirmFixedVolumeState = remember { mutableStateOf(false) }
+    var confirmFixedVolume by confirmFixedVolumeState
     // Google Drive backup's questions, asked in the frosted alert like the rest.
     val driveAlerts = remember { DriveBackupAlerts() }
     /** An addon search row tapped while the quality setting skips its addon; see [AddonBlockedAlert]. */
-    var blockedAddonSong by remember { mutableStateOf<com.music.bitchord.data.model.Song?>(null) }
+    val blockedAddonSongState = remember { mutableStateOf<com.music.bitchord.data.model.Song?>(null) }
+    var blockedAddonSong by blockedAddonSongState
     /** An addon a download just went ahead without, and why; see [SourceRegistry.addonsLeftOutOfDownloads]. */
-    var addonLeftOutOfDownload by remember {
+    val addonLeftOutOfDownloadState = remember {
         mutableStateOf<Pair<String, SourceRegistry.DownloadExclusion>?>(null)
     }
-    var editingPartyServer by remember { mutableStateOf(false) }
-    var editingSignatureApi by remember { mutableStateOf(false) }
+    var addonLeftOutOfDownload by addonLeftOutOfDownloadState
+    val editingPartyServerState = remember { mutableStateOf(false) }
+    var editingPartyServer by editingPartyServerState
+    val editingSignatureApiState = remember { mutableStateOf(false) }
+    var editingSignatureApi by editingSignatureApiState
     var librarySortMenuOpen by remember { mutableStateOf(false) }
     var showLyricsSources by remember { mutableStateOf(false) }
     var showHomeLayoutEditor by remember { mutableStateOf(false) }
     var showAppLanguage by remember { mutableStateOf(false) }
     var showTranslationLanguage by remember { mutableStateOf(false) }
     var showAccountSelector by remember { mutableStateOf(false) }
-    var showListenBrainzLogin by remember { mutableStateOf(false) }
-    var showLastfmLogin by remember { mutableStateOf(false) }
-    var showResonanceLogin by remember { mutableStateOf(false) }
-    var showWebDavEditor by remember { mutableStateOf(false) }
-    var showSmbEditor by remember { mutableStateOf(false) }
+    val showListenBrainzLoginState = remember { mutableStateOf(false) }
+    var showListenBrainzLogin by showListenBrainzLoginState
+    val showLastfmLoginState = remember { mutableStateOf(false) }
+    var showLastfmLogin by showLastfmLoginState
+    val showResonanceLoginState = remember { mutableStateOf(false) }
+    var showResonanceLogin by showResonanceLoginState
+    val showWebDavEditorState = remember { mutableStateOf(false) }
+    var showWebDavEditor by showWebDavEditorState
+    val showSmbEditorState = remember { mutableStateOf(false) }
+    var showSmbEditor by showSmbEditorState
     // Discord Rich Presence: its own page under Account & integrations (a
     // route), its own full-screen sign-in, and one slot for whichever of its
     // alerts is open. The alerts live out here rather than on the page because
     // their scrim has to cover the tab bar and mini player, which are drawn
     // after it.
-    var showDiscordLogin by remember { mutableStateOf(false) }
-    var showSpotifyLogin by remember { mutableStateOf(false) }
+    val showDiscordLoginState = remember { mutableStateOf(false) }
+    var showDiscordLogin by showDiscordLoginState
+    val showSpotifyLoginState = remember { mutableStateOf(false) }
+    var showSpotifyLogin by showSpotifyLoginState
     // Home's "Spotify Playlists" shelf: only while Spotify is connected in Settings > Accounts.
     val homeSpotifyCookie by AppSettings.spotifySpdcToken.collectAsStateWithLifecycle()
     var homeSpotifyPlaylists by remember { mutableStateOf<List<com.music.bitchord.data.spotify.SpotifyPlaylist>>(emptyList()) }
@@ -756,8 +793,10 @@ private fun BitChordApp(
             runCatching { com.music.bitchord.data.spotify.SpotifyLibrary.playlists() }.getOrDefault(emptyList())
         }
     }
-    var discordDialog by remember { mutableStateOf<DiscordDialog?>(null) }
-    var songActions by remember { mutableStateOf<Song?>(null) }
+    val discordDialogState = remember { mutableStateOf<DiscordDialog?>(null) }
+    var discordDialog by discordDialogState
+    val songActionsState = remember { mutableStateOf<Song?>(null) }
+    var songActions by songActionsState
     var showLyricsOffset by remember { mutableStateOf(false) }
     /**
      * Whether the track menu that is up was opened from the player.
@@ -840,7 +879,8 @@ private fun BitChordApp(
     // is shut. One slot for every surface that can open it — the shelves on
     // three tabs, the search rows, the artist page's carousels, the release
     // page's own overflow — because only one of them can be held at a time.
-    var browseActions by remember { mutableStateOf<BrowseTarget?>(null) }
+    val browseActionsState = remember { mutableStateOf<BrowseTarget?>(null) }
+    var browseActions by browseActionsState
     /** The card held to open [browseActions] — see [songMenuOrigin]. */
     var browseMenuOrigin by remember { mutableStateOf<HeldItem?>(null) }
     /** The ⋯ [browseActions] was opened from — see [songMenuAnchor]. */
@@ -869,7 +909,7 @@ private fun BitChordApp(
     // turned the party's setting on while the label already said so.
     val autoplayEnabled = autoplayEnabledFor(partyState, autoplay)
     val partyServerStatus by ListenTogether.serverConnectionState.collectAsStateWithLifecycle()
-    val listenBrainzToken by AppSettings.listenBrainzToken.collectAsStateWithLifecycle()
+    val listenBrainzTokenState = AppSettings.listenBrainzToken.collectAsStateWithLifecycle()
     // Set each time the search tab is tapped, which SearchScreen uses as a
     // signal to focus the input field.
     var searchFocusRequested by remember { mutableStateOf(false) }
@@ -1018,10 +1058,13 @@ private fun BitChordApp(
             navigator.pushAll(AppRoute.Settings, AppRoute.ListenTogether)
         }
     }
-    val account by viewModel.account.collectAsStateWithLifecycle()
+    val accountState = viewModel.account.collectAsStateWithLifecycle()
+    val account by accountState
     val selectedChannelName by viewModel.selectedChannelName.collectAsStateWithLifecycle()
-    val googleAccounts by viewModel.googleAccounts.collectAsStateWithLifecycle()
-    val activeAccountId by viewModel.activeAccountId.collectAsStateWithLifecycle()
+    val googleAccountsState = viewModel.googleAccounts.collectAsStateWithLifecycle()
+    val googleAccounts by googleAccountsState
+    val activeAccountIdState = viewModel.activeAccountId.collectAsStateWithLifecycle()
+    val activeAccountId by activeAccountIdState
     val activeProfileId by viewModel.activeProfileId.collectAsStateWithLifecycle()
     val historyState by viewModel.history.collectAsStateWithLifecycle()
     val lyrics by viewModel.lyrics.collectAsStateWithLifecycle()
@@ -3033,22 +3076,7 @@ private fun BitChordApp(
         if (!navigator.pop() && !viewModel.closeMoodGenre()) selectedTab = TAB_HOME
     }
 
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            // Nothing of the page under a portrait player that is fully up:
-            // that player is its own window, opaque from edge to edge, and
-            // this one drawing on behind it — the page, the glass bar and the
-            // blurs that sample it, a now-playing row's bars — is GPU time
-            // taken from the player on every frame for nothing anyone can see.
-            // The same test the player's own dim skips itself on. Composition
-            // and layout carry on, so the page is current the moment the
-            // player starts to come down and this draws again.
-            .drawWithContent {
-                if (!coveredByPlayer) drawContent()
-            },
-    ) {
+    BitChordAppFrame(coveredByPlayer = { coveredByPlayer }) {
         // A pushed page replaces the tab content but leaves the tab bar and
         // mini player in place.
         //
@@ -3084,11 +3112,7 @@ private fun BitChordApp(
         // Everything a page's menu floats over, and so what [pageBackdrop]
         // takes its still of; the menus themselves are drawn outside it. On the
         // window's background, which the pages don't paint: see `paintBackdrop`.
-        Row(
-            Modifier
-                .fillMaxSize()
-                .snapshotBackdropSource(pageBackdrop, floor = MaterialTheme.colorScheme.background),
-        ) {
+        BitChordPageLayout(pageBackdrop) {
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 AnimatedContent(
                     // Whatever is on top of the back stack — see [AppNavigator].
@@ -5209,55 +5233,14 @@ private fun BitChordApp(
             }
         }
 
-        // ---- Replay stories ----
-        // Mounted out here rather than inside the pane above, because a story
-        // covers the window: on a tablet the page is only the left half of the
-        // row, and a story laid out inside it would run alongside the player
-        // instead of over it.
-        replayStory?.let { start ->
-            replay.summary?.takeUnless { it.isEmpty }?.let { summary ->
-                ReplayStories(
-                    summary = summary,
-                    start = start,
-                    onClose = { replayStory = null },
-                    onShare = { card ->
-                        replaySharePage = card
-                        showReplayShare = true
-                    },
-                    paused = showReplayShare,
-                )
-            }
-        }
-
-        // ---- Share the Replay ----
-        if (showReplayShare) {
-            replay.summary?.takeUnless { it.isEmpty }?.let { summary ->
-                ModalBottomSheet(
-                    onDismissRequest = { showReplayShare = false },
-                    // Straight to full height. The sheet is a picture and two
-                    // buttons, and half-open it showed the picture with both
-                    // buttons below the fold — a sheet whose only two controls
-                    // need a drag to reach.
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                    containerColor = MaterialTheme.colorScheme.background,
-                ) {
-                    ReplayShareSheet(
-                        summary = summary,
-                        holder = account?.name.orEmpty(),
-                        memberSince = replay.memberSince,
-                        page = replaySharePage,
-                        onDismiss = { showReplayShare = false },
-                    )
-                }
-            }
-        }
-
-        // ---- Replay year story ----
-        // Mounted over the window like the Replay story, for the same reason.
-        com.music.bitchord.ui.replay.year.ReplayYearHost(
-            year = replayYear,
-            open = yearStoryOpen,
-            onClose = { yearStoryOpen = false },
+        BitChordReplayOverlays(
+            replayStoryState = replayStoryState,
+            showReplayShareState = showReplayShareState,
+            replaySharePageState = replaySharePageState,
+            yearStoryOpenState = yearStoryOpenState,
+            accountState = accountState,
+            replay = replay,
+            replayYear = replayYear,
         )
 
         // ---- Track menu ----
@@ -5833,97 +5816,14 @@ private fun BitChordApp(
             )
         }
 
-        // ---- Google sign-in (full screen WebView) ----
-        webSession?.let { mode ->
-            BackHandler { webSession = null }
-            // Raised by "Use this channel", read by the browser as "take the
-            // session from the page as it now stands". A counter rather than a
-            // flag so a second tap, after a failed first one, is still a new
-            // request rather than a value that was already true.
-            var captureRequest by remember(mode) { mutableIntStateOf(0) }
-            var captureFailed by remember(mode) { mutableStateOf(false) }
-            var pageReady by remember(mode) { mutableStateOf(false) }
-            var confirmingProfile by remember(mode) { mutableStateOf(false) }
-            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                Column(Modifier.fillMaxSize()) {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .statusBarsPadding()
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        IconButton(onClick = { webSession = null }) {
-                            Icon(
-                                Icons.Rounded.Close,
-                                contentDescription = stringResource(R.string.close),
-                                tint = MaterialTheme.colorScheme.onBackground,
-                            )
-                        }
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                text = when (mode) {
-                                    WebSessionMode.SIGN_IN -> stringResource(R.string.sign_in_youtube_music)
-                                    WebSessionMode.SWITCH_CHANNEL -> stringResource(R.string.choose_profile)
-                                },
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onBackground,
-                            )
-                            if (pageReady) {
-                                Text(
-                                    text = if (captureFailed) {
-                                         stringResource(R.string.profile_unavailable)
-                                     } else {
-                                         stringResource(R.string.switch_profile_hint)
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2,
-                                )
-                            }
-                        }
-                        if (pageReady) {
-                            TextButton(onClick = {
-                                captureFailed = false
-                                confirmingProfile = true
-                                captureRequest++
-                            }, enabled = !confirmingProfile) {
-                                Text(
-                                    if (confirmingProfile) stringResource(R.string.checking)
-                                    else stringResource(R.string.use_this_profile),
-                                )
-                            }
-                        }
-                    }
-                    YtMusicLoginScreen(
-                        mode = mode,
-                        initialCookie = if (mode == WebSessionMode.SWITCH_CHANNEL) {
-                            googleAccounts.firstOrNull { it.accountId == activeAccountId }?.cookie
-                        } else null,
-                        captureRequest = captureRequest,
-                        onPageReady = { pageReady = it },
-                        onCaptureUnavailable = {
-                            confirmingProfile = false
-                            captureFailed = true
-                        },
-                        onCaptured = { session ->
-                            viewModel.onWebSession(session, mode) { accepted ->
-                                confirmingProfile = false
-                                if (accepted) {
-                                    webSession = null
-                                    if (mode == WebSessionMode.SIGN_IN) {
-                                        navigator.clear()
-                                        selectedTab = TAB_LIBRARY
-                                    }
-                                } else {
-                                    captureFailed = true
-                                }
-                            }
-                        },
-                    )
-                }
-            }
-        }
+        BitChordGoogleSessionOverlay(
+            webSessionState = webSessionState,
+            googleAccountsState = googleAccountsState,
+            activeAccountIdState = activeAccountIdState,
+            selectedTabState = selectedTabState,
+            viewModel = viewModel,
+            navigator = navigator,
+        )
 
         // ---- Update available (once per launch; held until the welcome is done) ----
         if (showUpdateDialog && onboardingComplete) {
@@ -6046,404 +5946,725 @@ private fun BitChordApp(
             )
         }
 
-        if (showListenBrainzLogin) {
-            var tokenInput by remember { mutableStateOf(listenBrainzToken) }
-            ListenBrainzTokenAlert(
-                hazeState = hazeState,
-                tokenInput = tokenInput,
-                onTokenInputChange = { tokenInput = it },
-                onSave = {
-                    AppSettings.setListenBrainzToken(tokenInput.trim())
-                    showListenBrainzLogin = false
-                },
-                onDismiss = { showListenBrainzLogin = false },
-            )
-        }
-
-        if (showResonanceLogin) {
-            ResonanceLoginDialog(
-                hazeState = hazeState,
-                onClose = { showResonanceLogin = false },
-            )
-        }
-
-        if (showLastfmLogin) {
-            LastfmSignInHost(hazeState = hazeState, onClose = { showLastfmLogin = false })
-        }
-
-        if (showWebDavEditor) {
-            BackHandler { showWebDavEditor = false }
-            ServerEditorHost(
-                hazeState = hazeState,
-                title = stringResource(R.string.webdav),
-                description = stringResource(R.string.webdav_description),
-                fields = listOf(
-                    FieldConfig(
-                        initial = AppSettings.webdavUrl.value,
-                        placeholder = stringResource(R.string.webdav_server_url_hint),
-                        keyboardType = KeyboardType.Uri,
-                    ),
-                    FieldConfig(
-                        initial = AppSettings.webdavUsername.value,
-                        placeholder = stringResource(R.string.username),
-                    ),
-                    FieldConfig(
-                        initial = AppSettings.webdavPassword.value,
-                        placeholder = stringResource(R.string.password),
-                        keyboardType = KeyboardType.Password,
-                        isPassword = true,
-                    ),
-                ),
-                canSubmit = { it[0].isNotBlank() },
-                testFailedRes = R.string.webdav_test_failed,
-                onTest = { (url, username, password) ->
-                    com.music.bitchord.data.webdav.WebDavRepository.testConnection(
-                        url.trim(),
-                        username.trim(),
-                        password,
-                    )
-                },
-                onSave = { (url, username, password) ->
-                    AppSettings.setWebDavUrl(url.trim())
-                    AppSettings.setWebDavUsername(username.trim())
-                    AppSettings.setWebDavPassword(password)
-                    showWebDavEditor = false
-                },
-                onDismiss = { showWebDavEditor = false },
-            )
-        }
-
-        if (showSmbEditor) {
-            BackHandler { showSmbEditor = false }
-            ServerEditorHost(
-                hazeState = hazeState,
-                title = stringResource(R.string.smb),
-                description = stringResource(R.string.smb_description),
-                fields = listOf(
-                    FieldConfig(
-                        initial = AppSettings.smbHost.value,
-                        placeholder = stringResource(R.string.smb_server_hint),
-                        keyboardType = KeyboardType.Uri,
-                    ),
-                    FieldConfig(
-                        initial = AppSettings.smbShare.value,
-                        placeholder = stringResource(R.string.smb_share_hint),
-                    ),
-                    FieldConfig(
-                        initial = AppSettings.smbBasePath.value,
-                        placeholder = stringResource(R.string.smb_folder_hint),
-                    ),
-                    FieldConfig(
-                        initial = AppSettings.smbUsername.value,
-                        placeholder = stringResource(R.string.username),
-                    ),
-                    FieldConfig(
-                        initial = AppSettings.smbPassword.value,
-                        placeholder = stringResource(R.string.password),
-                        keyboardType = KeyboardType.Password,
-                        isPassword = true,
-                    ),
-                ),
-                canSubmit = { it[0].isNotBlank() && it[1].isNotBlank() },
-                testFailedRes = R.string.smb_test_failed,
-                onTest = { (host, share, folder, username, password) ->
-                    com.music.bitchord.data.smb.SmbRepository.testConnection(
-                        host.trim(),
-                        share.trim(),
-                        folder.trim(),
-                        username.trim(),
-                        password,
-                    )
-                },
-                onSave = { (host, share, folder, username, password) ->
-                    AppSettings.setSmbHost(host.trim())
-                    AppSettings.setSmbShare(share.trim())
-                    AppSettings.setSmbBasePath(folder.trim())
-                    AppSettings.setSmbUsername(username.trim())
-                    AppSettings.setSmbPassword(password)
-                    showSmbEditor = false
-                },
-                onDismiss = { showSmbEditor = false },
-            )
-        }
-
-        // A clash mid-upload, answered here so the scrim covers the tab bar
-        // and mini player like every other alert. Backing out is a skip —
-        // leaving the batch suspended on a dismissed dialog would hang the
-        // upload with no way to reach the question again.
-        val uploadConflict by com.music.bitchord.data.webdav.WebDavUploads.conflict.collectAsStateWithLifecycle()
-        uploadConflict?.let { req ->
-            var applyToAll by remember(req) { mutableStateOf(false) }
-            val answer: (com.music.bitchord.data.webdav.WebDavUploads.Choice) -> Unit = { choice ->
-                req.answer.complete(
-                    com.music.bitchord.data.webdav.WebDavUploads.Resolution(choice, applyToAll),
-                )
-            }
-            BackHandler { answer(com.music.bitchord.data.webdav.WebDavUploads.Choice.SKIP) }
-            WebDavConflictAlert(
-                hazeState = hazeState,
-                fileName = req.fileName,
-                showApplyToAll = req.remaining > 0,
-                applyToAll = applyToAll,
-                onApplyToAllChange = { applyToAll = it },
-                onOverwrite = { answer(com.music.bitchord.data.webdav.WebDavUploads.Choice.OVERWRITE) },
-                onKeepBoth = { answer(com.music.bitchord.data.webdav.WebDavUploads.Choice.KEEP_BOTH) },
-                onSkip = { answer(com.music.bitchord.data.webdav.WebDavUploads.Choice.SKIP) },
-                onDismiss = { answer(com.music.bitchord.data.webdav.WebDavUploads.Choice.SKIP) },
-            )
-        }
-
-        // ---- Discord sign-in (full screen WebView) ----
-        if (showDiscordLogin) {
-            BackHandler { showDiscordLogin = false }
-            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                Column(Modifier.fillMaxSize()) {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .statusBarsPadding()
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        IconButton(onClick = { showDiscordLogin = false }) {
-                            Icon(
-                                Icons.Rounded.Close,
-                                contentDescription = stringResource(R.string.close),
-                                tint = MaterialTheme.colorScheme.onBackground,
-                            )
-                        }
-                        Text(
-                            "Sign in to Discord",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onBackground,
-                        )
-                    }
-                    DiscordLoginScreen(
-                        onTokenCaptured = { token ->
-                            AppSettings.setDiscordToken(token)
-                            showDiscordLogin = false
-                        },
-                    )
-                }
-            }
-        }
-
-        // ---- Spotify sign-in (full screen WebView) ----
-        // Out here with Discord's rather than on the Spotify page itself: see
-        // SpotifyLoginScreen for what the blurred content tree does to a WebView.
-        if (showSpotifyLogin) {
-            BackHandler { showSpotifyLogin = false }
-            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                Column(Modifier.fillMaxSize()) {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .statusBarsPadding()
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        IconButton(onClick = { showSpotifyLogin = false }) {
-                            Icon(
-                                Icons.Rounded.Close,
-                                contentDescription = stringResource(R.string.close),
-                                tint = MaterialTheme.colorScheme.onBackground,
-                            )
-                        }
-                        Text(
-                            stringResource(R.string.spotify_sign_in),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onBackground,
-                        )
-                    }
-                    SpotifyLoginScreen(
-                        modifier = Modifier.navigationBarsPadding(),
-                        onConnected = { token ->
-                            AppSettings.setSpotifySpdcToken(token)
-                            showSpotifyLogin = false
-                        },
-                    )
-                }
-            }
-        }
-
-        if (showSpotifyCanvasAuth) {
-            BackHandler { showSpotifyCanvasAuth = false }
-            SpotifyCanvasAuthScreen(
-                onNavigateUp = { showSpotifyCanvasAuth = false }
-            )
-        }
-
-        discordDialog?.let { which ->
-            DiscordDialogHost(
-                which = which,
-                hazeState = hazeState,
-                onDismiss = { discordDialog = null },
-            )
-        }
-
-        // At the root with the source editor, and for the same two reasons: it
-        // is a haze card that has to sample the backdrop it is *not* inside,
-        // and a full-window scrim that has to be full-window.
-        if (editingPartyServer) {
-            PartyServerEditor(
-                hazeState = hazeState,
-                onDismiss = { editingPartyServer = false },
-            )
-        }
-
-        if (editingSignatureApi) {
-            SignatureApiEditor(
-                hazeState = hazeState,
-                onDismiss = { editingSignatureApi = false },
-            )
-        }
-
-        editingSource?.let { config ->
-            SourceEditorAlert(
-                hazeState = hazeState,
-                config = config,
-                onDismiss = { editingSource = null },
-                onSaved = { editingSource = null },
-                onDelete = {
-                    SourceRegistry.remove(config.id)
-                    editingSource = null
-                },
-                scope = scope,
-            )
-        }
-
-        if (showProxyEditor) {
-            GlobalProxyEditorAlert(
-                hazeState = hazeState,
-                onDismiss = { showProxyEditor = false },
-            )
-        }
-
-        editingSourceProxy?.let { config ->
-            SourceProxyEditorAlert(
-                hazeState = hazeState,
-                config = config,
-                onDismiss = { editingSourceProxy = null },
-                onSaved = { editingSourceProxy = null },
-            )
-        }
-
-        choosingSourceQuality?.let { config ->
-            ChoiceAlert(
-                hazeState = hazeState,
-                title = stringResource(R.string.audio_quality),
-                message = null,
-                options = config.qualityOptions,
-                selected = config.activeQuality,
-                label = { it?.label.orEmpty() },
-                onSelect = { option ->
-                    // Off the stored config, not the one this list opened with:
-                    // a probe may have refreshed it since.
-                    SourceRegistry.config(config.id)?.let {
-                        SourceRegistry.update(it.copy(pickedQuality = option?.value))
-                    }
-                    choosingSourceQuality = null
-                },
-                onDismiss = { choosingSourceQuality = null },
-            )
-        }
-
-        // A PC on this network asking to pair (BitChord Connect): both screens
-        // show the same six digits, and the listener says whether they match.
-        val connectPairing by com.music.bitchord.connect.LanConnect.pairing.collectAsStateWithLifecycle()
-        connectPairing?.let { request ->
-            ConfirmationAlert(
-                hazeState = hazeState,
-                title = stringResource(R.string.connect_pair_title, request.name),
-                description = request.code.chunked(3).joinToString(" ") + "\n\n" +
-                    stringResource(R.string.connect_pair_body, request.name),
-                confirmLabel = stringResource(R.string.connect_pair_accept),
-                onConfirm = com.music.bitchord.connect.LanConnect::acceptPairing,
-                onDismiss = com.music.bitchord.connect.LanConnect::declinePairing,
-            )
-        }
-
-        if (confirmJioSaavn) {
-            ConfirmationAlert(
-                hazeState = hazeState,
-                title = stringResource(R.string.enable_jiosaavn),
-                description = stringResource(R.string.jiosaavn_mismatch_warning),
-                confirmLabel = stringResource(R.string.enable_anyway),
-                onConfirm = {
-                    SourceRegistry.configs.value
-                        .firstOrNull { it.kind == SourceKind.JIOSAAVN }
-                        ?.let { SourceRegistry.setEnabled(it.id, true) }
-                    confirmJioSaavn = false
-                },
-                onDismiss = { confirmJioSaavn = false },
-            )
-        }
-
-        confirmBitPerfect?.let { mode ->
-            ConfirmationAlert(
-                hazeState = hazeState,
-                title = stringResource(R.string.bit_perfect_confirm_title),
-                description = stringResource(R.string.bit_perfect_confirm_message),
-                confirmLabel = stringResource(R.string.enable),
-                onConfirm = {
-                    AppSettings.setBitPerfectMode(mode)
-                    confirmBitPerfect = null
-                },
-                onDismiss = { confirmBitPerfect = null },
-            )
-        }
-
-        // Google Drive backup's questions; see DriveBackupAlertsHost.
-        DriveBackupAlertsHost(
-            alerts = driveAlerts,
+        BitChordScrobbleAndStorageDialogs(
+            showListenBrainzLoginState = showListenBrainzLoginState,
+            listenBrainzTokenState = listenBrainzTokenState,
+            showResonanceLoginState = showResonanceLoginState,
+            showLastfmLoginState = showLastfmLoginState,
+            showWebDavEditorState = showWebDavEditorState,
+            showSmbEditorState = showSmbEditorState,
             hazeState = hazeState,
-            // Back to the backup page, where the bar shows the restore running.
-            onRestoreStarted = { if (navigator.visibleRoute() == AppRoute.DriveDevices) navigator.pop() },
         )
 
-        if (confirmFixedVolume) {
-            ConfirmationAlert(
-                hazeState = hazeState,
-                title = stringResource(R.string.usb_allow_fixed_volume_confirm_title),
-                description = stringResource(R.string.usb_allow_fixed_volume_confirm_message),
-                confirmLabel = stringResource(R.string.enable),
-                onConfirm = {
-                    AppSettings.setUsbAllowFixedVolume(true)
-                    confirmFixedVolume = false
+        BitChordIntegrationOverlays(
+            showDiscordLoginState = showDiscordLoginState,
+            showSpotifyLoginState = showSpotifyLoginState,
+            showSpotifyCanvasAuthState = showSpotifyCanvasAuthState,
+            discordDialogState = discordDialogState,
+            editingPartyServerState = editingPartyServerState,
+            editingSignatureApiState = editingSignatureApiState,
+            editingSourceState = editingSourceState,
+            showProxyEditorState = showProxyEditorState,
+            editingSourceProxyState = editingSourceProxyState,
+            choosingSourceQualityState = choosingSourceQualityState,
+            hazeState = hazeState,
+            scope = scope,
+        )
+
+        BitChordAlertsAndVolumeHud(
+            confirmJioSaavnState = confirmJioSaavnState,
+            confirmBitPerfectState = confirmBitPerfectState,
+            confirmFixedVolumeState = confirmFixedVolumeState,
+            blockedAddonSongState = blockedAddonSongState,
+            addonLeftOutOfDownloadState = addonLeftOutOfDownloadState,
+            songActionsState = songActionsState,
+            browseActionsState = browseActionsState,
+            hazeState = hazeState,
+            driveAlerts = driveAlerts,
+            navigator = navigator,
+            playerRaised = playerRaised,
+        )
+    }
+}
+
+// Keep the layout body out of BitChordApp's JVM method. Box itself is inline.
+@Composable
+private fun BitChordAppFrame(
+    coveredByPlayer: () -> Boolean,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            // Nothing of the page under a portrait player that is fully up:
+            // that player is its own window, opaque from edge to edge, and
+            // this one drawing on behind it — the page, the glass bar and the
+            // blurs that sample it, a now-playing row's bars — is GPU time
+            // taken from the player on every frame for nothing anyone can see.
+            // The same test the player's own dim skips itself on. Composition
+            // and layout carry on, so the page is current the moment the
+            // player starts to come down and this draws again.
+            .drawWithContent {
+                if (!coveredByPlayer()) drawContent()
+            },
+        content = content,
+    )
+}
+
+// Keep the screen and navigation body separate from the overlay host.
+@Composable
+private fun BitChordPageLayout(
+    pageBackdrop: SnapshotBackdrop,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxSize()
+            .snapshotBackdropSource(pageBackdrop, floor = MaterialTheme.colorScheme.background),
+        content = content,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BitChordReplayOverlays(
+    replayStoryState: MutableState<ReplayStoryPage?>,
+    showReplayShareState: MutableState<Boolean>,
+    replaySharePageState: MutableState<ReplayStoryPage>,
+    yearStoryOpenState: MutableState<Boolean>,
+    accountState: State<Account?>,
+    replay: ReplayState,
+    replayYear: ReplayYear?,
+) {
+    var replayStory by replayStoryState
+    var showReplayShare by showReplayShareState
+    var replaySharePage by replaySharePageState
+    var yearStoryOpen by yearStoryOpenState
+    val account by accountState
+
+    // ---- Replay stories ----
+    // Mounted out here rather than inside the pane above, because a story
+    // covers the window: on a tablet the page is only the left half of the
+    // row, and a story laid out inside it would run alongside the player
+    // instead of over it.
+    replayStory?.let { start ->
+        replay.summary?.takeUnless { it.isEmpty }?.let { summary ->
+            ReplayStories(
+                summary = summary,
+                start = start,
+                onClose = { replayStory = null },
+                onShare = { card ->
+                    replaySharePage = card
+                    showReplayShare = true
                 },
-                onDismiss = { confirmFixedVolume = false },
+                paused = showReplayShare,
             )
         }
+    }
 
-        // Over the page and its frosted bars, under nothing but the alerts.
-        DacVolumeHud(hazeState)
+    // ---- Share the Replay ----
+    if (showReplayShare) {
+        replay.summary?.takeUnless { it.isEmpty }?.let { summary ->
+            ModalBottomSheet(
+                onDismissRequest = { showReplayShare = false },
+                // Straight to full height. The sheet is a picture and two
+                // buttons, and half-open it showed the picture with both
+                // buttons below the fold — a sheet whose only two controls
+                // need a drag to reach.
+                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                containerColor = MaterialTheme.colorScheme.background,
+            ) {
+                ReplayShareSheet(
+                    summary = summary,
+                    holder = account?.name.orEmpty(),
+                    memberSince = replay.memberSince,
+                    page = replaySharePage,
+                    onDismiss = { showReplayShare = false },
+                )
+            }
+        }
+    }
 
-        blockedAddonSong?.let { song ->
-            AddonBlockedAlert(
-                hazeState = hazeState,
-                song = song,
-                onDismiss = { blockedAddonSong = null },
+    // ---- Replay year story ----
+    // Mounted over the window like the Replay story, for the same reason.
+    com.music.bitchord.ui.replay.year.ReplayYearHost(
+        year = replayYear,
+        open = yearStoryOpen,
+        onClose = { yearStoryOpen = false },
+    )
+}
+
+@Composable
+private fun BitChordGoogleSessionOverlay(
+    webSessionState: MutableState<WebSessionMode?>,
+    googleAccountsState: State<List<GoogleAccountSession>>,
+    activeAccountIdState: State<String?>,
+    selectedTabState: MutableIntState,
+    viewModel: MainViewModel,
+    navigator: AppNavigator,
+) {
+    var webSession by webSessionState
+    val googleAccounts by googleAccountsState
+    val activeAccountId by activeAccountIdState
+    var selectedTab by selectedTabState
+
+    // ---- Google sign-in (full screen WebView) ----
+    webSession?.let { mode ->
+        BackHandler { webSession = null }
+        // Raised by "Use this channel", read by the browser as "take the
+        // session from the page as it now stands". A counter rather than a
+        // flag so a second tap, after a failed first one, is still a new
+        // request rather than a value that was already true.
+        var captureRequest by remember(mode) { mutableIntStateOf(0) }
+        var captureFailed by remember(mode) { mutableStateOf(false) }
+        var pageReady by remember(mode) { mutableStateOf(false) }
+        var confirmingProfile by remember(mode) { mutableStateOf(false) }
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(Modifier.fillMaxSize()) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = { webSession = null }) {
+                        Icon(
+                            Icons.Rounded.Close,
+                            contentDescription = stringResource(R.string.close),
+                            tint = MaterialTheme.colorScheme.onBackground,
+                        )
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = when (mode) {
+                                WebSessionMode.SIGN_IN -> stringResource(R.string.sign_in_youtube_music)
+                                WebSessionMode.SWITCH_CHANNEL -> stringResource(R.string.choose_profile)
+                            },
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        if (pageReady) {
+                            Text(
+                                text = if (captureFailed) {
+                                     stringResource(R.string.profile_unavailable)
+                                 } else {
+                                     stringResource(R.string.switch_profile_hint)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                            )
+                        }
+                    }
+                    if (pageReady) {
+                        TextButton(onClick = {
+                            captureFailed = false
+                            confirmingProfile = true
+                            captureRequest++
+                        }, enabled = !confirmingProfile) {
+                            Text(
+                                if (confirmingProfile) stringResource(R.string.checking)
+                                else stringResource(R.string.use_this_profile),
+                            )
+                        }
+                    }
+                }
+                YtMusicLoginScreen(
+                    mode = mode,
+                    initialCookie = if (mode == WebSessionMode.SWITCH_CHANNEL) {
+                        googleAccounts.firstOrNull { it.accountId == activeAccountId }?.cookie
+                    } else null,
+                    captureRequest = captureRequest,
+                    onPageReady = { pageReady = it },
+                    onCaptureUnavailable = {
+                        confirmingProfile = false
+                        captureFailed = true
+                    },
+                    onCaptured = { session ->
+                        viewModel.onWebSession(session, mode) { accepted ->
+                            confirmingProfile = false
+                            if (accepted) {
+                                webSession = null
+                                if (mode == WebSessionMode.SIGN_IN) {
+                                    navigator.clear()
+                                    selectedTab = TAB_LIBRARY
+                                }
+                            } else {
+                                captureFailed = true
+                            }
+                        }
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BitChordScrobbleAndStorageDialogs(
+    showListenBrainzLoginState: MutableState<Boolean>,
+    listenBrainzTokenState: State<String>,
+    showResonanceLoginState: MutableState<Boolean>,
+    showLastfmLoginState: MutableState<Boolean>,
+    showWebDavEditorState: MutableState<Boolean>,
+    showSmbEditorState: MutableState<Boolean>,
+    hazeState: HazeState,
+) {
+    var showListenBrainzLogin by showListenBrainzLoginState
+    val listenBrainzToken by listenBrainzTokenState
+    var showResonanceLogin by showResonanceLoginState
+    var showLastfmLogin by showLastfmLoginState
+    var showWebDavEditor by showWebDavEditorState
+    var showSmbEditor by showSmbEditorState
+
+    if (showListenBrainzLogin) {
+        var tokenInput by remember { mutableStateOf(listenBrainzToken) }
+        ListenBrainzTokenAlert(
+            hazeState = hazeState,
+            tokenInput = tokenInput,
+            onTokenInputChange = { tokenInput = it },
+            onSave = {
+                AppSettings.setListenBrainzToken(tokenInput.trim())
+                showListenBrainzLogin = false
+            },
+            onDismiss = { showListenBrainzLogin = false },
+        )
+    }
+
+    if (showResonanceLogin) {
+        ResonanceLoginDialog(
+            hazeState = hazeState,
+            onClose = { showResonanceLogin = false },
+        )
+    }
+
+    if (showLastfmLogin) {
+        LastfmSignInHost(hazeState = hazeState, onClose = { showLastfmLogin = false })
+    }
+
+    if (showWebDavEditor) {
+        BackHandler { showWebDavEditor = false }
+        ServerEditorHost(
+            hazeState = hazeState,
+            title = stringResource(R.string.webdav),
+            description = stringResource(R.string.webdav_description),
+            fields = listOf(
+                FieldConfig(
+                    initial = AppSettings.webdavUrl.value,
+                    placeholder = stringResource(R.string.webdav_server_url_hint),
+                    keyboardType = KeyboardType.Uri,
+                ),
+                FieldConfig(
+                    initial = AppSettings.webdavUsername.value,
+                    placeholder = stringResource(R.string.username),
+                ),
+                FieldConfig(
+                    initial = AppSettings.webdavPassword.value,
+                    placeholder = stringResource(R.string.password),
+                    keyboardType = KeyboardType.Password,
+                    isPassword = true,
+                ),
+            ),
+            canSubmit = { it[0].isNotBlank() },
+            testFailedRes = R.string.webdav_test_failed,
+            onTest = { (url, username, password) ->
+                com.music.bitchord.data.webdav.WebDavRepository.testConnection(
+                    url.trim(),
+                    username.trim(),
+                    password,
+                )
+            },
+            onSave = { (url, username, password) ->
+                AppSettings.setWebDavUrl(url.trim())
+                AppSettings.setWebDavUsername(username.trim())
+                AppSettings.setWebDavPassword(password)
+                showWebDavEditor = false
+            },
+            onDismiss = { showWebDavEditor = false },
+        )
+    }
+
+    if (showSmbEditor) {
+        BackHandler { showSmbEditor = false }
+        ServerEditorHost(
+            hazeState = hazeState,
+            title = stringResource(R.string.smb),
+            description = stringResource(R.string.smb_description),
+            fields = listOf(
+                FieldConfig(
+                    initial = AppSettings.smbHost.value,
+                    placeholder = stringResource(R.string.smb_server_hint),
+                    keyboardType = KeyboardType.Uri,
+                ),
+                FieldConfig(
+                    initial = AppSettings.smbShare.value,
+                    placeholder = stringResource(R.string.smb_share_hint),
+                ),
+                FieldConfig(
+                    initial = AppSettings.smbBasePath.value,
+                    placeholder = stringResource(R.string.smb_folder_hint),
+                ),
+                FieldConfig(
+                    initial = AppSettings.smbUsername.value,
+                    placeholder = stringResource(R.string.username),
+                ),
+                FieldConfig(
+                    initial = AppSettings.smbPassword.value,
+                    placeholder = stringResource(R.string.password),
+                    keyboardType = KeyboardType.Password,
+                    isPassword = true,
+                ),
+            ),
+            canSubmit = { it[0].isNotBlank() && it[1].isNotBlank() },
+            testFailedRes = R.string.smb_test_failed,
+            onTest = { (host, share, folder, username, password) ->
+                com.music.bitchord.data.smb.SmbRepository.testConnection(
+                    host.trim(),
+                    share.trim(),
+                    folder.trim(),
+                    username.trim(),
+                    password,
+                )
+            },
+            onSave = { (host, share, folder, username, password) ->
+                AppSettings.setSmbHost(host.trim())
+                AppSettings.setSmbShare(share.trim())
+                AppSettings.setSmbBasePath(folder.trim())
+                AppSettings.setSmbUsername(username.trim())
+                AppSettings.setSmbPassword(password)
+                showSmbEditor = false
+            },
+            onDismiss = { showSmbEditor = false },
+        )
+    }
+
+    // A clash mid-upload, answered here so the scrim covers the tab bar
+    // and mini player like every other alert. Backing out is a skip —
+    // leaving the batch suspended on a dismissed dialog would hang the
+    // upload with no way to reach the question again.
+    val uploadConflict by com.music.bitchord.data.webdav.WebDavUploads.conflict.collectAsStateWithLifecycle()
+    uploadConflict?.let { req ->
+        var applyToAll by remember(req) { mutableStateOf(false) }
+        val answer: (com.music.bitchord.data.webdav.WebDavUploads.Choice) -> Unit = { choice ->
+            req.answer.complete(
+                com.music.bitchord.data.webdav.WebDavUploads.Resolution(choice, applyToAll),
             )
         }
+        BackHandler { answer(com.music.bitchord.data.webdav.WebDavUploads.Choice.SKIP) }
+        WebDavConflictAlert(
+            hazeState = hazeState,
+            fileName = req.fileName,
+            showApplyToAll = req.remaining > 0,
+            applyToAll = applyToAll,
+            onApplyToAllChange = { applyToAll = it },
+            onOverwrite = { answer(com.music.bitchord.data.webdav.WebDavUploads.Choice.OVERWRITE) },
+            onKeepBoth = { answer(com.music.bitchord.data.webdav.WebDavUploads.Choice.KEEP_BOTH) },
+            onSkip = { answer(com.music.bitchord.data.webdav.WebDavUploads.Choice.SKIP) },
+            onDismiss = { answer(com.music.bitchord.data.webdav.WebDavUploads.Choice.SKIP) },
+        )
+    }
+}
 
-        addonLeftOutOfDownload?.let { (addon, why) ->
-            InfoAlert(
-                hazeState = hazeState,
-                title = stringResource(R.string.download_addon_left_out_title, addon),
-                description = when (why) {
-                    SourceRegistry.DownloadExclusion.DOWNLOADS_NOT_ALLOWED ->
-                        stringResource(R.string.download_addon_not_allowed, addon)
-                    SourceRegistry.DownloadExclusion.NEEDS_LOSSLESS_OUTPUT ->
-                        stringResource(R.string.download_addon_needs_lossless_output, addon)
-                },
-                onDismiss = { addonLeftOutOfDownload = null },
-                // A download can be asked for from the player or from either
-                // menu, and each is a window of its own over this one. Drawn
-                // here, the alert opened behind whichever it was.
-                inOwnWindow = playerRaised || songActions != null || browseActions != null,
-            )
+@Composable
+private fun BitChordIntegrationOverlays(
+    showDiscordLoginState: MutableState<Boolean>,
+    showSpotifyLoginState: MutableState<Boolean>,
+    showSpotifyCanvasAuthState: MutableState<Boolean>,
+    discordDialogState: MutableState<DiscordDialog?>,
+    editingPartyServerState: MutableState<Boolean>,
+    editingSignatureApiState: MutableState<Boolean>,
+    editingSourceState: MutableState<SourceConfig?>,
+    showProxyEditorState: MutableState<Boolean>,
+    editingSourceProxyState: MutableState<SourceConfig?>,
+    choosingSourceQualityState: MutableState<SourceConfig?>,
+    hazeState: HazeState,
+    scope: CoroutineScope,
+) {
+    var showDiscordLogin by showDiscordLoginState
+    var showSpotifyLogin by showSpotifyLoginState
+    var showSpotifyCanvasAuth by showSpotifyCanvasAuthState
+    var discordDialog by discordDialogState
+    var editingPartyServer by editingPartyServerState
+    var editingSignatureApi by editingSignatureApiState
+    var editingSource by editingSourceState
+    var showProxyEditor by showProxyEditorState
+    var editingSourceProxy by editingSourceProxyState
+    var choosingSourceQuality by choosingSourceQualityState
+
+    // ---- Discord sign-in (full screen WebView) ----
+    if (showDiscordLogin) {
+        BackHandler { showDiscordLogin = false }
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(Modifier.fillMaxSize()) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = { showDiscordLogin = false }) {
+                        Icon(
+                            Icons.Rounded.Close,
+                            contentDescription = stringResource(R.string.close),
+                            tint = MaterialTheme.colorScheme.onBackground,
+                        )
+                    }
+                    Text(
+                        "Sign in to Discord",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                }
+                DiscordLoginScreen(
+                    onTokenCaptured = { token ->
+                        AppSettings.setDiscordToken(token)
+                        showDiscordLogin = false
+                    },
+                )
+            }
         }
+    }
 
+    // ---- Spotify sign-in (full screen WebView) ----
+    // Out here with Discord's rather than on the Spotify page itself: see
+    // SpotifyLoginScreen for what the blurred content tree does to a WebView.
+    if (showSpotifyLogin) {
+        BackHandler { showSpotifyLogin = false }
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(Modifier.fillMaxSize()) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = { showSpotifyLogin = false }) {
+                        Icon(
+                            Icons.Rounded.Close,
+                            contentDescription = stringResource(R.string.close),
+                            tint = MaterialTheme.colorScheme.onBackground,
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.spotify_sign_in),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                }
+                SpotifyLoginScreen(
+                    modifier = Modifier.navigationBarsPadding(),
+                    onConnected = { token ->
+                        AppSettings.setSpotifySpdcToken(token)
+                        showSpotifyLogin = false
+                    },
+                )
+            }
+        }
+    }
+
+    if (showSpotifyCanvasAuth) {
+        BackHandler { showSpotifyCanvasAuth = false }
+        SpotifyCanvasAuthScreen(
+            onNavigateUp = { showSpotifyCanvasAuth = false }
+        )
+    }
+
+    discordDialog?.let { which ->
+        DiscordDialogHost(
+            which = which,
+            hazeState = hazeState,
+            onDismiss = { discordDialog = null },
+        )
+    }
+
+    // At the root with the source editor, and for the same two reasons: it
+    // is a haze card that has to sample the backdrop it is *not* inside,
+    // and a full-window scrim that has to be full-window.
+    if (editingPartyServer) {
+        PartyServerEditor(
+            hazeState = hazeState,
+            onDismiss = { editingPartyServer = false },
+        )
+    }
+
+    if (editingSignatureApi) {
+        SignatureApiEditor(
+            hazeState = hazeState,
+            onDismiss = { editingSignatureApi = false },
+        )
+    }
+
+    editingSource?.let { config ->
+        SourceEditorAlert(
+            hazeState = hazeState,
+            config = config,
+            onDismiss = { editingSource = null },
+            onSaved = { editingSource = null },
+            onDelete = {
+                SourceRegistry.remove(config.id)
+                editingSource = null
+            },
+            scope = scope,
+        )
+    }
+
+    if (showProxyEditor) {
+        GlobalProxyEditorAlert(
+            hazeState = hazeState,
+            onDismiss = { showProxyEditor = false },
+        )
+    }
+
+    editingSourceProxy?.let { config ->
+        SourceProxyEditorAlert(
+            hazeState = hazeState,
+            config = config,
+            onDismiss = { editingSourceProxy = null },
+            onSaved = { editingSourceProxy = null },
+        )
+    }
+
+    choosingSourceQuality?.let { config ->
+        ChoiceAlert(
+            hazeState = hazeState,
+            title = stringResource(R.string.audio_quality),
+            message = null,
+            options = config.qualityOptions,
+            selected = config.activeQuality,
+            label = { it?.label.orEmpty() },
+            onSelect = { option ->
+                // Off the stored config, not the one this list opened with:
+                // a probe may have refreshed it since.
+                SourceRegistry.config(config.id)?.let {
+                    SourceRegistry.update(it.copy(pickedQuality = option?.value))
+                }
+                choosingSourceQuality = null
+            },
+            onDismiss = { choosingSourceQuality = null },
+        )
+    }
+}
+
+@Composable
+private fun BitChordAlertsAndVolumeHud(
+    confirmJioSaavnState: MutableState<Boolean>,
+    confirmBitPerfectState: MutableState<BitPerfectMode?>,
+    confirmFixedVolumeState: MutableState<Boolean>,
+    blockedAddonSongState: MutableState<Song?>,
+    addonLeftOutOfDownloadState: MutableState<Pair<String, SourceRegistry.DownloadExclusion>?>,
+    songActionsState: State<Song?>,
+    browseActionsState: State<BrowseTarget?>,
+    hazeState: HazeState,
+    driveAlerts: DriveBackupAlerts,
+    navigator: AppNavigator,
+    playerRaised: Boolean,
+) {
+    var confirmJioSaavn by confirmJioSaavnState
+    var confirmBitPerfect by confirmBitPerfectState
+    var confirmFixedVolume by confirmFixedVolumeState
+    var blockedAddonSong by blockedAddonSongState
+    var addonLeftOutOfDownload by addonLeftOutOfDownloadState
+    val songActions by songActionsState
+    val browseActions by browseActionsState
+
+    // A PC on this network asking to pair (BitChord Connect): both screens
+    // show the same six digits, and the listener says whether they match.
+    val connectPairing by com.music.bitchord.connect.LanConnect.pairing.collectAsStateWithLifecycle()
+    connectPairing?.let { request ->
+        ConfirmationAlert(
+            hazeState = hazeState,
+            title = stringResource(R.string.connect_pair_title, request.name),
+            description = request.code.chunked(3).joinToString(" ") + "\n\n" +
+                stringResource(R.string.connect_pair_body, request.name),
+            confirmLabel = stringResource(R.string.connect_pair_accept),
+            onConfirm = com.music.bitchord.connect.LanConnect::acceptPairing,
+            onDismiss = com.music.bitchord.connect.LanConnect::declinePairing,
+        )
+    }
+
+    if (confirmJioSaavn) {
+        ConfirmationAlert(
+            hazeState = hazeState,
+            title = stringResource(R.string.enable_jiosaavn),
+            description = stringResource(R.string.jiosaavn_mismatch_warning),
+            confirmLabel = stringResource(R.string.enable_anyway),
+            onConfirm = {
+                SourceRegistry.configs.value
+                    .firstOrNull { it.kind == SourceKind.JIOSAAVN }
+                    ?.let { SourceRegistry.setEnabled(it.id, true) }
+                confirmJioSaavn = false
+            },
+            onDismiss = { confirmJioSaavn = false },
+        )
+    }
+
+    confirmBitPerfect?.let { mode ->
+        ConfirmationAlert(
+            hazeState = hazeState,
+            title = stringResource(R.string.bit_perfect_confirm_title),
+            description = stringResource(R.string.bit_perfect_confirm_message),
+            confirmLabel = stringResource(R.string.enable),
+            onConfirm = {
+                AppSettings.setBitPerfectMode(mode)
+                confirmBitPerfect = null
+            },
+            onDismiss = { confirmBitPerfect = null },
+        )
+    }
+
+    // Google Drive backup's questions; see DriveBackupAlertsHost.
+    DriveBackupAlertsHost(
+        alerts = driveAlerts,
+        hazeState = hazeState,
+        // Back to the backup page, where the bar shows the restore running.
+        onRestoreStarted = { if (navigator.visibleRoute() == AppRoute.DriveDevices) navigator.pop() },
+    )
+
+    if (confirmFixedVolume) {
+        ConfirmationAlert(
+            hazeState = hazeState,
+            title = stringResource(R.string.usb_allow_fixed_volume_confirm_title),
+            description = stringResource(R.string.usb_allow_fixed_volume_confirm_message),
+            confirmLabel = stringResource(R.string.enable),
+            onConfirm = {
+                AppSettings.setUsbAllowFixedVolume(true)
+                confirmFixedVolume = false
+            },
+            onDismiss = { confirmFixedVolume = false },
+        )
+    }
+
+    // Over the page and its frosted bars, under nothing but the alerts.
+    DacVolumeHud(hazeState)
+
+    blockedAddonSong?.let { song ->
+        AddonBlockedAlert(
+            hazeState = hazeState,
+            song = song,
+            onDismiss = { blockedAddonSong = null },
+        )
+    }
+
+    addonLeftOutOfDownload?.let { (addon, why) ->
+        InfoAlert(
+            hazeState = hazeState,
+            title = stringResource(R.string.download_addon_left_out_title, addon),
+            description = when (why) {
+                SourceRegistry.DownloadExclusion.DOWNLOADS_NOT_ALLOWED ->
+                    stringResource(R.string.download_addon_not_allowed, addon)
+                SourceRegistry.DownloadExclusion.NEEDS_LOSSLESS_OUTPUT ->
+                    stringResource(R.string.download_addon_needs_lossless_output, addon)
+            },
+            onDismiss = { addonLeftOutOfDownload = null },
+            // A download can be asked for from the player or from either
+            // menu, and each is a window of its own over this one. Drawn
+            // here, the alert opened behind whichever it was.
+            inOwnWindow = playerRaised || songActions != null || browseActions != null,
+        )
     }
 }
 
