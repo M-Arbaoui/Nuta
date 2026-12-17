@@ -3,6 +3,7 @@ name: Android Release APK
 on:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 jobs:
@@ -87,7 +88,7 @@ jobs:
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: bitchord-prod-release-signed
+        name: nuta-prod-release-signed
         path: app/build/outputs/apk/prod/release/*.apk
 
     # Built by the same assembleProdRelease, with the same key. The watch app
@@ -96,7 +97,7 @@ jobs:
     - name: Upload Wear OS APK Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: bitchord-wear-prod-release-signed
+        name: nuta-wear-prod-release-signed
         path: wearos/build/outputs/apk/prod/release/*.apk
 
     # The same assembleProdRelease builds the TV app too, with the same key, so
@@ -104,6 +105,6 @@ jobs:
     - name: Upload Android TV APK Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: bitchord-tv-prod-release-signed
+        name: nuta-tv-prod-release-signed
         path: tv/build/outputs/apk/prod/release/*.apk
         if-no-files-found: error
