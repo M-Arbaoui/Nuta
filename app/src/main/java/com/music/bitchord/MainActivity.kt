@@ -604,7 +604,6 @@ private fun BitChordApp(
     viewModel: MainViewModel = viewModel(),
 ) {
     val context = LocalContext.current
-    val clipboard = LocalClipboardManager.current
     val hazeState = remember { HazeState() }
     // Recording the backdrop layer costs a draw pass, so it only runs when a
     // liquid-glass surface (the nav bar or artwork-page back button) can sample it.
@@ -616,12 +615,6 @@ private fun BitChordApp(
     // solid (see [Modifier.liquidGlass]) and the whole-page layer recording
     // below goes with them, which is the part that costs a draw pass.
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    val progressiveBlur by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
-    val glassSamplesBackdrop = glassActive && !reduceDynamicBlur
-    // What folds [GlassNavBar] between its expanded and inline shapes. Held here
-    // rather than inside the bar because the page's scroll is what drives it,
-    // and the page is a sibling of the bar rather than a child.
-    val navBarScroll = rememberFloatingTabBarScrollConnection()
     val selectedTabState = rememberSaveable { mutableIntStateOf(0) }
     var selectedTab by selectedTabState
     // Explore loads the first time it's shown, not at launch beside Home.
@@ -641,7 +634,6 @@ private fun BitChordApp(
     // The Top Picks and mood artwork loop forever; nobody sees it with the
     // app in the background or Now Playing pulled up over the page.
     val appForeground = com.music.bitchord.ui.rememberIsForeground()
-    val artworkMotion = appForeground && !showNowPlaying
     // Top Picks turns over each hour; coming back to the app after a
     // turn-over is an open too.
     LaunchedEffect(appForeground) {
@@ -677,7 +669,6 @@ private fun BitChordApp(
     // takes part in the docking asks for [activeDock] / this, never for the
     // dock or the motion directly.
     val reducePlayerMotion by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
-    val activeDock = playerDock.takeIf { !reducePlayerMotion }
     playerSheetMotion.flingVelocity = with(LocalDensity.current) { PLAYER_PULL_FLING_VELOCITY.toPx() }
     // How the app takes the player down, whatever for: a back press, or a page
     // opened from inside it. Set straight to false, the sheet left in one frame
@@ -716,14 +707,12 @@ private fun BitChordApp(
     var showReplayShare by showReplayShareState
     /** Which story card the share sheet is for, or null for the whole Replay. */
     val replaySharePageState = rememberSaveable { mutableStateOf<ReplayStoryPage?>(null) }
-    var replaySharePage by replaySharePageState
     // The Replay year story, opened from its button on Home, and the card of it
     // the share sheet is up for. Apart from the ordinary Replay's, because the
     // year story is drawn from a calendar year rather than the page's period.
     val yearStoryOpenState = rememberSaveable { mutableStateOf(false) }
     var yearStoryOpen by yearStoryOpenState
     val showSpotifyCanvasAuthState = remember { mutableStateOf(false) }
-    var showSpotifyCanvasAuth by showSpotifyCanvasAuthState
 
     // Hosted here rather than inside SourcesScreen so its frosted card has
     // something to blur: that screen is drawn inside the `hazeSource` subtree,
@@ -731,58 +720,33 @@ private fun BitChordApp(
     // background at all. Hosting it here also puts the scrim over the tab bar
     // and the mini player, like every other alert in the app.
     val editingSourceState = remember { mutableStateOf<SourceConfig?>(null) }
-    var editingSource by editingSourceState
     val editingSourceProxyState = remember { mutableStateOf<SourceConfig?>(null) }
-    var editingSourceProxy by editingSourceProxyState
     val showProxyEditorState = remember { mutableStateOf(false) }
-    var showProxyEditor by showProxyEditorState
     val choosingSourceQualityState = remember { mutableStateOf<SourceConfig?>(null) }
-    var choosingSourceQuality by choosingSourceQualityState
     val confirmJioSaavnState = remember { mutableStateOf(false) }
-    var confirmJioSaavn by confirmJioSaavnState
     val confirmBitPerfectState = remember { mutableStateOf<BitPerfectMode?>(null) }
-    var confirmBitPerfect by confirmBitPerfectState
     val confirmFixedVolumeState = remember { mutableStateOf(false) }
-    var confirmFixedVolume by confirmFixedVolumeState
-    // Google Drive backup's questions, asked in the frosted alert like the rest.
-    val driveAlerts = remember { DriveBackupAlerts() }
     /** An addon search row tapped while the quality setting skips its addon; see [AddonBlockedAlert]. */
     val blockedAddonSongState = remember { mutableStateOf<com.music.bitchord.data.model.Song?>(null) }
-    var blockedAddonSong by blockedAddonSongState
     /** An addon a download just went ahead without, and why; see [SourceRegistry.addonsLeftOutOfDownloads]. */
     val addonLeftOutOfDownloadState = remember {
         mutableStateOf<Pair<String, SourceRegistry.DownloadExclusion>?>(null)
     }
     var addonLeftOutOfDownload by addonLeftOutOfDownloadState
     val editingPartyServerState = remember { mutableStateOf(false) }
-    var editingPartyServer by editingPartyServerState
     val editingSignatureApiState = remember { mutableStateOf(false) }
-    var editingSignatureApi by editingSignatureApiState
-    var librarySortMenuOpen by remember { mutableStateOf(false) }
-    var showLyricsSources by remember { mutableStateOf(false) }
-    var showHomeLayoutEditor by remember { mutableStateOf(false) }
-    var showAppLanguage by remember { mutableStateOf(false) }
-    var showTranslationLanguage by remember { mutableStateOf(false) }
-    var showAccountSelector by remember { mutableStateOf(false) }
     val showListenBrainzLoginState = remember { mutableStateOf(false) }
-    var showListenBrainzLogin by showListenBrainzLoginState
     val showLastfmLoginState = remember { mutableStateOf(false) }
-    var showLastfmLogin by showLastfmLoginState
     val showResonanceLoginState = remember { mutableStateOf(false) }
-    var showResonanceLogin by showResonanceLoginState
     val showWebDavEditorState = remember { mutableStateOf(false) }
-    var showWebDavEditor by showWebDavEditorState
     val showSmbEditorState = remember { mutableStateOf(false) }
-    var showSmbEditor by showSmbEditorState
     // Discord Rich Presence: its own page under Account & integrations (a
     // route), its own full-screen sign-in, and one slot for whichever of its
     // alerts is open. The alerts live out here rather than on the page because
     // their scrim has to cover the tab bar and mini player, which are drawn
     // after it.
     val showDiscordLoginState = remember { mutableStateOf(false) }
-    var showDiscordLogin by showDiscordLoginState
     val showSpotifyLoginState = remember { mutableStateOf(false) }
-    var showSpotifyLogin by showSpotifyLoginState
     // Home's "Spotify Playlists" shelf: only while Spotify is connected in Settings > Accounts.
     val homeSpotifyCookie by AppSettings.spotifySpdcToken.collectAsStateWithLifecycle()
     var homeSpotifyPlaylists by remember { mutableStateOf<List<com.music.bitchord.data.spotify.SpotifyPlaylist>>(emptyList()) }
@@ -794,7 +758,6 @@ private fun BitChordApp(
         }
     }
     val discordDialogState = remember { mutableStateOf<DiscordDialog?>(null) }
-    var discordDialog by discordDialogState
     val songActionsState = remember { mutableStateOf<Song?>(null) }
     var songActions by songActionsState
     var showLyricsOffset by remember { mutableStateOf(false) }
@@ -811,8 +774,6 @@ private fun BitChordApp(
     var menuFromPlayer by remember { mutableStateOf(false) }
     /** Whether the track menu was opened from a row in the player's queue. */
     var menuFromQueue by remember { mutableStateOf(false) }
-    /** Whether the track menu was opened from the History screen. */
-    var menuFromHistory by remember { mutableStateOf(false) }
     /**
      * The row or card that was held to open the track menu, or null when it
      * was opened any other way. Non-null lifts that item into
@@ -828,21 +789,7 @@ private fun BitChordApp(
      * later, the picture is read back on a frame of the menu's spring.
      */
     val playerBackdrop = rememberSnapshotBackdrop()
-    /**
-     * The player live instead, while it is a full-screen Spotify Canvas: that
-     * keeps playing under the ⋯ menu, and a still of it would freeze under the
-     * panel. Recorded only while that is the case — see the player's sheet.
-     */
-    val livePlayerBackdrop = rememberLayerBackdrop()
     var playerLiveCanvas by remember { mutableStateOf(false) }
-    /**
-     * The same for a ⋮ or ⋯ menu over a page: a still of everything under it —
-     * the page, its bars, the mini player — blurred under the panel. The
-     * page's live haze, under a panel growing on a spring, was re-cut and
-     * rescaled with it on every frame: the blur swam against the panel's
-     * growth, and the whole page was rendered again for it each time.
-     */
-    val pageBackdrop = rememberSnapshotBackdrop()
     /** Holding a row anywhere but the player — the menu without the player's rows. */
     val openSongMenu: (Song) -> Unit = { song ->
         menuFromPlayer = false
@@ -859,22 +806,8 @@ private fun BitChordApp(
     // Separate from [songActions] so the menu can close behind it — the picker
     // is the next step, not a second sheet stacked on the first.
     var playlistTarget by remember { mutableStateOf<Song?>(null) }
-    // Which credited artist of a collaboration to open, or null when the picker
-    // is closed. Separate from [songActions] for the same reason as
-    // [playlistTarget]: the menu closes behind the picker it hands over to.
-    var artistPickerTarget by remember { mutableStateOf<Song?>(null) }
-    // The album whose complete track list is being added to selected playlists.
-    var albumPlaylistTarget by remember { mutableStateOf<BrowseTarget?>(null) }
     var queuePlaylistSongs by remember { mutableStateOf<List<Song>?>(null) }
     var queuePlaylistCompletion by remember { mutableStateOf<CompletableDeferred<Boolean>?>(null) }
-    // The picker opened from the Library tab, where there is no track and
-    // creating the playlist is the whole errand.
-    var creatingPlaylist by remember { mutableStateOf(false) }
-    // The same two, over the device's own playlists — for a track that is a
-    // file on it, and for "New playlist" on Local Music's Playlists tab.
-    var offlinePlaylistTarget by remember { mutableStateOf<Song?>(null) }
-    var creatingOfflinePlaylist by remember { mutableStateOf(false) }
-    var showSpotifyImportDialog by remember { mutableStateOf(false) }
     // Which album or playlist the collection menu is open on, or null when it
     // is shut. One slot for every surface that can open it — the shelves on
     // three tabs, the search rows, the artist page's carousels, the release
@@ -889,9 +822,6 @@ private fun BitChordApp(
     var browseRenameInSheet by remember { mutableStateOf(false) }
     /** The playlist being rearranged, or null when the reorder page is shut. */
     var reorderTarget by remember { mutableStateOf<UserPlaylist?>(null) }
-    /** Its entries as YouTube has them now — fetched fresh when the sheet opens. */
-    var reorderEntries by remember { mutableStateOf<UiState<List<Song>>>(UiState.Loading) }
-    var reorderSaving by remember { mutableStateOf(false) }
     /** An album or playlist: lifted when it was a hold, else hung off the ⋯ that was tapped. */
     val openBrowseMenu: (BrowseTarget) -> Unit = { target ->
         browseMenuOrigin = LongPressOrigin.consume()
@@ -908,12 +838,6 @@ private fun BitChordApp(
     // suggestions, and pressing the button appeared to do nothing, because it
     // turned the party's setting on while the label already said so.
     val autoplayEnabled = autoplayEnabledFor(partyState, autoplay)
-    val partyServerStatus by ListenTogether.serverConnectionState.collectAsStateWithLifecycle()
-    val listenBrainzTokenState = AppSettings.listenBrainzToken.collectAsStateWithLifecycle()
-    // Set each time the search tab is tapped, which SearchScreen uses as a
-    // signal to focus the input field.
-    var searchFocusRequested by remember { mutableStateOf(false) }
-    val searchFieldFocus = remember { FocusRequester() }
     // Invalidates an in-flight radio lookup when a later play request wins.
     var playRequestGeneration by remember { mutableIntStateOf(0) }
     // Starting radio from the item already playing must not replace that media
@@ -943,7 +867,6 @@ private fun BitChordApp(
     // route the page area switches to — only the shelf the page is showing.
     val artistShelfRoute = topEntry?.route as? AppRoute.ArtistShelf
     val visibleEntry = topEntry?.takeIf { artistShelfRoute == null }
-    val detailActiveShelf = artistShelfRoute?.shelf
     /** The route on screen, or null when a release page or a tab is. */
     val route = visibleEntry?.route
     /**
@@ -966,24 +889,7 @@ private fun BitChordApp(
     val homeState by viewModel.home.collectAsStateWithLifecycle()
     val hideRecents by AppSettings.hideRecents.collectAsStateWithLifecycle()
     val hideHomeVideos by AppSettings.hideHomeVideos.collectAsStateWithLifecycle()
-    val hideTopPicks by AppSettings.hideTopPicks.collectAsStateWithLifecycle()
     val hideHomeChips by AppSettings.hideHomeChips.collectAsStateWithLifecycle()
-    val hideHomeMoods by AppSettings.hideHomeMoods.collectAsStateWithLifecycle()
-    val homeLayout by AppSettings.homeLayout.collectAsStateWithLifecycle()
-    // Only what Home draws: Top Picks reads the unfiltered feed from the view model.
-    val visibleHomeState = remember(homeState, hideHomeVideos, hideRecents) {
-        val loaded = homeState as? UiState.Success
-        if (loaded != null && (hideHomeVideos || hideRecents)) {
-            var shelves = loaded.data
-            if (hideRecents) shelves = shelves.filterNot { it.title == YtMusicRepository.RECENT_TITLE }
-            if (hideHomeVideos) shelves = shelves.withoutVideos()
-            UiState.Success(shelves)
-        } else {
-            homeState
-        }
-    }
-    val homeLoadingMore by viewModel.homeLoadingMore.collectAsStateWithLifecycle()
-    val homeChips by viewModel.homeChips.collectAsStateWithLifecycle()
     val selectedHomeChip by viewModel.selectedHomeChip.collectAsStateWithLifecycle()
     // Hiding the chips mid-chip would strand Home on that category with no
     // chip left to tap back out: back to the whole feed instead.
@@ -991,15 +897,7 @@ private fun BitChordApp(
         if (hideHomeChips && viewModel.selectedHomeChip.value != null) viewModel.selectHomeChip(null)
     }
     val homeChipFeed by viewModel.homeChipFeed.collectAsStateWithLifecycle()
-    val homeChipLoadingMore by viewModel.homeChipLoadingMore.collectAsStateWithLifecycle()
-    // A chip's feed goes through the same video filter as the whole one.
-    val visibleHomeChipFeed = remember(homeChipFeed, hideHomeVideos) {
-        val loaded = homeChipFeed as? UiState.Success
-        if (loaded != null && hideHomeVideos) UiState.Success(loaded.data.withoutVideos()) else homeChipFeed
-    }
-    val homeRecentlyPlayedLoading by viewModel.homeRecentlyPlayedLoading.collectAsStateWithLifecycle()
     val topPicks by viewModel.topPicks.collectAsStateWithLifecycle()
-    val topPicksLoading by viewModel.topPicksLoading.collectAsStateWithLifecycle()
 
     // The top bar's icon is the quiet, always-there nudge; this is the
     // once-per-launch popup version of the same news. `updateDialogShown`
@@ -1024,16 +922,8 @@ private fun BitChordApp(
     }
     val query by viewModel.query.collectAsStateWithLifecycle()
     val results by viewModel.results.collectAsStateWithLifecycle()
-    val exploreState by viewModel.explore.collectAsStateWithLifecycle()
-    val mixesState by viewModel.mixes.collectAsStateWithLifecycle()
     val selectedMoodGenre by viewModel.selectedMoodGenre.collectAsStateWithLifecycle()
-    val moodGenreShelves by viewModel.moodGenreShelves.collectAsStateWithLifecycle()
-    val libraryState by viewModel.library.collectAsStateWithLifecycle()
     val filter by viewModel.filter.collectAsStateWithLifecycle()
-    val searchSource by viewModel.searchSource.collectAsStateWithLifecycle()
-    val libraryResults by viewModel.libraryResults.collectAsStateWithLifecycle()
-    val addonResults by viewModel.addonResults.collectAsStateWithLifecycle()
-    val addonCeiling = collectAddonCeiling()
     val signedIn by viewModel.signedIn.collectAsStateWithLifecycle()
     val incomingJamInvite by JamInviteLink.pending.collectAsStateWithLifecycle()
     var activeJamInviteCode by rememberSaveable { mutableStateOf<String?>(null) }
@@ -1060,22 +950,12 @@ private fun BitChordApp(
     }
     val accountState = viewModel.account.collectAsStateWithLifecycle()
     val account by accountState
-    val selectedChannelName by viewModel.selectedChannelName.collectAsStateWithLifecycle()
     val googleAccountsState = viewModel.googleAccounts.collectAsStateWithLifecycle()
-    val googleAccounts by googleAccountsState
     val activeAccountIdState = viewModel.activeAccountId.collectAsStateWithLifecycle()
-    val activeAccountId by activeAccountIdState
-    val activeProfileId by viewModel.activeProfileId.collectAsStateWithLifecycle()
-    val historyState by viewModel.history.collectAsStateWithLifecycle()
     val lyrics by viewModel.lyrics.collectAsStateWithLifecycle()
     val lyricsSource by viewModel.lyricsSource.collectAsStateWithLifecycle()
     val lyricsChecked by viewModel.lyricsChecked.collectAsStateWithLifecycle()
     val lyricsProviderStates by viewModel.lyricsProviderStates.collectAsStateWithLifecycle()
-    val searchHistory by viewModel.searchHistory.collectAsStateWithLifecycle()
-    val searchSuggestions by viewModel.suggestions.collectAsStateWithLifecycle()
-    val searchLoadingMore by viewModel.searchLoadingMore.collectAsStateWithLifecycle()
-    val searchScrollReset by viewModel.searchScrollReset.collectAsStateWithLifecycle()
-    val releaseLibrary by viewModel.releaseLibrary.collectAsStateWithLifecycle()
     // Local Music, Downloads and the other device folders draw as release
     // pages, but they have no artwork to wash the top inset in, so they keep
     // the plain bar; their top bar trades the overflow for a sort-and-view
@@ -1086,16 +966,11 @@ private fun BitChordApp(
     // takes — as does an album or artist opened out of a folder. Hence the
     // folder question rather than the prefix.
     val isLocalDetail = detail?.browseId.isDeviceFolder()
-    // An album or playlist page: the one whose top bar carries its search,
-    // sort and overflow controls.
-    val isReleaseDetail = detail != null && !isLocalDetail && detail.type != BrowseType.ARTIST
     // Not keyed on the browse id and not remembered here: each page's choice
     // lives in AppSettings keyed by that page — Spotify-style, one playlist's
     // order never imposes itself on another, and every page keeps its own
     // across visits.
     val detailSongSorts by AppSettings.detailSongSorts.collectAsStateWithLifecycle()
-    val songSort = topDetail?.browseId?.let { detailSongSorts[it] } ?: SongSort.DEFAULT
-    var songSortMenuOpen by remember { mutableStateOf(false) }
     // A device folder's equivalents — its sort and whether it is a grid —
     // kept apart for Downloads and shared by every other folder, as they
     // always were. Up here because both the page and the top bar's menu read
@@ -1104,24 +979,12 @@ private fun BitChordApp(
     val localMusicSort by AppSettings.localMusicSort.collectAsStateWithLifecycle()
     val downloadedMusicViewType by AppSettings.downloadedMusicViewType.collectAsStateWithLifecycle()
     val localMusicViewType by AppSettings.localMusicViewType.collectAsStateWithLifecycle()
-    val folderSortOf: (String) -> LocalMusicSort = { id ->
-        if (id == "local:downloads") downloadedMusicSort else localMusicSort
-    }
-    val folderViewTypeOf: (String) -> LibraryViewType = { id ->
-        if (id == "local:downloads") downloadedMusicViewType else localMusicViewType
-    }
-    var folderMenuOpen by remember { mutableStateOf(false) }
-    // Whether the open release page's filter box is up. Held out here with the
-    // sort control because the button that opens it sits in the top bar beside
-    // it, and reset with the page so a filter never follows you to the next one.
-    var detailSearching by rememberSaveable(topDetail?.browseId) { mutableStateOf(false) }
     val likeStatuses by viewModel.likeStatuses.collectAsStateWithLifecycle()
     // A device file's heart is the device's Liked playlist, not a YouTube
     // rating: the file has no identity there to rate. One rule for every
     // surface that draws a heart — the player and the track menu alike.
     val offlineLiked by OfflinePlaylists.liked.collectAsStateWithLifecycle()
     val offlinePlaylists by OfflinePlaylists.playlists.collectAsStateWithLifecycle()
-    val offlinePlaylistGroups = remember(offlinePlaylists) { offlinePlaylists.map { it.toGroup() } }
     val likeStatusOf: (Song) -> LikeStatus = { song ->
         val uri = song.localUri
         when {
@@ -3077,6 +2940,91 @@ private fun BitChordApp(
     }
 
     BitChordAppFrame(coveredByPlayer = { coveredByPlayer }) {
+
+        // Declared here rather than in BitChordApp, where it is used: a value a lambda
+        // reads from outside itself becomes a parameter of the method the compiler
+        // generates for that lambda, and the JVM allows such a method 255 of them.
+        val clipboard = LocalClipboardManager.current
+        val activeDock = playerDock.takeIf { !reducePlayerMotion }
+        var editingSource by editingSourceState
+        var choosingSourceQuality by choosingSourceQualityState
+        // Google Drive backup's questions, asked in the frosted alert like the rest.
+        val driveAlerts = remember { DriveBackupAlerts() }
+        var editingPartyServer by editingPartyServerState
+        var editingSignatureApi by editingSignatureApiState
+        var showLyricsSources by remember { mutableStateOf(false) }
+        var showHomeLayoutEditor by remember { mutableStateOf(false) }
+        var showAppLanguage by remember { mutableStateOf(false) }
+        var showTranslationLanguage by remember { mutableStateOf(false) }
+        var showAccountSelector by remember { mutableStateOf(false) }
+        var showListenBrainzLogin by showListenBrainzLoginState
+        var showLastfmLogin by showLastfmLoginState
+        var showResonanceLogin by showResonanceLoginState
+        var discordDialog by discordDialogState
+        /** Whether the track menu was opened from the History screen. */
+        var menuFromHistory by remember { mutableStateOf(false) }
+        /**
+         * The player live instead, while it is a full-screen Spotify Canvas: that
+         * keeps playing under the ⋯ menu, and a still of it would freeze under the
+         * panel. Recorded only while that is the case — see the player's sheet.
+         */
+        val livePlayerBackdrop = rememberLayerBackdrop()
+        /**
+         * The same for a ⋮ or ⋯ menu over a page: a still of everything under it —
+         * the page, its bars, the mini player — blurred under the panel. The
+         * page's live haze, under a panel growing on a spring, was re-cut and
+         * rescaled with it on every frame: the blur swam against the panel's
+         * growth, and the whole page was rendered again for it each time.
+         */
+        val pageBackdrop = rememberSnapshotBackdrop()
+        // Which credited artist of a collaboration to open, or null when the picker
+        // is closed. Separate from [songActions] for the same reason as
+        // [playlistTarget]: the menu closes behind the picker it hands over to.
+        var artistPickerTarget by remember { mutableStateOf<Song?>(null) }
+        // The album whose complete track list is being added to selected playlists.
+        var albumPlaylistTarget by remember { mutableStateOf<BrowseTarget?>(null) }
+        // The picker opened from the Library tab, where there is no track and
+        // creating the playlist is the whole errand.
+        var creatingPlaylist by remember { mutableStateOf(false) }
+        // The same two, over the device's own playlists — for a track that is a
+        // file on it, and for "New playlist" on Local Music's Playlists tab.
+        var offlinePlaylistTarget by remember { mutableStateOf<Song?>(null) }
+        var creatingOfflinePlaylist by remember { mutableStateOf(false) }
+        var showSpotifyImportDialog by remember { mutableStateOf(false) }
+        /** Its entries as YouTube has them now — fetched fresh when the sheet opens. */
+        var reorderEntries by remember { mutableStateOf<UiState<List<Song>>>(UiState.Loading) }
+        var reorderSaving by remember { mutableStateOf(false) }
+        val listenBrainzTokenState = AppSettings.listenBrainzToken.collectAsStateWithLifecycle()
+        val hideTopPicks by AppSettings.hideTopPicks.collectAsStateWithLifecycle()
+        val hideHomeMoods by AppSettings.hideHomeMoods.collectAsStateWithLifecycle()
+        // Only what Home draws: Top Picks reads the unfiltered feed from the view model.
+        val visibleHomeState = remember(homeState, hideHomeVideos, hideRecents) {
+            val loaded = homeState as? UiState.Success
+            if (loaded != null && (hideHomeVideos || hideRecents)) {
+                var shelves = loaded.data
+                if (hideRecents) shelves = shelves.filterNot { it.title == YtMusicRepository.RECENT_TITLE }
+                if (hideHomeVideos) shelves = shelves.withoutVideos()
+                UiState.Success(shelves)
+            } else {
+                homeState
+            }
+        }
+        val googleAccounts by googleAccountsState
+        val activeAccountId by activeAccountIdState
+        val activeProfileId by viewModel.activeProfileId.collectAsStateWithLifecycle()
+        val songSort = topDetail?.browseId?.let { detailSongSorts[it] } ?: SongSort.DEFAULT
+        var songSortMenuOpen by remember { mutableStateOf(false) }
+        val folderSortOf: (String) -> LocalMusicSort = { id ->
+            if (id == "local:downloads") downloadedMusicSort else localMusicSort
+        }
+        val folderViewTypeOf: (String) -> LibraryViewType = { id ->
+            if (id == "local:downloads") downloadedMusicViewType else localMusicViewType
+        }
+        var folderMenuOpen by remember { mutableStateOf(false) }
+        // Whether the open release page's filter box is up. Held out here with the
+        // sort control because the button that opens it sits in the top bar beside
+        // it, and reset with the page so a filter never follows you to the next one.
+        var detailSearching by rememberSaveable(topDetail?.browseId) { mutableStateOf(false) }
         // A pushed page replaces the tab content but leaves the tab bar and
         // mini player in place.
         //
@@ -3113,6 +3061,66 @@ private fun BitChordApp(
         // takes its still of; the menus themselves are drawn outside it. On the
         // window's background, which the pages don't paint: see `paintBackdrop`.
         BitChordPageLayout(pageBackdrop) {
+
+            // Declared here rather than in BitChordApp, where it is used: a value a lambda
+            // reads from outside itself becomes a parameter of the method the compiler
+            // generates for that lambda, and the JVM allows such a method 255 of them.
+            val progressiveBlur by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
+            val glassSamplesBackdrop = glassActive && !reduceDynamicBlur
+            // What folds [GlassNavBar] between its expanded and inline shapes. Held here
+            // rather than inside the bar because the page's scroll is what drives it,
+            // and the page is a sibling of the bar rather than a child.
+            val navBarScroll = rememberFloatingTabBarScrollConnection()
+            val artworkMotion = appForeground && !showNowPlaying
+            var replaySharePage by replaySharePageState
+            var showSpotifyCanvasAuth by showSpotifyCanvasAuthState
+            var editingSourceProxy by editingSourceProxyState
+            var showProxyEditor by showProxyEditorState
+            var confirmJioSaavn by confirmJioSaavnState
+            var confirmBitPerfect by confirmBitPerfectState
+            var confirmFixedVolume by confirmFixedVolumeState
+            var blockedAddonSong by blockedAddonSongState
+            var librarySortMenuOpen by remember { mutableStateOf(false) }
+            var showWebDavEditor by showWebDavEditorState
+            var showSmbEditor by showSmbEditorState
+            var showDiscordLogin by showDiscordLoginState
+            var showSpotifyLogin by showSpotifyLoginState
+            val partyServerStatus by ListenTogether.serverConnectionState.collectAsStateWithLifecycle()
+            // Set each time the search tab is tapped, which SearchScreen uses as a
+            // signal to focus the input field.
+            var searchFocusRequested by remember { mutableStateOf(false) }
+            val searchFieldFocus = remember { FocusRequester() }
+            val detailActiveShelf = artistShelfRoute?.shelf
+            val homeLayout by AppSettings.homeLayout.collectAsStateWithLifecycle()
+            val homeLoadingMore by viewModel.homeLoadingMore.collectAsStateWithLifecycle()
+            val homeChips by viewModel.homeChips.collectAsStateWithLifecycle()
+            val homeChipLoadingMore by viewModel.homeChipLoadingMore.collectAsStateWithLifecycle()
+            // A chip's feed goes through the same video filter as the whole one.
+            val visibleHomeChipFeed = remember(homeChipFeed, hideHomeVideos) {
+                val loaded = homeChipFeed as? UiState.Success
+                if (loaded != null && hideHomeVideos) UiState.Success(loaded.data.withoutVideos()) else homeChipFeed
+            }
+            val homeRecentlyPlayedLoading by viewModel.homeRecentlyPlayedLoading.collectAsStateWithLifecycle()
+            val topPicksLoading by viewModel.topPicksLoading.collectAsStateWithLifecycle()
+            val exploreState by viewModel.explore.collectAsStateWithLifecycle()
+            val mixesState by viewModel.mixes.collectAsStateWithLifecycle()
+            val moodGenreShelves by viewModel.moodGenreShelves.collectAsStateWithLifecycle()
+            val libraryState by viewModel.library.collectAsStateWithLifecycle()
+            val searchSource by viewModel.searchSource.collectAsStateWithLifecycle()
+            val libraryResults by viewModel.libraryResults.collectAsStateWithLifecycle()
+            val addonResults by viewModel.addonResults.collectAsStateWithLifecycle()
+            val addonCeiling = collectAddonCeiling()
+            val selectedChannelName by viewModel.selectedChannelName.collectAsStateWithLifecycle()
+            val historyState by viewModel.history.collectAsStateWithLifecycle()
+            val searchHistory by viewModel.searchHistory.collectAsStateWithLifecycle()
+            val searchSuggestions by viewModel.suggestions.collectAsStateWithLifecycle()
+            val searchLoadingMore by viewModel.searchLoadingMore.collectAsStateWithLifecycle()
+            val searchScrollReset by viewModel.searchScrollReset.collectAsStateWithLifecycle()
+            val releaseLibrary by viewModel.releaseLibrary.collectAsStateWithLifecycle()
+            // An album or playlist page: the one whose top bar carries its search,
+            // sort and overflow controls.
+            val isReleaseDetail = detail != null && !isLocalDetail && detail.type != BrowseType.ARTIST
+            val offlinePlaylistGroups = remember(offlinePlaylists) { offlinePlaylists.map { it.toGroup() } }
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 AnimatedContent(
                     // Whatever is on top of the back stack — see [AppNavigator].
