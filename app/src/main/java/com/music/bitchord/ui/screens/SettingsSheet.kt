@@ -1232,13 +1232,14 @@ fun SettingsScreen(
         if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.appearance)) {
             // Nuta is dark by default; the switcher is BitChord's own ThemeMode.
             val themeTitle = stringResource(R.string.theme)
-            row(themeTitle, "dark mode", "light mode") {
-                SettingsRow(icon = Icons.Rounded.Brightness4, title = themeTitle)
-                SegmentedControl(
-                    options = ThemeMode.entries.map { it.localizedLabel() },
-                    selectedIndex = ThemeMode.entries.indexOf(theme),
-                    onSelect = { AppSettings.setThemeMode(ThemeMode.entries[it]) },
-                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+            row(themeTitle, "dark mode", "light mode", "amoled", "neon", "chrome") {
+                // Eight looks is past what a segmented control can hold, so the
+                // theme opens a page like the other multi-choice settings.
+                SettingsRow(
+                    icon = Icons.Rounded.Brightness4,
+                    title = themeTitle,
+                    value = theme.localizedLabel(),
+                    onClick = { onOpenChoice(SettingsChoiceKind.THEME) },
                 )
             }
             val fontTitle = stringResource(R.string.font)
@@ -2367,6 +2368,12 @@ private fun ThemeMode.localizedLabel(): String = stringResource(
     when (this) {
         ThemeMode.DARK -> R.string.dark
         ThemeMode.AMOLED -> R.string.amoled
+        ThemeMode.NEON_GRADIENT -> R.string.theme_neon_gradient
+        ThemeMode.GLASSMORPHISM -> R.string.theme_glassmorphism
+        ThemeMode.LIQUID_CHROME -> R.string.theme_liquid_chrome
+        ThemeMode.PRISMATIC_LAYERS -> R.string.theme_prismatic_layers
+        ThemeMode.PINK_BLUSH -> R.string.theme_pink_blush
+        ThemeMode.CERAMIC_CLAY -> R.string.theme_ceramic_clay
     },
 )
 
@@ -3202,6 +3209,7 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
     AUTOMIX_PERFORMANCE(R.string.automix_performance),
     BIT_PERFECT(R.string.bit_perfect_output),
     FONT(R.string.font),
+    THEME(R.string.theme),
 }
 
 /** The main page's list of categories: a glyph and a name each, and a chevron into it. */
@@ -3300,6 +3308,19 @@ fun SettingsChoicePage(
                     footer = stringResource(R.string.automix_performance_warning),
                 ) { mode ->
                     AppSettings.setAutomixPerformanceMode(mode)
+                    onChosen()
+                }
+            }
+
+            SettingsChoiceKind.THEME -> {
+                val selected by AppSettings.themeMode.collectAsStateWithLifecycle()
+                ChoiceGroup(
+                    options = ThemeMode.entries,
+                    selected = selected,
+                    label = { it.localizedLabel() },
+                    footer = stringResource(R.string.theme_footer),
+                ) { mode ->
+                    AppSettings.setThemeMode(mode)
                     onChosen()
                 }
             }

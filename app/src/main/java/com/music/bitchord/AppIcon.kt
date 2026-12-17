@@ -8,23 +8,38 @@ import android.content.pm.PackageManager
  * The home-screen icon choices. Each is an `<activity-alias>` in the manifest
  * carrying the launcher intent filter; exactly one is enabled at a time.
  *
- * The glass icons are adaptive icons whose foreground already holds the finished
- * icon in its own shape (Apple squircle, Samsung squircle or Pixel circle), so
- * [previewRes] — that foreground — shows the variant as designed rather than
- * through the device's launcher mask. The first two keep yesterday's alias
- * names so a choice made before the update stays enabled.
+ * Every one of these is an adaptive icon drawn for the theme it is named
+ * after, so the picker shows it through the launcher's own mask rather than as
+ * a flattened preview; [previewRes] stays for a variant that needs artwork of
+ * its own. An older build shipped a different ten-icon set under aliases that
+ * no longer exist: someone who had picked one of those comes out on Dark, the
+ * default, and [repair] still covers the case where an update leaves every
+ * alias switched off.
  */
 enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val previewRes: Int? = null) {
-    Default("LauncherDefault", R.mipmap.ic_launcher, R.string.app_icon_default),
-    Sky("LauncherSky", R.mipmap.ic_nuta_sky, R.string.app_icon_sky),
-    Violet("LauncherViolet", R.mipmap.ic_nuta_violet, R.string.app_icon_violet),
-    Aurora("LauncherAurora", R.mipmap.ic_nuta_aurora, R.string.app_icon_aurora),
-    GlassDark("LauncherGlassDark", R.mipmap.ic_nuta_glass_dark, R.string.app_icon_glass_dark_n),
-    GlassClear("LauncherGlassClear", R.mipmap.ic_nuta_glass_clear, R.string.app_icon_glass_clear_n),
-    NeonCyan("LauncherNeonCyan", R.mipmap.ic_nuta_neon_cyan, R.string.app_icon_neon_cyan_n),
-    NeonViolet("LauncherNeonViolet", R.mipmap.ic_nuta_neon_violet, R.string.app_icon_neon_violet_n),
-    Silver("LauncherNeonSilver", R.mipmap.ic_nuta_silver, R.string.app_icon_silver),
-    Monochrome("LauncherMonochrome", R.mipmap.ic_nuta_mono, R.string.app_icon_themed);
+    /*
+     * One icon per look, and the same eight the themes are named for. The icon
+     * and the theme are separate choices: picking an icon changes the launcher
+     * entry and nothing else, and changing the theme changes the colours and
+     * nothing else. Neither moves the other, so any pair is allowed.
+     */
+    Dark("LauncherDark", R.mipmap.ic_launcher_dark, R.string.dark),
+    Amoled("LauncherAmoled", R.mipmap.ic_launcher_amoled, R.string.amoled),
+    NeonGradient("LauncherNeonGradient", R.mipmap.ic_launcher_neon_gradient, R.string.theme_neon_gradient),
+    Glassmorphism(
+        "LauncherGlassmorphism",
+        R.mipmap.ic_launcher_glassmorphism,
+        R.string.theme_glassmorphism,
+    ),
+    LiquidChrome("LauncherLiquidChrome", R.mipmap.ic_launcher_liquid_chrome, R.string.theme_liquid_chrome),
+    PrismaticLayers(
+        "LauncherPrismaticLayers",
+        R.mipmap.ic_launcher_prismatic_layers,
+        R.string.theme_prismatic_layers,
+    ),
+    PinkBlush("LauncherPinkBlush", R.mipmap.ic_launcher_pink_blush, R.string.theme_pink_blush),
+    CeramicClay("LauncherCeramicClay", R.mipmap.ic_launcher_ceramic_clay, R.string.theme_ceramic_clay),
+    ;
 
     private fun component(context: Context) =
         ComponentName(context.packageName, "com.music.bitchord.$alias")
@@ -41,9 +56,9 @@ enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val p
                 pm.getComponentEnabledSetting(it.component(context)) ==
                     PackageManager.COMPONENT_ENABLED_STATE_ENABLED
             }
-            val defaultOff = pm.getComponentEnabledSetting(Default.component(context)) ==
+            val defaultOff = pm.getComponentEnabledSetting(Dark.component(context)) ==
                 PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-            if (!anyOn && defaultOff) apply(context, Default)
+            if (!anyOn && defaultOff) apply(context, Dark)
         }
 
         fun current(context: Context): AppIcon {
@@ -51,7 +66,7 @@ enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val p
             return entries.firstOrNull {
                 pm.getComponentEnabledSetting(it.component(context)) ==
                     PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-            } ?: Default
+            } ?: Dark
         }
 
         /** Enables [icon] before disabling the rest so there is never a moment with no launcher entry. */

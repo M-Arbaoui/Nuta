@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One launcher icon per look: the N Wave on that theme's own page colour.
+     Which one the launcher shows is decided by which activity-alias is
+     enabled, so the icon and the palette cannot disagree. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background_neon_gradient" />
+    <foreground android:drawable="@mipmap/ic_launcher_neon_gradient_foreground" />
+</adaptive-icon>
