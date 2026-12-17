@@ -136,7 +136,11 @@ enum class DownloadQuality(
 }
 
 enum class ThemeMode(val label: String) {
-    SYSTEM("System"), LIGHT("Light"), DARK("Dark")
+    /** Nuta's own navy, the theme the app has always painted. */
+    DARK("Dark"),
+
+    /** The same palette on true black: every surface that was navy is black. */
+    AMOLED("AMOLED"),
 }
 
 /**

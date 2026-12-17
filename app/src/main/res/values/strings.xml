@@ -461,6 +461,7 @@
     <string name="system">System</string>
     <string name="light">Light</string>
     <string name="dark">Dark</string>
+    <string name="amoled">AMOLED</string>
     <string name="full_screen_cover_art_subtitle">Runs the cover to the edges of the player instead of a square sleeve</string>
     <string name="portrait_cover_art">4:3 cover art</string>
     <string name="full_screen_detail_cover">Full-screen album/playlist cover</string>

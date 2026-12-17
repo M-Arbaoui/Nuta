@@ -40,7 +40,7 @@ class TvActivity : ComponentActivity() {
             BitChordTvTheme {
                 // The phone's Material theme too, so the components shared with
                 // it (lyrics, mood sleeves) are set in SF Pro on its type scale.
-                BitChordTheme(darkTheme = true) {
+                BitChordTheme(theme = com.music.bitchord.data.settings.ThemeMode.DARK) {
                     val mediaController = rememberMediaController()
                     val playerState = rememberPlayerState(mediaController)
 

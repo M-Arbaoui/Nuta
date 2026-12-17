@@ -1,10 +1,8 @@
 package com.music.bitchord.ui.theme
 
 import android.app.Activity
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.music.bitchord.R
 import com.music.bitchord.data.settings.AppFont
+import com.music.bitchord.data.settings.ThemeMode
 
 // Nuta's accent follows the time of day, as on the web app: sky blue in the
 // morning (05:00 to 12:00), violet through the day, deep blue at night
@@ -67,20 +66,23 @@ private fun nutaDarkColors(d: Daypart) = darkColorScheme(
 )
 
 /**
- * Nuta's light theme, from the rebrand: a near-white page, white cards, lime
- * accents. Kept so Light stays Nuta instead of landing on BitChord's
- * black-on-white scheme.
+ * Nuta's AMOLED theme: the same palette with every surface taken to true
+ * black, so an OLED panel switches those pixels off instead of drawing a very
+ * dark navy. Text and the daypart accent are unchanged, which is what keeps it
+ * the same app rather than a second look; the surfaces keep a hairline of
+ * separation (000000 page, 0B0B0E cards, 17171B chips) so cards still read as
+ * cards on a phone held at arm's length.
  */
-private val NutaLightColors = lightColorScheme(
-    primary = Color(0xFF5E8C00),
-    onPrimary = Color.White,
-    background = Color(0xFFF7F8F2),
-    onBackground = Color(0xFF161A22),
-    surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF161A22),
-    surfaceVariant = Color(0xFFEBEFE2),
-    onSurfaceVariant = Color(0xFF68705C),
-    outline = Color(0xFFD6DACB),
+private fun nutaAmoledColors(d: Daypart) = darkColorScheme(
+    primary = d.accent,
+    onPrimary = d.onAccent,
+    background = Color(0xFF000000),
+    onBackground = Color(0xFFEDF1E4),
+    surface = Color(0xFF0B0B0E),
+    onSurface = Color(0xFFEDF1E4),
+    surfaceVariant = Color(0xFF17171B),
+    onSurfaceVariant = Color(0xFF9AA1B2),
+    outline = Color(0xFF26262C),
 )
 
 /**
@@ -200,7 +202,7 @@ private val VazirmatnTypography = Typography(
 
 @Composable
 fun BitChordTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    theme: ThemeMode = ThemeMode.DARK,
     font: AppFont = AppFont.DEFAULT,
     content: @Composable () -> Unit,
 ) {
@@ -213,7 +215,10 @@ fun BitChordTheme(
     }
     val isPersian = LocalConfiguration.current.locales.get(0)?.language == "fa"
     MaterialTheme(
-        colorScheme = if (darkTheme) nutaDarkColors(liveDaypart.value) else NutaLightColors,
+        colorScheme = when (theme) {
+            ThemeMode.AMOLED -> nutaAmoledColors(liveDaypart.value)
+            ThemeMode.DARK -> nutaDarkColors(liveDaypart.value)
+        },
         typography = when {
             isPersian -> VazirmatnTypography
             font == AppFont.LEGACY -> LegacyTypography
