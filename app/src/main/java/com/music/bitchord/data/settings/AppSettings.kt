@@ -141,6 +141,32 @@ enum class ThemeMode(val label: String) {
 
     /** The same palette on true black: every surface that was navy is black. */
     AMOLED("AMOLED"),
+
+    /*
+     * The six optional looks. They are the same app with another palette, not
+     * another app: every one keeps the type scale, the layout and the icon, and
+     * changes only the colours the surfaces and the accent are painted in. Dark
+     * and AMOLED stay the neutral pair, so a phone that has never touched this
+     * setting sees what Nuta has always looked like.
+     */
+
+    /** Violet neon on near-black. The loudest of the six. */
+    NEON_GRADIENT("Neon Gradient"),
+
+    /** Frosted violet-grey, cool and quiet. */
+    GLASSMORPHISM("Glassmorphism"),
+
+    /** A pale steel accent on graphite: the brightest accent of the six. */
+    LIQUID_CHROME("Liquid Chrome"),
+
+    /** Hot pink on deep aubergine. */
+    PRISMATIC_LAYERS("Prismatic Layers"),
+
+    /** Soft blush on warm black. */
+    PINK_BLUSH("Pink Blush"),
+
+    /** Muted lilac on slate: the closest of the six to the neutral themes. */
+    CERAMIC_CLAY("Ceramic Clay"),
 }
 
 /**

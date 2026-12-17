@@ -464,6 +464,13 @@
     <string name="light">Light</string>
     <string name="dark">Dark</string>
     <string name="amoled" translatable="false">AMOLED</string>
+    <string name="theme_neon_gradient" translatable="false">Neon Gradient</string>
+    <string name="theme_glassmorphism" translatable="false">Glassmorphism</string>
+    <string name="theme_liquid_chrome" translatable="false">Liquid Chrome</string>
+    <string name="theme_prismatic_layers" translatable="false">Prismatic Layers</string>
+    <string name="theme_pink_blush" translatable="false">Pink Blush</string>
+    <string name="theme_ceramic_clay" translatable="false">Ceramic Clay</string>
+    <string name="theme_footer" translatable="false">Dark is the default. The six styles are optional looks over the same app, and the launcher icon stays Nuta\'s own whichever one is on.</string>
     <string name="full_screen_cover_art_subtitle">Runs the cover to the edges of the player instead of a square sleeve</string>
     <string name="portrait_cover_art">4:3 cover art</string>
     <string name="full_screen_detail_cover">Full-screen album/playlist cover</string>

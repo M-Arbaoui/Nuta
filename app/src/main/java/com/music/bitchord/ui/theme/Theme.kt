@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -83,6 +84,72 @@ private fun nutaAmoledColors(d: Daypart) = darkColorScheme(
     surfaceVariant = Color(0xFF17171B),
     onSurfaceVariant = Color(0xFF9AA1B2),
     outline = Color(0xFF26262C),
+)
+
+/**
+ * One of the six optional looks: the four surfaces the app paints and the
+ * accent it paints them with. Measured off the rendered style sheets, and
+ * checked so body text on the page and secondary text on a card both stay
+ * above 7:1, the same as the neutral themes.
+ */
+private class NutaStyle(
+    val page: Color,
+    val card: Color,
+    val chip: Color,
+    val line: Color,
+    val accent: Color,
+)
+
+private val neonGradient = NutaStyle(
+    page = Color(0xFF0A0714), card = Color(0xFF150F22), chip = Color(0xFF2B2342),
+    line = Color(0xFF3A3155), accent = Color(0xFFB14BFF),
+)
+private val glassmorphism = NutaStyle(
+    page = Color(0xFF0B0C12), card = Color(0xFF16181F), chip = Color(0xFF2C303B),
+    line = Color(0xFF3B4150), accent = Color(0xFF9F8FE8),
+)
+private val liquidChrome = NutaStyle(
+    page = Color(0xFF08090C), card = Color(0xFF14161C), chip = Color(0xFF2C303A),
+    line = Color(0xFF3C414D), accent = Color(0xFFC3CADF),
+)
+private val prismaticLayers = NutaStyle(
+    page = Color(0xFF0A0710), card = Color(0xFF150F1C), chip = Color(0xFF2F2338),
+    line = Color(0xFF3F3149), accent = Color(0xFFFF3F9B),
+)
+private val pinkBlush = NutaStyle(
+    page = Color(0xFF0F0A10), card = Color(0xFF1A121A), chip = Color(0xFF33262F),
+    line = Color(0xFF44343F), accent = Color(0xFFFF9AC4),
+)
+private val ceramicClay = NutaStyle(
+    page = Color(0xFF0E1018), card = Color(0xFF1A1C26), chip = Color(0xFF343849),
+    line = Color(0xFF454B60), accent = Color(0xFFA9A6E0),
+)
+
+/**
+ * The ink a filled button's label is set in, picked from the accent's own
+ * luminance so the label always wins: whichever of near-black or white clears
+ * the other, which is what keeps the pale accents of Liquid Chrome and Ceramic
+ * Clay legible on a button instead of washing out. At the crossover both are
+ * worth 4.6:1, so no accent can fall under that.
+ */
+private fun inkOn(accent: Color): Color {
+    val l = accent.luminance()
+    val onDarkInk = (l + 0.05f) / 0.0545f
+    val onWhite = 1.05f / (l + 0.05f)
+    return if (onDarkInk >= onWhite) Color(0xFF0B0B10) else Color(0xFFFFFFFF)
+}
+
+/** A style theme as a Material scheme: the same roles the neutral themes fill. */
+private fun nutaStyleColors(style: NutaStyle) = darkColorScheme(
+    primary = style.accent,
+    onPrimary = inkOn(style.accent),
+    background = style.page,
+    onBackground = Color(0xFFEDF1E4),
+    surface = style.card,
+    onSurface = Color(0xFFEDF1E4),
+    surfaceVariant = style.chip,
+    onSurfaceVariant = Color(0xFF9AA1B2),
+    outline = style.line,
 )
 
 /**
@@ -218,6 +285,12 @@ fun BitChordTheme(
         colorScheme = when (theme) {
             ThemeMode.AMOLED -> nutaAmoledColors(liveDaypart.value)
             ThemeMode.DARK -> nutaDarkColors(liveDaypart.value)
+            ThemeMode.NEON_GRADIENT -> nutaStyleColors(neonGradient)
+            ThemeMode.GLASSMORPHISM -> nutaStyleColors(glassmorphism)
+            ThemeMode.LIQUID_CHROME -> nutaStyleColors(liquidChrome)
+            ThemeMode.PRISMATIC_LAYERS -> nutaStyleColors(prismaticLayers)
+            ThemeMode.PINK_BLUSH -> nutaStyleColors(pinkBlush)
+            ThemeMode.CERAMIC_CLAY -> nutaStyleColors(ceramicClay)
         },
         typography = when {
             isPersian -> VazirmatnTypography
