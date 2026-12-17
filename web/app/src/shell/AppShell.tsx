@@ -7,6 +7,7 @@ import { startLivePresence } from '@/playback/livePresence';
 import { Outlet } from 'react-router';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { config } from '@/config';
+import { useAndroidRelease } from '@/data/androidRelease';
 import { useExtension } from '@/extension/useExtension';
 import { useDaypartAccent } from '@/lib/daypart';
 import { useScrollRestoration } from '@/lib/useScrollRestoration';
@@ -46,6 +47,8 @@ export function AppShell() {
   // Counts this tab in the "listening now" figure beside the phone and PC apps.
   useEffect(() => startLivePresence(), []);
   const extension = useExtension();
+  // The banner's download follows the newest release, not a pinned APK.
+  const android = useAndroidRelease();
   const bannerDismissed = useUi((s) => s.installBannerDismissed);
   const dismissBanner = useUi((s) => s.dismissInstallBanner);
   const fullScreen = useUi((s) => s.fullScreen);
@@ -57,8 +60,9 @@ export function AppShell() {
         title="Nuta is better in the app."
         detail="Phone browsers can’t run the Nuta extension. The Android app has everything."
         action={
-          <a className={bannerButtonClass} href={config.androidAppUrl} target="_blank" rel="noreferrer">
+          <a className={bannerButtonClass} href={android.url} target="_blank" rel="noreferrer">
             Download for Android
+            {android.version && <span className="opacity-70"> · {android.version}</span>}
           </a>
         }
       />
