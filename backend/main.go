@@ -1,16 +1,21 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"html"
 	"html/template"
+	"image"
+	"image/draw"
+	"image/png"
 	"io"
 	"log"
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"sort"
 	"strings"
 	"sync"
@@ -48,6 +53,7 @@ var (
 )
 
 func main() {
+	loadOGCard()
 	go startHeartbeatTicker()
 	go startPresenceSweeper()
 
@@ -68,8 +74,10 @@ func main() {
 	mux.HandleFunc("GET /api/stats/live", handleLiveStats)
 	mux.HandleFunc("GET /api/stats/live/badge.svg", handleLiveBadge)
 
-	// Web invite endpoint
+	// Web invite endpoint, and the cards their link previews show.
 	mux.HandleFunc("GET /invite/{code}", handleInviteLanding)
+	mux.HandleFunc("GET /invite/{code}/og.png", handleInviteCard)
+	mux.HandleFunc("GET /og-card.png", handleOGCard)
 
 	// WebSocket endpoint
 	mux.HandleFunc("GET /ws/parties/{code}", handleWebSocket)
@@ -77,7 +85,7 @@ func main() {
 	handler := corsMiddleware(mux)
 
 	addr := fmt.Sprintf("0.0.0.0:%d", config.Port)
-	log.Printf("BitChord Listen Together (Go) starting on %s...", addr)
+	log.Printf("Nuta Listen Together (Go) starting on %s...", addr)
 	server := &http.Server{
 		Addr:              addr,
 		Handler:           handler,
@@ -280,7 +288,7 @@ func handleRoot(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	jsonResponse(w, http.StatusOK, map[string]interface{}{
-		"service":    "bitchord-listen-together",
+		"service":    "nuta-listen-together",
 		"members":    store.MemberCount(),
 		"parties":    store.Len(),
 		"serverMs":   clock.NowMs(),
@@ -624,6 +632,119 @@ func handleLeaveParty(w http.ResponseWriter, r *http.Request) {
 
 // Web Invite Landing Handler
 
+// The link-preview card shown by WhatsApp, Telegram and iMessage.
+//
+// The card itself is drawn ahead of time (assets/og-card-base.png) and the
+// party code is stamped on at request time from a strip of glyphs
+// (assets/og-code-glyphs.png), so every invite previews with its own code
+// without pulling a font renderer, or any dependency at all, into this server:
+// it is image/draw over two PNGs.
+//
+// Read from disk at startup rather than embedded, so a missing or mistyped
+// asset logs a line and costs a thumbnail instead of failing the build and
+// taking the whole server down with it.
+var (
+	ogCardBase   *image.RGBA
+	ogCardGlyphs *image.RGBA
+	ogCardMu     sync.Mutex
+	ogCardCache  = make(map[string][]byte)
+)
+
+const (
+	// Order of the glyph cells in the strip.
+	ogGlyphOrder = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	ogCellW      = 33 // advance of one character, letter-spacing included
+	ogCellH      = 56
+	ogCodeX      = 505 // where the first character sits on the card
+	ogCodeY      = 432
+	ogCacheMax   = 64 // a few dozen parties is all this server ever holds
+)
+
+func loadOGCard() {
+	load := func(path string) *image.RGBA {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			log.Printf("og card not loaded (%s): %v", path, err)
+			return nil
+		}
+		src, err := png.Decode(bytes.NewReader(raw))
+		if err != nil {
+			log.Printf("og card not decoded (%s): %v", path, err)
+			return nil
+		}
+		// Straight to RGBA once, so every later composite is a plain blit.
+		out := image.NewRGBA(src.Bounds())
+		draw.Draw(out, out.Bounds(), src, src.Bounds().Min, draw.Src)
+		return out
+	}
+	ogCardBase = load("assets/og-card-base.png")
+	ogCardGlyphs = load("assets/og-code-glyphs.png")
+}
+
+// renderOGCard draws the card, with the code stamped into its pill when the
+// code is one the strip can spell. An empty code gives the bare card, which is
+// what an expired or malformed invite link gets.
+func renderOGCard(code string) []byte {
+	if ogCardBase == nil || ogCardGlyphs == nil {
+		return nil
+	}
+	if cached, ok := ogCardCached(code); ok {
+		return cached
+	}
+	card := image.NewRGBA(ogCardBase.Bounds())
+	draw.Draw(card, card.Bounds(), ogCardBase, image.Point{}, draw.Src)
+	for i, ch := range code {
+		cell := strings.IndexRune(ogGlyphOrder, ch)
+		if cell < 0 {
+			continue
+		}
+		src := image.Rect(cell*ogCellW, 0, cell*ogCellW+ogCellW, ogCellH)
+		at := image.Pt(ogCodeX+i*ogCellW, ogCodeY)
+		draw.Draw(card, image.Rectangle{Min: at, Max: at.Add(image.Pt(ogCellW, ogCellH))}, ogCardGlyphs, src.Min, draw.Over)
+	}
+	var buf bytes.Buffer
+	enc := png.Encoder{CompressionLevel: png.BestSpeed}
+	if err := enc.Encode(&buf, card); err != nil {
+		log.Printf("og card encode failed: %v", err)
+		return nil
+	}
+	out := buf.Bytes()
+	ogCardStore(code, out)
+	return out
+}
+
+func ogCardCached(code string) ([]byte, bool) {
+	ogCardMu.Lock()
+	defer ogCardMu.Unlock()
+	out, ok := ogCardCache[code]
+	return out, ok
+}
+
+func ogCardStore(code string, out []byte) {
+	ogCardMu.Lock()
+	defer ogCardMu.Unlock()
+	if len(ogCardCache) >= ogCacheMax {
+		for k := range ogCardCache {
+			delete(ogCardCache, k)
+			break
+		}
+	}
+	ogCardCache[code] = out
+}
+
+func writeOGCard(w http.ResponseWriter, code string) {
+	card := renderOGCard(code)
+	if card == nil {
+		http.Error(w, "og card unavailable", http.StatusNotFound)
+		return
+	}
+	w.Header().Set("Content-Type", "image/png")
+	w.Header().Set("Cache-Control", "public, max-age=86400")
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(card)
+}
+
 type invitePageData struct {
 	Code              string
 	DeepLink          string
@@ -641,7 +762,23 @@ var inviteTemplate = template.Must(template.New("invite").Parse(`<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BitChord Listen Together - Party {{.Code}}</title>
+    <title>Nuta · Party {{.Code}}</title>
+    <meta name="description" content="Party {{.Code}} on Nuta. Tap to listen together, in sync.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Nuta">
+    <meta property="og:url" content="{{.ServerOrigin}}/invite/{{.Code}}">
+    <meta property="og:image" content="{{.ServerOrigin}}/invite/{{.Code}}/og.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    {{if .IsActive}}
+    <meta property="og:title" content="You’re invited to listen">
+    <meta property="og:description" content="Party {{.Code}}. Tap to join me on Nuta.">
+    {{else}}
+    <meta property="og:title" content="Party not found">
+    <meta property="og:description" content="This party code has expired or does not exist on this server.">
+    {{end}}
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -776,7 +913,7 @@ var inviteTemplate = template.Must(template.New("invite").Parse(`<!DOCTYPE html>
                 <span>Listen Together • {{.MemberCount}} in party</span>
             </div>
             <h1>Join the Music Party</h1>
-            <p class="subtitle">Opening BitChord to sync playback in real time.</p>
+            <p class="subtitle">Opening Nuta to sync playback in real time.</p>
             <div class="code-box">
                 <div class="code-label">Party Code</div>
                 <div class="code-val">{{.Code}}</div>
@@ -784,10 +921,10 @@ var inviteTemplate = template.Must(template.New("invite").Parse(`<!DOCTYPE html>
                     <div class="now-playing">🎵 {{.CurrentSongTitle}} - {{.CurrentSongArtist}}</div>
                 {{end}}
             </div>
-            <a id="joinBtn" href="{{.IntentURI}}" class="btn">Join Party in BitChord</a>
+            <a id="joinBtn" href="{{.IntentURI}}" class="btn">Join party in Nuta</a>
             <p class="footer-note">
                 Didn’t open automatically? Tap the button above.<br>
-                Don't have BitChord yet? <a href="https://github.com/kushagrasinghx/BitChord/releases" target="_blank" rel="noopener">Download it here</a>.
+                Don't have Nuta yet? <a href="https://github.com/M-Arbaoui/Nuta/releases/latest" target="_blank" rel="noopener">Download it here</a>.
             </p>
             <script>
                 var intentUri = {{.IntentURI}};
@@ -848,8 +985,9 @@ func handleInviteLanding(w http.ResponseWriter, r *http.Request) {
 	if len(code) != codes.CodeLength {
 		w.WriteHeader(http.StatusBadRequest)
 		_ = inviteTemplate.Execute(w, invitePageData{
-			Code:     html.EscapeString(r.PathValue("code")),
-			IsActive: false,
+			Code:         html.EscapeString(r.PathValue("code")),
+			ServerOrigin: origin,
+			IsActive:     false,
 		})
 		return
 	}
@@ -858,8 +996,9 @@ func handleInviteLanding(w http.ResponseWriter, r *http.Request) {
 	if p == nil {
 		w.WriteHeader(http.StatusNotFound)
 		_ = inviteTemplate.Execute(w, invitePageData{
-			Code:     code,
-			IsActive: false,
+			Code:         code,
+			ServerOrigin: origin,
+			IsActive:     false,
 		})
 		return
 	}
@@ -889,6 +1028,23 @@ func handleInviteLanding(w http.ResponseWriter, r *http.Request) {
 		MemberCount:       memberCount,
 		IsActive:          true,
 	})
+}
+
+// handleInviteCard serves the card for one party, its code stamped in the pill.
+// Public and unauthenticated on purpose: the crawlers that fetch it carry no
+// cookies, and a route behind a token would simply never be rendered.
+func handleInviteCard(w http.ResponseWriter, r *http.Request) {
+	code := codes.Normalise(r.PathValue("code"))
+	if len(code) != codes.CodeLength {
+		code = ""
+	}
+	writeOGCard(w, code)
+}
+
+// handleOGCard serves the same card with no code on it, for anything that wants
+// a plain image rather than an invite.
+func handleOGCard(w http.ResponseWriter, r *http.Request) {
+	writeOGCard(w, "")
 }
 
 // WebSocket Handler

@@ -1,7 +1,9 @@
 package com.music.bitchord.auth
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.webkit.CookieManager
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.fillMaxSize
@@ -104,6 +106,27 @@ fun YtMusicLoginScreen(
                 configureWebView(this)
 
                 webViewClient = object : WebViewClient() {
+                    /**
+                     * Google's sign-in pages carry "open in the app" links, and
+                     * the ones aimed at YouTube Music are `intent://` (or
+                     * `market://`), which a WebView cannot load: it throws the
+                     * login page away and paints its own
+                     * `net::ERR_UNKNOWN_URL_SCHEME` over it, stranding the
+                     * sign-in on an error nobody can get past. Everything that
+                     * is not a web page is handed to the system instead, so the
+                     * store opens on top and the login page is still underneath
+                     * when it is closed.
+                     */
+                    override fun shouldOverrideUrlLoading(
+                        view: WebView,
+                        request: WebResourceRequest,
+                    ): Boolean {
+                        val url = request.url.toString()
+                        if (isWebUrl(url)) return false
+                        openOutside(view, url)
+                        return true
+                    }
+
                     override fun onPageFinished(view: WebView?, url: String?) {
                         // Reaching the Music origin only enables confirmation.
                         // A multi-channel login can still be waiting for the
@@ -119,6 +142,32 @@ fun YtMusicLoginScreen(
             }
         },
     )
+}
+
+/** Whether [url] is something this WebView should render itself. */
+private fun isWebUrl(url: String): Boolean =
+    url.startsWith("http://") || url.startsWith("https://") ||
+        url.startsWith("about:") || url.startsWith("data:") ||
+        url.startsWith("blob:") || url.startsWith("javascript:")
+
+/**
+ * Opens a non-web URL outside the WebView.
+ *
+ * `intent://` and `market://` links are resolved by the system, not by a
+ * renderer, so they are started as an Intent with
+ * [Intent.FLAG_ACTIVITY_NEW_TASK] (this runs from a view, not from an Activity)
+ * and the WebView stays on the page it was already showing. When nothing claims
+ * the scheme, the link's own `browser_fallback_url` is used if it named one,
+ * which is the contract Chrome follows for these links; otherwise the tap does
+ * nothing and the login page is left alone.
+ */
+private fun openOutside(view: WebView, url: String) {
+    val intent = runCatching { Intent.parseUri(url, Intent.URI_INTENT_SCHEME) }.getOrNull() ?: return
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    if (runCatching { view.context.startActivity(intent) }.isSuccess) return
+    intent.getStringExtra("browser_fallback_url")
+        ?.takeIf(::isWebUrl)
+        ?.let { fallback -> view.loadUrl(fallback) }
 }
 
 /**
