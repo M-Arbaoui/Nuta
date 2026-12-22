@@ -153,7 +153,7 @@ export function Sidebar() {
   return (
     <>
       <nav
-        className="absolute top-0 bottom-0 left-0 z-(--z-web-chrome) flex w-(--web-navigation-width) -translate-x-full flex-col glass-material shadow-glass transition-transform duration-(--duration-panel) ease-panel data-[open=true]:translate-none max-sm:bottom-[calc(var(--player-pill-height-sm)+var(--player-bottom-offset)+10px)] max-sm:w-[min(300px,82vw)]"
+        className="absolute top-0 bottom-0 left-0 z-(--z-web-chrome) flex w-(--web-navigation-width) -translate-x-full flex-col border-r border-divider bg-page transition-transform duration-(--duration-panel) ease-panel data-[open=true]:translate-none max-sm:bottom-[calc(var(--player-pill-height-sm)+var(--player-bottom-offset)+10px)] max-sm:w-[min(300px,82vw)] lg:translate-none"
         data-open={drawerOpen}
         aria-label="Main"
       >

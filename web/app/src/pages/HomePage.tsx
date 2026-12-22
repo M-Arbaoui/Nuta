@@ -3,7 +3,9 @@ import { Greeting } from '@/components/Greeting';
 import { Artwork } from '@/components/music/Artwork';
 import { playList } from '@/components/music/play';
 import { TrendingHero } from '@/components/music/TrendingHero';
-import { Shelves, ShelfView, TrackShelf } from '@/components/music/ShelfView';
+import { Shelves, ShelfView, trackItem } from '@/components/music/ShelfView';
+import { TrackLockup } from '@/components/music/Lockups';
+import { PrefetchLink } from '@/components/PrefetchLink';
 import { SpotifyShelf } from '@/components/music/SpotifyShelf';
 import { LoadError, LoadMoreError, NeedsExtension } from '@/components/music/States';
 import { PlayIcon } from '@/components/icons/Transport';
@@ -191,25 +193,70 @@ export default function HomePage() {
 
   return (
     <>
-      <Greeting />
-      <TrendingHero shelves={feed} />
-      <Chips value={filter} onChange={setFilter} />
-      {(showAll || filter === 'Playlists') && <SpotifyShelf />}
-      {pick && (
-        <div>
-          <p className="mx-(--body-gutter) pt-11 type-callout text-secondary">{pick.note}</p>
-          <div className="[&>section]:pt-1.5">
-            <ShelfView shelf={pick.shelf} />
+      <div className="mx-auto w-full max-w-[1180px]">
+        <div className="flex flex-wrap items-start justify-between gap-x-8">
+          <Greeting />
+          <div className="mt-9 shrink-0">
+            <Chips value={filter} onChange={setFilter} />
           </div>
         </div>
-      )}
-      {showMusic && recent.length > 0 && <JumpBackIn tracks={recent} />}
-      <Shelves shelves={lead} />
-      <Shelves shelves={others} />
-      {showMusic && recent.length > 0 && (
-        <TrackShelf title={RECENT_TITLE} to="/library/recent" tracks={recent} source={RECENT_SOURCE} variant="rows" limit={8} />
-      )}
-      <div ref={sentinel} />
+
+        {showMusic && recent.length > 0 && (
+          <div className="mt-9 grid grid-cols-1 gap-x-10 gap-y-10 px-(--body-gutter) lg:grid-cols-[minmax(0,1fr)_380px]">
+            <section aria-label="Jump back in">
+              <h2 className="mb-3 type-title-2-emphasized">Jump back in</h2>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {recent.slice(0, JUMP_LIMIT).map((track, i) => (
+                  <button
+                    key={track.videoId}
+                    className="group/tile flex h-14 min-w-0 items-center gap-3 overflow-hidden rounded-[10px] bg-quinary pr-3 text-left transition-colors hover:bg-quaternary"
+                    onClick={() => playList(recent, i, { source: RECENT_SOURCE })}
+                    aria-label={`Play ${track.title}`}
+                  >
+                    <div className="w-14 flex-none">
+                      <Artwork src={track.thumbnail} displayWidth={56} radius="0px" />
+                    </div>
+                    <span className="min-w-0 flex-1 truncate type-body-emphasized">{track.title}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+            <section aria-label="Recently played">
+              <div className="mb-3 flex items-baseline justify-between gap-3">
+                <h2 className="type-title-2-emphasized">Recently played</h2>
+                <PrefetchLink to="/library/recent" className="type-callout text-secondary hover:text-primary">
+                  View all
+                </PrefetchLink>
+              </div>
+              <ul className="flex flex-col">
+                {recent.slice(0, 8).map((track, i) => (
+                  <li key={track.videoId}>
+                    <TrackLockup large item={trackItem(track)} onPlay={() => playList(recent, i, { source: RECENT_SOURCE })} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        )}
+
+        <TrendingHero shelves={feed} />
+
+        <div className="mx-auto w-full max-w-[1180px]">
+          <h2 className="mx-(--body-gutter) pt-12 type-title-2-emphasized">Discover</h2>
+        </div>
+        {pick && (
+          <div>
+            <p className="mx-(--body-gutter) pt-8 type-callout text-secondary">{pick.note}</p>
+            <div className="[&>section]:pt-1.5">
+              <ShelfView shelf={pick.shelf} />
+            </div>
+          </div>
+        )}
+        {(showAll || filter === 'Playlists') && <SpotifyShelf />}
+        <Shelves shelves={lead} />
+        <Shelves shelves={others} />
+        <div ref={sentinel} />
+      </div>
       {home.isFetchingNextPage && <ShelfSkeleton kind="square" />}
       {home.isFetchNextPageError && <LoadMoreError onRetry={() => void home.fetchNextPage()} />}
     </>

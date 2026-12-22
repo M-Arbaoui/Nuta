@@ -47,7 +47,7 @@ export function PlayerBar() {
   return (
     // The side panel overlays the page; the pill re-centres in what's left.
     <div
-      className="pointer-events-none absolute right-0 bottom-(--player-bottom-offset) left-0 z-[calc(var(--z-web-chrome)-1)] flex justify-center px-5 transition-[padding-inline-end] duration-(--duration-panel) ease-panel data-[panel-open=true]:pe-[calc(var(--side-panel-width)+20px)] max-sm:px-3 max-sm:data-[panel-open=true]:pe-3"
+      className="pointer-events-none absolute right-0 bottom-(--player-bottom-offset) left-0 lg:left-(--web-navigation-width) z-[calc(var(--z-web-chrome)-1)] flex justify-center px-5 transition-[padding-inline-end] duration-(--duration-panel) ease-panel data-[panel-open=true]:pe-[calc(var(--side-panel-width)+20px)] max-sm:px-3 max-sm:data-[panel-open=true]:pe-3"
       data-panel-open={sidePanel !== null}
     >
       <div

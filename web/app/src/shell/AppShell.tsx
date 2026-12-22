@@ -98,7 +98,7 @@ export function AppShell() {
         {/* The page scrolls under the drawer sidebar, the top bars and the floating player. */}
         <main
           id="scrollable-page"
-          className="absolute inset-0 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable] data-tint:bg-(--page-tint) data-tint:transition-[background-color] data-tint:duration-300 data-tint:ease-in max-sm:pt-(--mobile-top-bar-height) sm:pt-(--desktop-top-bar-height)"
+          className="absolute inset-y-0 right-0 left-0 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable] lg:left-(--web-navigation-width) data-tint:bg-(--page-tint) data-tint:transition-[background-color] data-tint:duration-300 data-tint:ease-in max-sm:pt-(--mobile-top-bar-height) sm:pt-(--desktop-top-bar-height)"
         >
           {/* In the page's own flow, above everything: a banner pinned to the
               window bottom used to sit on the player pill and cut the last rows
