@@ -55,7 +55,7 @@ export function TrendingHero({ shelves }: { shelves: Shelf[] }) {
 
   return (
     <section
-      className="mx-(--body-gutter) mt-6"
+      className="mx-(--body-gutter) mt-7"
       aria-label="Trending now"
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
@@ -72,10 +72,16 @@ export function TrendingHero({ shelves }: { shelves: Shelf[] }) {
             }`}
           />
         ))}
-        <div className="relative flex items-center gap-10 p-8 max-sm:gap-5 max-sm:p-5">
+        {/* The card's own light: a wash of the accent behind the copy, so the
+            feature reads as a panel rather than as a darker patch of page. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(130%_150%_at_10%_12%,rgba(var(--keyColor-rgb),0.34),transparent_62%)]"
+        />
+        <div className="relative flex min-h-[300px] items-center gap-12 p-10 max-sm:min-h-0 max-sm:gap-5 max-sm:p-6 sm:min-h-[340px]">
           <div className="min-w-0 flex-1">
-            <p className="type-caption-emphasized text-key">Trending now</p>
-            <div className="relative mt-2">
+            <p className="type-subhead-emphasized tracking-[0.16em] text-key uppercase">Trending now</p>
+            <div className="relative mt-3">
               {set.items.map((track, i) => (
                 <div
                   key={track.videoId}
@@ -83,7 +89,7 @@ export function TrendingHero({ shelves }: { shelves: Shelf[] }) {
                   className={`transition-opacity duration-700 ${i === active ? 'opacity-100' : 'pointer-events-none absolute inset-0 opacity-0'}`}
                 >
                   <h2 className="line-clamp-2 type-large-title-emphasized text-primary">{track.title}</h2>
-                  <p className="mt-1 truncate type-callout text-secondary">
+                  <p className="mt-2 truncate type-body text-secondary">
                     {[track.artists.map((artist) => artist.name).filter(Boolean).join(', '), track.album?.name]
                       .filter(Boolean)
                       .join(' \u00b7 ')}
@@ -91,11 +97,11 @@ export function TrendingHero({ shelves }: { shelves: Shelf[] }) {
                 </div>
               ))}
             </div>
-            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+            <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3">
               <button
                 type="button"
                 onClick={() => playTrack(slide)}
-                className="flex items-center gap-2 rounded-pill bg-key-bg px-5 py-2 type-callout-emphasized text-white hover:brightness-[1.08]"
+                className="flex items-center gap-2 rounded-pill bg-key-bg px-6 py-2.5 type-callout-emphasized text-white hover:brightness-[1.08]"
               >
                 <PlayIcon size={14} />
                 Play
@@ -134,8 +140,8 @@ export function TrendingHero({ shelves }: { shelves: Shelf[] }) {
               </PrefetchLink>
             </div>
           </div>
-          <div className="hidden w-[200px] shrink-0 sm:block">
-            <Artwork src={slide.thumbnail} displayWidth={200} radius={14} eager className="shadow-2xl" />
+          <div className="hidden w-[240px] shrink-0 sm:block lg:w-[280px]">
+            <Artwork src={slide.thumbnail} displayWidth={280} radius={18} eager className="shadow-2xl" />
           </div>
         </div>
       </div>

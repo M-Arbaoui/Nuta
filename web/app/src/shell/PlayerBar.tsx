@@ -47,16 +47,16 @@ export function PlayerBar() {
   return (
     // The side panel overlays the page; the pill re-centres in what's left.
     <div
-      className="pointer-events-none absolute right-0 bottom-(--player-bottom-offset) left-0 z-[calc(var(--z-web-chrome)-1)] flex justify-center px-5 transition-[padding-inline-end] duration-(--duration-panel) ease-panel data-[panel-open=true]:pe-[calc(var(--side-panel-width)+20px)] max-sm:hidden"
+      className="pointer-events-none absolute right-0 bottom-(--player-bottom-offset) left-0 z-[calc(var(--z-web-chrome)-1)] flex justify-center px-5 transition-[padding-inline-end] duration-(--duration-panel) ease-panel data-[panel-open=true]:pe-[calc(var(--side-panel-width)+20px)] max-sm:px-3 max-sm:data-[panel-open=true]:pe-3"
       data-panel-open={sidePanel !== null}
     >
       <div
-        className="glass-pill group/pill pointer-events-auto relative grid h-(--player-pill-height) w-[min(668px,100%)] grid-cols-[184px_minmax(180px,427px)_minmax(57px,auto)] items-center rounded-pill px-4"
+        className="glass-pill group/pill pointer-events-auto relative grid h-(--player-pill-height) w-[min(720px,100%)] grid-cols-[minmax(0,1fr)_auto] items-center rounded-[22px] px-4 max-sm:h-(--player-pill-height-sm) max-sm:w-full max-sm:rounded-[20px] max-sm:px-3.5 sm:grid-cols-[190px_minmax(180px,1fr)_minmax(57px,auto)]"
         role="region"
         aria-label="Player"
       >
-        <div className="flex items-center justify-between pr-2">
-          <button className={toggle} aria-label="Shuffle" aria-pressed={shuffle} onClick={toggleShuffle}>
+        <div className="flex items-center justify-between pr-2 max-sm:order-2 max-sm:justify-end max-sm:gap-1 max-sm:pr-0">
+          <button className={`${toggle} max-sm:hidden`} aria-label="Shuffle" aria-pressed={shuffle} onClick={toggleShuffle}>
             <ShuffleIcon size={28} />
           </button>
           <div className="flex items-center gap-1.5">
@@ -71,7 +71,7 @@ export function PlayerBar() {
             </button>
           </div>
           <button
-            className={toggle}
+            className={`${toggle} max-sm:hidden`}
             aria-label={repeat === 'one' ? 'Repeat one' : repeat === 'all' ? 'Repeat all' : 'Repeat'}
             aria-pressed={repeat !== 'off'}
             onClick={cycleRepeat}
@@ -80,12 +80,12 @@ export function PlayerBar() {
           </button>
         </div>
 
-        <div className="h-full min-w-0 px-4">
+        <div className="h-full min-w-0 px-4 max-sm:order-1 max-sm:px-0">
           <Lcd />
         </div>
 
         <div
-          className="group/actions relative flex items-center justify-end gap-[9px]"
+          className="group/actions relative flex items-center justify-end gap-[9px] max-sm:hidden"
           data-volume-open={volumeOpen || undefined}
           onPointerLeave={() => setVolumeOpen(false)}
           onBlur={(e) => {

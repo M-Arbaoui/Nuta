@@ -43,14 +43,14 @@ function matchesFilter(shelf: Shelf, filter: Filter): boolean {
 
 function Chips({ value, onChange }: { value: Filter; onChange: (f: Filter) => void }) {
   return (
-    <div className="mx-(--body-gutter) flex gap-2 pt-5" role="tablist" aria-label="Filter home">
+    <div className="mx-(--body-gutter) flex gap-2 pt-6" role="tablist" aria-label="Filter home">
       {FILTERS.map((f) => (
         <button
           key={f}
           role="tab"
           aria-selected={value === f}
           onClick={() => onChange(f)}
-          className={`rounded-pill px-3.5 py-1.5 type-callout-emphasized transition-colors ${
+          className={`rounded-pill px-4 py-2 type-callout-emphasized transition-colors ${
             value === f ? 'bg-key-bg text-white' : 'bg-quinary text-primary hover:bg-quaternary'
           }`}
         >
@@ -68,8 +68,8 @@ function JumpBackIn({ tracks }: { tracks: Track[] }) {
   const items = tracks.slice(0, JUMP_LIMIT);
   if (items.length === 0) return null;
   return (
-    <section className="pt-9" aria-label="Jump back in">
-      <h2 className="mx-(--body-gutter) mb-3.5 type-title-2-emphasized">Jump back in</h2>
+    <section className="pt-11" aria-label="Jump back in">
+      <h2 className="mx-(--body-gutter) mb-4 type-title-2-emphasized">Jump back in</h2>
       <div className="mx-(--body-gutter) grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 min-[1260px]:grid-cols-4">
         {items.map((track, i) => (
           <button
@@ -197,7 +197,7 @@ export default function HomePage() {
       {(showAll || filter === 'Playlists') && <SpotifyShelf />}
       {pick && (
         <div>
-          <p className="mx-(--body-gutter) pt-9 type-callout text-secondary">{pick.note}</p>
+          <p className="mx-(--body-gutter) pt-11 type-callout text-secondary">{pick.note}</p>
           <div className="[&>section]:pt-1.5">
             <ShelfView shelf={pick.shelf} />
           </div>
@@ -206,7 +206,9 @@ export default function HomePage() {
       {showMusic && recent.length > 0 && <JumpBackIn tracks={recent} />}
       <Shelves shelves={lead} />
       <Shelves shelves={others} />
-      {showMusic && recent.length > 0 && <TrackShelf title={RECENT_TITLE} to="/library/recent" tracks={recent} source={RECENT_SOURCE} />}
+      {showMusic && recent.length > 0 && (
+        <TrackShelf title={RECENT_TITLE} to="/library/recent" tracks={recent} source={RECENT_SOURCE} variant="rows" limit={8} />
+      )}
       <div ref={sentinel} />
       {home.isFetchingNextPage && <ShelfSkeleton kind="square" />}
       {home.isFetchNextPageError && <LoadMoreError onRetry={() => void home.fetchNextPage()} />}

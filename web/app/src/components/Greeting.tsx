@@ -24,12 +24,12 @@ export function Greeting() {
 
   if (name) {
     return (
-      <div className="mx-(--body-gutter) pt-8">
+      <div className="mx-(--body-gutter) pt-9">
         <h1 className="type-header-emphasized">
           {greetingFor(new Date())}, {name}
         </h1>
         <button
-          className="mt-1 text-sm text-secondary underline-offset-2 hover:underline"
+          className="mt-1.5 type-callout text-secondary underline-offset-2 hover:underline"
           onClick={() => {
             try {
               localStorage.removeItem(KEY);
@@ -46,7 +46,7 @@ export function Greeting() {
   }
   return (
     <form
-      className="mx-(--body-gutter) pt-8"
+      className="mx-(--body-gutter) pt-9"
       onSubmit={(e) => {
         e.preventDefault();
         const v = draft.trim().slice(0, 30);

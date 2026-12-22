@@ -54,7 +54,7 @@ const LIBRARY: NavItem[] = (Object.keys(LIBRARY_ICONS) as (keyof typeof LIBRARY_
 
 // A sidebar row; NavLink sets aria-current on the page's own row.
 const item =
-  'group flex h-9 items-center gap-2 mb-0.5 p-1 rounded-nav type-body-reduced text-primary hover:bg-quinary aria-[current=page]:bg-nav-selected';
+  'group flex h-10 items-center gap-2 mb-0.5 p-1 rounded-nav type-body-reduced text-primary hover:bg-quinary aria-[current=page]:bg-nav-selected';
 // Apple's glyphs, drawn at 24px (their 24-unit box), which the user preferred to Apple's own 28px.
 const icon = 'inline-grid size-6 flex-none place-items-center text-primary group-aria-[current=page]:text-key';
 const navLabel = 'min-w-0 truncate';
@@ -153,7 +153,7 @@ export function Sidebar() {
   return (
     <>
       <nav
-        className="absolute inset-y-0 left-0 z-(--z-web-chrome) flex w-(--web-navigation-width) -translate-x-full flex-col glass-material shadow-glass transition-transform duration-(--duration-panel) ease-panel data-[open=true]:translate-none max-sm:w-[min(300px,82vw)]"
+        className="absolute top-0 bottom-0 left-0 z-(--z-web-chrome) flex w-(--web-navigation-width) -translate-x-full flex-col glass-material shadow-glass transition-transform duration-(--duration-panel) ease-panel data-[open=true]:translate-none max-sm:bottom-[calc(var(--player-pill-height-sm)+var(--player-bottom-offset)+10px)] max-sm:w-[min(300px,82vw)]"
         data-open={drawerOpen}
         aria-label="Main"
       >
@@ -170,7 +170,7 @@ export function Sidebar() {
           {signedIn && <LibraryNav onNavigate={close} />}
           {spotifySignedIn && <SpotifyNav onNavigate={close} />}
         </div>
-        <div className="flex flex-col gap-2 pt-3 pr-3 pb-5 pl-5">
+        <div className="flex flex-col gap-2 pt-3 pr-3 pb-6 pl-5">
           <PrefetchNavLink to="/extension" className={item} onClick={close}>
             {/* Chrome's own toolbar glyph for extensions (Material "extension"). */}
             <span className={icon}>

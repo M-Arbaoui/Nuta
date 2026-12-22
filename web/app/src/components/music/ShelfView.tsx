@@ -115,8 +115,40 @@ export const trackItem = (track: Track): MusicItem => ({
 /**
  * Songs in four rows, as the phone's Top Songs and Recently Played: any one
  * plays the whole shelf from there.
+ *
+ * `variant="rows"` lays the same rows out two-across instead of in a scrolling
+ * shelf: the home page's history reads better as a list, with bigger artwork.
  */
-export function TrackShelf({ title, to, tracks, source }: { title: string; to?: string | null; tracks: Track[]; source: QueueSource }) {
+export function TrackShelf({
+  title,
+  to,
+  tracks,
+  source,
+  variant = 'shelf',
+  limit,
+}: {
+  title: string;
+  to?: string | null;
+  tracks: Track[];
+  source: QueueSource;
+  variant?: 'shelf' | 'rows';
+  limit?: number;
+}) {
+  const rows = limit ? tracks.slice(0, limit) : tracks;
+  if (variant === 'rows') {
+    return (
+      <section className={shelfSection} aria-label={title}>
+        <ShelfTitle title={title} to={to} />
+        <ul className="mx-(--body-gutter) grid grid-cols-1 gap-x-8 gap-y-0.5 sm:grid-cols-2">
+          {rows.map((track, i) => (
+            <li key={track.videoId}>
+              <TrackLockup large item={trackItem(track)} onPlay={() => playList(tracks, i, { source })} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
   return (
     <section className={shelfSection} aria-label={title}>
       <ShelfTitle title={title} to={to} />

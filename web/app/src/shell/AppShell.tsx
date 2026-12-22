@@ -106,7 +106,7 @@ export function AppShell() {
               it simply removes a block instead of shifting a fixed layer. */}
           {banner}
           {/* Clears the floating pill: its height, its offset, and some air. */}
-          <div className="min-h-full pb-[calc(var(--player-pill-height)+var(--player-bottom-offset)+40px)]">
+          <div className="min-h-full pb-[calc(var(--player-pill-height)+var(--player-bottom-offset)+40px)] max-sm:pb-[calc(var(--player-pill-height-sm)+var(--player-bottom-offset)+28px)]">
             <Outlet />
           </div>
         </main>

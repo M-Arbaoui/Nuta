@@ -14,34 +14,37 @@
   --font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
   /* font: <weight> <size>/<line-height> (report §10) */
-  --header-emphasized: 700 34px / 40px var(--font-family);
-  --large-title: 400 26px / 32px var(--font-family);
-  --large-title-emphasized: 700 26px / 32px var(--font-family);
-  --title-1-emphasized: 700 22px / 26px var(--font-family);
-  --title-2: 400 17px / 22px var(--font-family);
-  --title-2-emphasized: 700 17px / 22px var(--font-family);
-  --title-3: 400 15px / 20px var(--font-family);
-  --title-3-emphasized: 600 15px / 20px var(--font-family);
-  --body: 400 13px / 16px var(--font-family);
-  --body-emphasized: 600 13px / 16px var(--font-family);
-  --body-tall: 400 13px / 18px var(--font-family);
-  --headline: 700 13px / 16px var(--font-family);
-  --body-reduced: 400 14px / 20px var(--font-family);
-  --callout: 400 12px / 15px var(--font-family);
-  --callout-medium: 500 12px / 15px var(--font-family);
-  --callout-emphasized: 600 12px / 15px var(--font-family);
-  --subhead-emphasized: 600 11px / 14px var(--font-family);
-  --caption-2: 500 10px / 13px var(--font-family);
-  --footnote: 400 11px / 14px var(--font-family);
+  --header-emphasized: 700 42px / 48px var(--font-family);
+  --large-title: 400 30px / 36px var(--font-family);
+  --large-title-emphasized: 700 34px / 40px var(--font-family);
+  --title-1-emphasized: 700 25px / 30px var(--font-family);
+  --title-2: 400 19px / 24px var(--font-family);
+  --title-2-emphasized: 700 20px / 26px var(--font-family);
+  --title-3: 400 16px / 21px var(--font-family);
+  --title-3-emphasized: 600 16px / 21px var(--font-family);
+  --body: 400 14px / 18px var(--font-family);
+  --body-emphasized: 600 14px / 18px var(--font-family);
+  --body-tall: 400 14px / 20px var(--font-family);
+  --headline: 700 14px / 18px var(--font-family);
+  --body-reduced: 400 15px / 21px var(--font-family);
+  --callout: 400 13px / 17px var(--font-family);
+  --callout-medium: 500 13px / 17px var(--font-family);
+  --callout-emphasized: 600 13px / 17px var(--font-family);
+  --subhead-emphasized: 600 12px / 15px var(--font-family);
+  --caption-2: 500 11px / 14px var(--font-family);
+  --footnote: 400 12px / 15px var(--font-family);
 
   /* ---- Layout ------------------------------------------------------------ */
-  --web-navigation-width: 260px;
-  --body-gutter: 25px;
-  --player-pill-height: 56px;
-  --player-bottom-offset: 20px;
-  --side-panel-width: 300px;
-  --mobile-top-bar-height: 52px;
-  --desktop-top-bar-height: 56px;
+  --web-navigation-width: 280px;
+  --body-gutter: 28px;
+  /* The floating player pill: one height on a computer, a taller one on a phone
+   * (where it carries the artwork and the transport alone). */
+  --player-pill-height: 68px;
+  --player-pill-height-sm: 84px;
+  --player-bottom-offset: 22px;
+  --side-panel-width: 320px;
+  --mobile-top-bar-height: 56px;
+  --desktop-top-bar-height: 60px;
   --mini-player-height: 52px;
 
   /* ---- Radii ------------------------------------------------------------- */
@@ -142,7 +145,7 @@
 
 @media (min-width: 1000px) {
   :root {
-    --body-gutter: 40px;
+    --body-gutter: 44px;
   }
 }
 

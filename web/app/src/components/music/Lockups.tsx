@@ -135,13 +135,15 @@ export function CircleLockup({ item, width = 160 }: { item: MusicItem; width?: n
 }
 
 /** A song row inside a shelf (report §2, track lockup): 40px art, title, byline. */
-export function TrackLockup({ item, onPlay }: { item: MusicItem; onPlay?: () => void }) {
+export function TrackLockup({ item, onPlay, large = false }: { item: MusicItem; onPlay?: () => void; large?: boolean }) {
   const play = onPlay ?? (() => playTrack(item));
   return (
-    // 52px art column (40 + 12 gap), content, menu; 55px tall.
-    <div className="group/track grid h-[55px] grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3 py-[7.5px] pr-3.5 pl-0">
-      <button className="group/art relative w-10 rounded-artwork-sm" aria-label={`Play ${item.title}`} onClick={play}>
-        <Artwork src={item.thumbnail} displayWidth={40} radius="var(--radius-artwork-small)" />
+    // 52px art column (40 + 12 gap), content, menu; 55px tall. Large: 56px art, 68px tall.
+    <div
+      className={`group/track grid items-center gap-x-3 py-[7.5px] pr-3.5 pl-0 ${large ? 'h-[68px] grid-cols-[56px_minmax(0,1fr)_auto] gap-x-4' : 'h-[55px] grid-cols-[40px_minmax(0,1fr)_auto]'}`}
+    >
+      <button className={`group/art relative rounded-artwork-sm ${large ? 'w-14' : 'w-10'}`} aria-label={`Play ${item.title}`} onClick={play}>
+        <Artwork src={item.thumbnail} displayWidth={large ? 56 : 40} radius="var(--radius-artwork-small)" />
         <span
           className="absolute inset-0 grid place-items-center rounded-[inherit] bg-lockup-hover text-white opacity-0 transition-opacity duration-100 ease-in group-hover/track:opacity-100 group-focus-visible/art:opacity-100"
           aria-hidden="true"
@@ -150,7 +152,7 @@ export function TrackLockup({ item, onPlay }: { item: MusicItem; onPlay?: () => 
         </span>
       </button>
       <div className="flex min-w-0 flex-col gap-px px-1">
-        <div className="flex min-w-0 items-center type-body">
+        <div className={`flex min-w-0 items-center ${large ? 'type-body-emphasized' : 'type-body'}`}>
           <button className="min-w-0 truncate text-left" onClick={play}>
             {item.title}
           </button>
