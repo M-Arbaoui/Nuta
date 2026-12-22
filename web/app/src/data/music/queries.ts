@@ -8,7 +8,6 @@ import {
 } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import type { DetectedExtension } from '@bitchord/shared/bridge';
-import { HARNESS, harnessHome } from '@/dev/harness';
 import { extensionQueryKey, useExtension } from '@/extension/useExtension';
 import { useYtAuth, ytAuthSnapshot } from '@/extension/useYtAuth';
 import { queryClient } from '@/lib/queryClient';
@@ -58,8 +57,7 @@ type HomePageParam = (() => Promise<Paged<Shelf[]>>) | null;
 export const homeQuery = () =>
   infiniteQueryOptions({
     queryKey: ['music', 'home'],
-    queryFn: ({ pageParam }: { pageParam: HomePageParam }) =>
-      HARNESS ? harnessHome() : pageParam ? pageParam() : fetchHome(),
+    queryFn: ({ pageParam }: { pageParam: HomePageParam }) => (pageParam ? pageParam() : fetchHome()),
     initialPageParam: null as HomePageParam,
     getNextPageParam: (last) => last.next ?? undefined,
     staleTime: STALE,
@@ -169,8 +167,6 @@ export function prefetchPageData(pathname: string): void {
 
 /** True when YouTube requests are made as the user (the extension reports a chosen channel). */
 export function useSignedIn(): boolean {
-  // LOCAL DESIGN HARNESS ONLY: the library pages are served from the feed.
-  if (HARNESS) return true;
   const auth = useYtAuth();
   return auth.state === 'ready' && auth.auth.signedIn;
 }

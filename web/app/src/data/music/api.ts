@@ -252,10 +252,6 @@ function runsText(node: unknown): string {
 
 /** One library page, a page of it at a time: grids continue as grids, song lists as song lists. */
 export async function fetchLibrary(section: LibrarySection): Promise<Paged<BrowsePage>> {
-  // LOCAL DESIGN HARNESS ONLY: answers from the live feed's own tracks.
-  if ((await import('@/dev/harness')).HARNESS) {
-    return { data: await (await import('@/dev/harness')).harnessLibrary(section), next: null };
-  }
   const yt = await getSignedInnertube();
   const { YTNodes } = await import('youtubei.js/web');
   const { title, browseId } = LIBRARY_SECTIONS[section];
