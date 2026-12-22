@@ -55,94 +55,89 @@ export function TrendingHero({ shelves }: { shelves: Shelf[] }) {
 
   return (
     <section
-      className="mx-(--body-gutter) mt-7"
+      className="relative isolate -mt-(--desktop-top-bar-height) overflow-hidden max-sm:-mt-(--mobile-top-bar-height)"
       aria-label="Trending now"
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
     >
-      <div className="relative isolate overflow-hidden rounded-3xl bg-thin-material artwork-stroke">
-        {set.items.map((track, i) => (
-          <img
-            key={track.videoId}
-            src={track.thumbnail ? sizedArtwork(track.thumbnail, 1400) : undefined}
-            alt=""
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 size-full scale-150 object-cover blur-3xl transition-opacity duration-700 ${
-              i === active ? 'opacity-20' : 'opacity-0'
-            }`}
-          />
-        ))}
-        {/* The card's own light: a wash of the accent behind the copy, so the
-            feature reads as a panel rather than as a darker patch of page. */}
-        <div
+      {set.items.map((track, i) => (
+        <img
+          key={track.videoId}
+          src={track.thumbnail ? sizedArtwork(track.thumbnail, 1600) : undefined}
+          alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(130%_150%_at_10%_12%,rgba(var(--keyColor-rgb),0.34),transparent_62%)]"
+          className={`pointer-events-none absolute inset-0 size-full object-cover transition-opacity duration-700 ${
+            i === active ? 'opacity-40' : 'opacity-0'
+          }`}
         />
-        <div className="relative flex min-h-[300px] items-center gap-12 p-10 max-sm:min-h-0 max-sm:gap-5 max-sm:p-6 sm:min-h-[340px]">
-          <div className="min-w-0 flex-1">
-            <p className="type-subhead-emphasized tracking-[0.16em] text-key uppercase">Trending now</p>
-            <div className="relative mt-3">
+      ))}
+      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,8,16,0.94)_0%,rgba(8,8,16,0.72)_46%,rgba(8,8,16,0.35)_100%)]" />
+      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(0deg,var(--pageBG)_0%,transparent_38%)]" />
+
+      <div className="relative flex h-[560px] items-end gap-12 px-(--body-gutter) pb-16 max-sm:h-auto max-sm:min-h-[320px] max-sm:flex-col max-sm:items-start max-sm:justify-end max-sm:gap-6 max-sm:pt-[calc(var(--mobile-top-bar-height)+20px)] max-sm:pb-8">
+        <div className="min-w-0 flex-1 pt-(--desktop-top-bar-height) max-sm:pt-0">
+          <p className="type-subhead-emphasized tracking-[0.22em] text-key uppercase">Trending now</p>
+          <div className="relative mt-4">
+            {set.items.map((track, i) => (
+              <div
+                key={track.videoId}
+                aria-hidden={i !== active}
+                className={`transition-opacity duration-700 ${i === active ? 'opacity-100' : 'pointer-events-none absolute inset-0 opacity-0'}`}
+              >
+                <h2 className="line-clamp-2 type-[700_56px/62px] text-primary max-sm:type-[700_32px/36px]">{track.title}</h2>
+                <p className="mt-3 truncate type-title-3 text-secondary">
+                  {[track.artists.map((artist) => artist.name).filter(Boolean).join(', '), track.album?.name]
+                    .filter(Boolean)
+                    .join(' \u00b7 ')}
+                </p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3">
+            <button
+              type="button"
+              onClick={() => playTrack(slide)}
+              className="flex items-center gap-2 rounded-pill bg-key-bg px-7 py-3 type-body-emphasized text-white hover:brightness-[1.08]"
+            >
+              <PlayIcon size={15} />
+              Play
+            </button>
+            <div className="flex items-center gap-1.5" role="tablist" aria-label="Trending slides">
               {set.items.map((track, i) => (
-                <div
+                <button
                   key={track.videoId}
-                  aria-hidden={i !== active}
-                  className={`transition-opacity duration-700 ${i === active ? 'opacity-100' : 'pointer-events-none absolute inset-0 opacity-0'}`}
-                >
-                  <h2 className="line-clamp-2 type-large-title-emphasized text-primary">{track.title}</h2>
-                  <p className="mt-2 truncate type-body text-secondary">
-                    {[track.artists.map((artist) => artist.name).filter(Boolean).join(', '), track.album?.name]
-                      .filter(Boolean)
-                      .join(' \u00b7 ')}
-                  </p>
-                </div>
+                  type="button"
+                  role="tab"
+                  aria-selected={i === active}
+                  aria-label={track.title}
+                  onClick={() => setIndex(i)}
+                  className={`h-[7px] rounded-full transition-all ${i === active ? 'w-[24px] bg-white' : 'w-[7px] bg-white/40 hover:bg-white/70'}`}
+                />
               ))}
             </div>
-            <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3">
-              <button
-                type="button"
-                onClick={() => playTrack(slide)}
-                className="flex items-center gap-2 rounded-pill bg-key-bg px-6 py-2.5 type-callout-emphasized text-white hover:brightness-[1.08]"
-              >
-                <PlayIcon size={14} />
-                Play
-              </button>
-              <div className="flex items-center gap-1.5" role="tablist" aria-label="Trending slides">
-                {set.items.map((track, i) => (
-                  <button
-                    key={track.videoId}
-                    type="button"
-                    role="tab"
-                    aria-selected={i === active}
-                    aria-label={track.title}
-                    onClick={() => setIndex(i)}
-                    className={`h-[7px] rounded-full transition-all ${i === active ? 'w-[22px] bg-key-bg' : 'w-[7px] bg-quaternary hover:bg-tertiary'}`}
-                  />
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => step(-1)}
-                aria-label="Previous"
-                className="grid size-8 place-items-center rounded-full border border-divider text-secondary hover:text-primary"
-              >
-                <ChevronLeft size={16} />
-              </button>
-              <button
-                type="button"
-                onClick={() => step(1)}
-                aria-label="Next"
-                className="grid size-8 place-items-center rounded-full border border-divider text-secondary hover:text-primary"
-              >
-                <ChevronRight size={16} />
-              </button>
-              <PrefetchLink to="/library" className="type-callout text-secondary hover:text-primary">
-                or browse your library
-              </PrefetchLink>
-            </div>
+            <button
+              type="button"
+              onClick={() => step(-1)}
+              aria-label="Previous"
+              className="grid size-9 place-items-center rounded-full border border-white/30 text-white/80 hover:text-white"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => step(1)}
+              aria-label="Next"
+              className="grid size-9 place-items-center rounded-full border border-white/30 text-white/80 hover:text-white"
+            >
+              <ChevronRight size={16} />
+            </button>
+            <PrefetchLink to="/library" className="type-callout text-white/70 hover:text-white">
+              or browse your library
+            </PrefetchLink>
           </div>
-          <div className="hidden w-[240px] shrink-0 sm:block lg:w-[280px]">
-            <Artwork src={slide.thumbnail} displayWidth={280} radius={18} eager className="shadow-2xl" />
-          </div>
+        </div>
+        <div className="w-[300px] shrink-0 max-sm:hidden">
+          <Artwork src={slide.thumbnail} displayWidth={300} radius={20} eager className="shadow-2xl" />
         </div>
       </div>
     </section>

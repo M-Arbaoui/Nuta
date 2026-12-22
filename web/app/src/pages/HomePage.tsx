@@ -193,6 +193,8 @@ export default function HomePage() {
 
   return (
     <>
+      <TrendingHero shelves={feed} />
+
       <div className="mx-auto w-full max-w-[1180px]">
         <div className="flex flex-wrap items-start justify-between gap-x-8">
           <Greeting />
@@ -238,8 +240,6 @@ export default function HomePage() {
             </section>
           </div>
         )}
-
-        <TrendingHero shelves={feed} />
 
         <div className="mx-auto w-full max-w-[1180px]">
           <h2 className="mx-(--body-gutter) pt-12 type-title-2-emphasized">Discover</h2>

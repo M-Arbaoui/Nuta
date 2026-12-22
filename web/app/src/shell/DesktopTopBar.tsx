@@ -16,10 +16,12 @@ export function DesktopTopBar() {
   const drawerOpen = useUi((s) => s.drawerOpen);
   const setDrawerOpen = useUi((s) => s.setDrawerOpen);
   const navigate = useNavigate();
-  const onSearchPage = useLocation().pathname.startsWith('/search');
+  const pathname = useLocation().pathname;
+  const onSearchPage = pathname.startsWith('/search');
+  const onHome = pathname === '/home';
 
   return (
-    <header className="absolute inset-x-0 top-0 z-[calc(var(--z-web-chrome)-2)] hidden h-(--desktop-top-bar-height) grid-cols-[auto_auto_minmax(0,1fr)_minmax(0,auto)] items-center gap-3 px-4 glass-material sm:grid lg:left-(--web-navigation-width) lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,auto)]">
+    <header className={`absolute inset-x-0 top-0 z-[calc(var(--z-web-chrome)-2)] hidden h-(--desktop-top-bar-height) grid-cols-[auto_auto_minmax(0,1fr)_minmax(0,auto)] items-center gap-3 px-4 sm:grid lg:left-(--web-navigation-width) lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,auto)] ${onHome ? 'bg-(--pageBG)/65 backdrop-blur-xl [border-image:none]' : 'glass-material'}`}>
       <div className="flex items-center gap-0.5 lg:hidden">
       <button
           className="grid size-9 place-items-center rounded-full text-primary hover:bg-quinary"
