@@ -161,7 +161,7 @@ export function Sidebar() {
           <PrefetchLink to="/home" className="inline-flex items-center gap-2 rounded-[6px]" aria-label="Nuta, Home" onClick={close}>
             <Wordmark height={28} />
           </PrefetchLink>
-          <button className="grid size-8 place-items-center rounded-full text-secondary hover:bg-quinary hover:text-primary" aria-label="Close menu" onClick={close}>
+          <button className="grid size-8 place-items-center rounded-full text-secondary hover:bg-quinary hover:text-primary lg:hidden" aria-label="Close menu" onClick={close}>
             <X size={18} strokeWidth={2.2} />
           </button>
         </div>

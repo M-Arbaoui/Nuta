@@ -31,7 +31,7 @@ export function DesktopTopBar() {
         </button>
         <BackButton />
       </div>
-      <PrefetchLink to="/home" className="inline-flex items-center gap-1.5 type-[700_16px/20px]" aria-label="Nuta, Home">
+      <PrefetchLink to="/home" className="inline-flex items-center gap-1.5 type-[700_16px/20px] lg:hidden" aria-label="Nuta, Home">
         <Wordmark height={24} />
       </PrefetchLink>
       <div className="flex min-w-0 justify-center">
