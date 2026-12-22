@@ -25,6 +25,10 @@ const SLOW_RECHECK_MS = 5000;
  * its own when the worker is back; a removed extension fails each call instead.
  */
 async function detect(): Promise<DetectedExtension | null> {
+  // LOCAL DESIGN HARNESS ONLY (src/dev/fakeExtension.ts): stands in for the
+  // extension so the feed can render in a headless browser.
+  const harness = (await import('@/dev/harness')).fakeExtension();
+  if (harness) return harness;
   const known = queryClient.getQueryData<DetectedExtension | null>(extensionQueryKey) ?? null;
   const found = await detectExtension({ chromiumExtensionId: config.chromiumExtensionId });
   if (found || !known) return found;
