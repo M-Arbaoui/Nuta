@@ -9,6 +9,12 @@ export const config = {
   extensionManifestUrl: import.meta.env.VITE_EXTENSION_MANIFEST_URL || '/downloads/extension.json',
   /* The Android download is resolved at runtime from the newest release
      (data/androidRelease.ts), so there is no pinned APK here to go stale. */
-  /** BitChord's Listen Together server. vite.config.ts refuses a production build without it. */
-  partyServerUrl: import.meta.env.VITE_PARTY_SERVER_URL ?? '',
+  /**
+   * Nuta's Listen Together server (backend/, deployed on Render). It is fixed here
+   * rather than read from a build variable: the deployed site's variable had been
+   * set to the site's own origin, which serves this app and no party API, so a
+   * party could never connect. Settings → Listen Together still accepts a custom
+   * server at runtime, and that wins over this.
+   */
+  partyServerUrl: 'https://nuta-f5b9.onrender.com',
 } as const;

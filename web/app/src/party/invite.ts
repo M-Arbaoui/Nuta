@@ -1,10 +1,11 @@
 /**
- * Party invites (JamInviteLink.kt): `https://bitchord.kushagrasingh.in/invite/<CODE>`,
- * optionally `?server=<custom server>`, and `bitchord://party/<CODE>`. On the
- * web the first is a route of this app (`/invite/:code`).
+ * Party invites (JamInviteLink.kt): `https://nuta-f5b9.onrender.com/invite/<CODE>`,
+ * optionally `?server=<custom server>`, and `bitchord://party/<CODE>`. That origin
+ * is Nuta's own party server, which serves the invite page; this app routes the
+ * same path itself (`/invite/:code`) when a link opens here.
  */
 
-export const INVITE_ORIGIN = 'https://bitchord.kushagrasingh.in';
+export const INVITE_ORIGIN = 'https://nuta-f5b9.onrender.com';
 export const CODE_LENGTH = 6;
 
 /** Letters and digits only, upper case; null unless it's six of them. */
