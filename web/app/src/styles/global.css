@@ -403,39 +403,10 @@
   }
 }
 
-/* The N of the logo rides the beat while music plays: its three ribbons move
- * up and down about 80 ms apart, so a ripple passes through the letter. Still
- * when paused, never for people who prefer reduced motion. "uta" never moves. */
-@keyframes nuta-n-wave {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  35% {
-    transform: translateY(-9px);
-  }
-  70% {
-    transform: translateY(5px);
-  }
-}
-
-.nuta-n-play path {
-  animation: nuta-n-wave 0.9s ease-in-out infinite;
-}
-
-.nuta-n-play g:nth-child(2) path {
-  animation-delay: 80ms;
-}
-
-.nuta-n-play g:nth-child(3) path {
-  animation-delay: 160ms;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nuta-n-play path {
-    animation: none;
-  }
-}
+/* The N of the logo ripples while music plays. That motion is in
+ * components/icons/markWave.ts, not here: it follows playback and the track's
+ * tempo rather than a fixed CSS loop, and it settles to the still mark when the
+ * music stops. "uta" never moves. */
 
 /* "uta" of the wordmark: still, white, set tight against the N. */
 .nuta-wordmark-text {
