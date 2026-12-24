@@ -8,4 +8,8 @@
     <color name="ic_launcher_background_prismatic_layers">#0A0710</color>
     <color name="ic_launcher_background_pink_blush">#0F0A10</color>
     <color name="ic_launcher_background_ceramic_clay">#0E1018</color>
+    <color name="ic_launcher_background_mint_flow">#041C1A</color>
+    <color name="ic_launcher_background_gold_edition">#1A1207</color>
+    <color name="ic_launcher_background_light_mode">#FBF7EE</color>
+    <color name="ic_launcher_background_contour_style">#110722</color>
 </resources>

@@ -46,6 +46,16 @@ enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val p
     ),
     PinkBlush("LauncherPinkBlush", R.mipmap.ic_launcher_pink_blush, R.string.theme_pink_blush),
     CeramicClay("LauncherCeramicClay", R.mipmap.ic_launcher_ceramic_clay, R.string.theme_ceramic_clay),
+
+    /*
+     * The four treatments the app has no theme for. They are icons and nothing
+     * else: picking one moves the launcher icon and leaves the palette alone, and
+     * the next theme change hands the icon back to the theme like any other pick.
+     */
+    MintFlow("LauncherMintFlow", R.mipmap.ic_launcher_mint_flow, R.string.icon_mint_flow),
+    GoldEdition("LauncherGoldEdition", R.mipmap.ic_launcher_gold_edition, R.string.icon_gold_edition),
+    LightMode("LauncherLightMode", R.mipmap.ic_launcher_light_mode, R.string.icon_light_mode),
+    ContourStyle("LauncherContourStyle", R.mipmap.ic_launcher_contour_style, R.string.icon_contour_style),
     ;
 
     private fun component(context: Context) =

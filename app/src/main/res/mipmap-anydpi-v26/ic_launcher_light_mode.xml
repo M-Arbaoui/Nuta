@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Light Mode: the N Wave on that look's own page colour, wired the same way as
+     the eight theme icons. Foreground is a vector drawable (ic_launcher_fg_*); the
+     monochrome layer lets Android 13+ themed icons tint the same mark. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background_light_mode" />
+    <foreground android:drawable="@drawable/ic_launcher_fg_light_mode" />
+    <monochrome android:drawable="@drawable/ic_nuta_mono_layer" />
+</adaptive-icon>

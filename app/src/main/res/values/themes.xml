@@ -18,4 +18,49 @@
         <item name="android:colorPrimaryDark">@color/bitchord_red</item>
         <item name="android:colorAccent">@color/bitchord_red_light</item>
     </style>
+
+    <!--
+      One launch theme per launcher icon, hung on the activity-alias that carries
+      that icon (manifest). The alias is what the launcher follows, so the window
+      the app opens into is the colour of the icon that was tapped: on API 31+ the
+      system splash paints windowSplashScreenBackground (values-v31) and below it
+      the window paints this background until Compose draws. Nothing here changes
+      the app's own colours - Compose still owns those.
+    -->
+    <style name="Theme.BitChord.Launch.Dark" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_dark</item>
+    </style>
+    <style name="Theme.BitChord.Launch.Amoled" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_amoled</item>
+    </style>
+    <style name="Theme.BitChord.Launch.NeonGradient" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_neon_gradient</item>
+    </style>
+    <style name="Theme.BitChord.Launch.Glassmorphism" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_glassmorphism</item>
+    </style>
+    <style name="Theme.BitChord.Launch.LiquidChrome" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_liquid_chrome</item>
+    </style>
+    <style name="Theme.BitChord.Launch.PrismaticLayers" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_prismatic_layers</item>
+    </style>
+    <style name="Theme.BitChord.Launch.PinkBlush" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_pink_blush</item>
+    </style>
+    <style name="Theme.BitChord.Launch.CeramicClay" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_ceramic_clay</item>
+    </style>
+    <style name="Theme.BitChord.Launch.MintFlow" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_mint_flow</item>
+    </style>
+    <style name="Theme.BitChord.Launch.GoldEdition" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_gold_edition</item>
+    </style>
+    <style name="Theme.BitChord.Launch.LightMode" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_light_mode</item>
+    </style>
+    <style name="Theme.BitChord.Launch.ContourStyle" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_contour_style</item>
+    </style>
 </resources>

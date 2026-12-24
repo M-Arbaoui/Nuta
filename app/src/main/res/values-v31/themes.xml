@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      The launch themes again, with the colour the system splash paints from API
+      31. The platform reads this at launch from the theme, not from the app's
+      stored theme, which is why it lives on the alias: the alias already follows
+      the icon, so the first frame matches the icon on the home screen. These
+      repeat windowBackground because a style in a qualified folder replaces the
+      default one outright rather than merging with it.
+    -->
+    <style name="Theme.BitChord.Launch.Dark" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_dark</item>
+        <item name="android:windowSplashScreenBackground">@color/ic_launcher_background_dark</item>
+    </style>
+    <style name="Theme.BitChord.Launch.Amoled" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_amoled</item>
+        <item name="android:windowSplashScreenBackground">@color/ic_launcher_background_amoled</item>
+    </style>
+    <style name="Theme.BitChord.Launch.NeonGradient" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_neon_gradient</item>
+        <item name="android:windowSplashScreenBackground">@color/ic_launcher_background_neon_gradient</item>
+    </style>
+    <style name="Theme.BitChord.Launch.Glassmorphism" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_glassmorphism</item>
+        <item name="android:windowSplashScreenBackground">@color/ic_launcher_background_glassmorphism</item>
+    </style>
+    <style name="Theme.BitChord.Launch.LiquidChrome" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_liquid_chrome</item>
+        <item name="android:windowSplashScreenBackground">@color/ic_launcher_background_liquid_chrome</item>
+    </style>
+    <style name="Theme.BitChord.Launch.PrismaticLayers" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_prismatic_layers</item>
+        <item name="android:windowSplashScreenBackground">@color/ic_launcher_background_prismatic_layers</item>
+    </style>
+    <style name="Theme.BitChord.Launch.PinkBlush" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_pink_blush</item>
+        <item name="android:windowSplashScreenBackground">@color/ic_launcher_background_pink_blush</item>
+    </style>
+    <style name="Theme.BitChord.Launch.CeramicClay" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_ceramic_clay</item>
+        <item name="android:windowSplashScreenBackground">@color/ic_launcher_background_ceramic_clay</item>
+    </style>
+    <style name="Theme.BitChord.Launch.MintFlow" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_mint_flow</item>
+        <item name="android:windowSplashScreenBackground">@color/ic_launcher_background_mint_flow</item>
+    </style>
+    <style name="Theme.BitChord.Launch.GoldEdition" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_gold_edition</item>
+        <item name="android:windowSplashScreenBackground">@color/ic_launcher_background_gold_edition</item>
+    </style>
+    <style name="Theme.BitChord.Launch.LightMode" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_light_mode</item>
+        <item name="android:windowSplashScreenBackground">@color/ic_launcher_background_light_mode</item>
+    </style>
+    <style name="Theme.BitChord.Launch.ContourStyle" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_contour_style</item>
+        <item name="android:windowSplashScreenBackground">@color/ic_launcher_background_contour_style</item>
+    </style>
+</resources>

@@ -470,6 +470,10 @@
     <string name="theme_prismatic_layers" translatable="false">Prismatic Layers</string>
     <string name="theme_pink_blush" translatable="false">Pink Blush</string>
     <string name="theme_ceramic_clay" translatable="false">Ceramic Clay</string>
+    <string name="icon_mint_flow" translatable="false">Mint Flow</string>
+    <string name="icon_gold_edition" translatable="false">Gold Edition</string>
+    <string name="icon_light_mode" translatable="false">Light Mode</string>
+    <string name="icon_contour_style" translatable="false">Contour Style</string>
     <string name="theme_footer" translatable="false">Dark is the default. The six styles are optional looks over the same app, and the launcher icon stays Nuta\'s own whichever one is on.</string>
     <string name="full_screen_cover_art_subtitle">Runs the cover to the edges of the player instead of a square sleeve</string>
     <string name="portrait_cover_art">4:3 cover art</string>
