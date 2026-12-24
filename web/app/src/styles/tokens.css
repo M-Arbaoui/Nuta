@@ -39,9 +39,9 @@
   --body-gutter: 28px;
   /* The floating player pill: one height on a computer, a taller one on a phone
    * (where it carries the artwork and the transport alone). */
-  --player-pill-height: 68px;
+  --player-pill-height: 56px;
   --player-pill-height-sm: 84px;
-  --player-bottom-offset: 22px;
+  --player-bottom-offset: 20px;
   --side-panel-width: 320px;
   --mobile-top-bar-height: 56px;
   --desktop-top-bar-height: 60px;

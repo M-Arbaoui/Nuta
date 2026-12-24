@@ -22,7 +22,7 @@ const control = 'grid place-items-center rounded-[6px] disabled:opacity-40';
 // Shuffle and repeat: secondary, and the key colour when on, as Apple's toggles.
 const toggle = `${control} size-7 text-secondary aria-pressed:text-key`;
 const transport = `${control} size-7 text-primary`;
-const action = 'grid h-7 w-6 place-items-center rounded-[4px] text-primary aria-pressed:text-key';
+const action = 'grid h-7 w-6 place-items-center rounded-[6px] text-primary aria-pressed:text-key';
 // The actions the volume level slides in over: they fade out while it's open.
 const fading = `${action} ${fadeForVolume}`;
 
@@ -52,7 +52,7 @@ export function PlayerBar() {
       data-panel-open={sidePanel !== null}
     >
       <div
-        className="glass-pill group/pill pointer-events-auto relative grid h-(--player-pill-height) w-[min(720px,100%)] grid-cols-[minmax(0,1fr)_auto] items-center rounded-[22px] px-4 max-sm:h-(--player-pill-height-sm) max-sm:w-full max-sm:rounded-[20px] max-sm:px-3.5 sm:grid-cols-[190px_minmax(180px,1fr)_minmax(57px,auto)]"
+        className="glass-pill group/pill pointer-events-auto relative grid h-(--player-pill-height) w-[min(668px,100%)] grid-cols-[minmax(0,1fr)_auto] items-center rounded-pill px-4 max-sm:h-(--player-pill-height-sm) max-sm:w-full max-sm:rounded-[20px] max-sm:px-3.5 sm:grid-cols-[184px_minmax(180px,427px)_minmax(57px,auto)]"
         role="region"
         aria-label="Player"
       >

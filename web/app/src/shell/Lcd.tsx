@@ -117,19 +117,19 @@ export function Lcd() {
   const album = track?.album ?? null;
   return (
     <div
-      className={`group/lcd relative grid h-full items-center gap-x-2.5 pb-1.5 ${video ? 'grid-cols-[72px_minmax(0,1fr)]' : 'grid-cols-[44px_minmax(0,1fr)]'}`}
+      className={`group/lcd relative grid h-full items-center gap-x-2 pb-1.5 ${video ? 'grid-cols-[60px_minmax(0,1fr)] max-sm:grid-cols-[72px_minmax(0,1fr)]' : 'grid-cols-[34px_minmax(0,1fr)] max-sm:grid-cols-[44px_minmax(0,1fr)]'}`}
     >
       {/* As Apple's: the artwork opens the full-screen player, with an expand glyph on hover. */}
       <button
         // A music video plays here in small, at 16:9.
-        className={`group/art relative block h-11 overflow-hidden rounded-[7px] bg-joe p-0 transition-[filter,opacity] ${video ? 'w-[72px] bg-black' : 'w-11'}`}
+        className={`group/art relative block h-[34px] overflow-hidden rounded-[6px] bg-joe p-0 transition-[filter,opacity] max-sm:h-11 max-sm:rounded-[7px] ${video ? 'w-[60px] max-sm:w-[72px] bg-black' : 'w-[34px] max-sm:w-11'}`}
         aria-label="Open full screen player"
         onClick={() => openFullScreen(true)}
       >
         {nowPlaying.artworkUrl && (
           <img
             key={nowPlaying.artworkUrl}
-            src={sizedArtwork(nowPlaying.artworkUrl, 88)}
+            src={sizedArtwork(nowPlaying.artworkUrl, 34)}
             alt=""
             referrerPolicy="no-referrer"
             decoding="async"
