@@ -171,8 +171,6 @@ fun HomeScreen(
     onMoodsShowAll: () -> Unit = {},
     /** Whether the Top Picks and mood artwork may animate — see [LocalArtworkMotion]. */
     artworkMotion: Boolean = true,
-    /** The Replay year story's button beside the wordmark, or null for none. See [ReplayYearButton]. */
-    replayYear: ReplayYearBadge? = null,
     /** The signed-in Spotify account's playlists; the shelf is first on Home and absent while empty. */
     spotifyPlaylists: List<com.music.bitchord.data.spotify.SpotifyPlaylist> = emptyList(),
     onSpotifyPlaylistClick: (com.music.bitchord.data.spotify.SpotifyPlaylist) -> Unit = {},
@@ -233,7 +231,7 @@ fun HomeScreen(
             },
         ) {
             if (title != null) {
-                item { HomeTitle(title, replayYear, isPlaying) }
+                item { HomeTitle(title, isPlaying = isPlaying) }
             }
             if (!signedIn && onSignIn != null) {
                 item {
@@ -347,7 +345,7 @@ fun HomeScreen(
 }
 
 /**
- * Home's chips, as YouTube Music draws them: separate rounded rectangles in a
+ * Home's chips: separate pills, matching Library's filter chips, in a
  * faint fill that scroll sideways, the selected one solid. There is no "All":
  * tapping the selected chip again clears it, back to the whole feed.
  */
@@ -385,10 +383,11 @@ private fun HomeChipItem(title: String, selected: Boolean, onClick: () -> Unit) 
     val label by animateColorAsState(if (selected) MaterialTheme.colorScheme.surface else ink, label = "chipLabel")
     Box(
         modifier = Modifier
-            .clip(ChipShape)
+            .height(CHIP_HEIGHT)
+            .clip(CircleShape)
             .background(fill)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -400,7 +399,8 @@ private fun HomeChipItem(title: String, selected: Boolean, onClick: () -> Unit) 
     }
 }
 
-private val ChipShape = RoundedCornerShape(8.dp)
+/** Same pill as Library's Playlists / Albums / Artists chips. */
+private val CHIP_HEIGHT = 34.dp
 private val CHIP_SPACING = 8.dp
 /** The unselected chip's fill: the page's ink, faint enough to sit on the backdrop. */
 private const val CHIP_FILL_ALPHA = 0.1f
@@ -682,25 +682,19 @@ fun CompactTrackRow(
 @Composable
 private fun HomeTitle(
     title: String,
-    replayYear: ReplayYearBadge? = null,
     isPlaying: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val style = MaterialTheme.typography.displayLarge
     val logoHeight = with(LocalDensity.current) { (style.fontSize * LOGO_TO_FONT).toDp() }
     Column(modifier = modifier.padding(horizontal = PAGE_GUTTER, vertical = 8.dp)) {
-        // The wordmark, and the year story's button right after it when there
-        // is a year to tell. Sized off the wordmark so the two keep their
-        // proportion under the system font scale.
+        // The wordmark, sized off the heading's own font size so the two keep
+        // their proportion under the system font scale.
         Row(
             modifier = Modifier.padding(bottom = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             NutaWordmark(height = logoHeight, playing = isPlaying)
-            if (replayYear != null) {
-                Spacer(Modifier.width(14.dp))
-                ReplayYearButton(replayYear, height = logoHeight * 0.68f)
-            }
         }
         // "Listen now" is hidden for now; the wordmark above stays.
         // Text(

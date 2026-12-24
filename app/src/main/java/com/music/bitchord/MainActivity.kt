@@ -377,6 +377,7 @@ import com.music.bitchord.data.settings.LocalMusicSort
 import com.music.bitchord.ui.screens.HomeScreen
 import com.music.bitchord.ui.screens.MixesScreen
 import com.music.bitchord.ui.screens.LibraryGridPage
+import com.music.bitchord.ui.screens.usesSpotifyStylePage
 import com.music.bitchord.ui.screens.LibraryScreen
 import com.music.bitchord.ui.screens.MoodGenrePlaylistsScreen
 import com.music.bitchord.ui.screens.SearchScreen
@@ -389,7 +390,6 @@ import com.music.bitchord.ui.replay.ReplayStories
 import com.music.bitchord.ui.replay.ReplayStoryPage
 import com.music.bitchord.ui.replay.rememberReplayState
 import com.music.bitchord.ui.replay.ReplayState
-import com.music.bitchord.ui.replay.year.ReplayYear
 import com.music.bitchord.ui.theme.BitChordTheme
 import com.music.bitchord.ui.theme.rememberArtworkPalette
 import com.music.bitchord.data.canvas.AppleArtistArtRepository
@@ -688,11 +688,6 @@ private fun BitChordApp(
     var showReplayShare by showReplayShareState
     /** Which story card the share sheet is for, or null for the whole Replay. */
     val replaySharePageState = rememberSaveable { mutableStateOf<ReplayStoryPage?>(null) }
-    // The Replay year story, opened from its button on Home, and the card of it
-    // the share sheet is up for. Apart from the ordinary Replay's, because the
-    // year story is drawn from a calendar year rather than the page's period.
-    val yearStoryOpenState = rememberSaveable { mutableStateOf(false) }
-    var yearStoryOpen by yearStoryOpenState
     val showSpotifyCanvasAuthState = remember { mutableStateOf(false) }
 
     // Hosted here rather than inside SourcesScreen so its frosted card has
@@ -2495,26 +2490,6 @@ private fun BitChordApp(
         (selectedTab == TAB_LIBRARY && detail == null && route == null)
     val replayPageOpen = replayEntryId != null || replayStory != null || showReplayShare
     val (replay, setReplayPeriod) = rememberReplayState(replayOpen, replayPageOpen)
-    // The year the Home button offers. Read only while Home or the story is up.
-    val replayYear = com.music.bitchord.ui.replay.year.rememberReplayYear(
-        active = selectedTab == TAB_HOME || yearStoryOpen,
-    )
-    val replayYearDescription = replayYear?.let {
-        stringResource(R.string.replay_year_open, it.year.toString())
-    }
-    val replayYearBadge = remember(replayYear, replayYearDescription) {
-        replayYear?.let { year ->
-            com.music.bitchord.ui.screens.ReplayYearBadge(
-                year = year.year,
-                artworkUrl = year.data.summary.songs.firstOrNull()?.song?.thumbnailUrl,
-                contentDescription = replayYearDescription.orEmpty(),
-                onOpen = { yearStoryOpen = true },
-            )
-        }
-    }
-    // The story has its own soundtrack: whatever was playing stops for it, and
-    // stays stopped after, rather than coming back in under the last card.
-    LaunchedEffect(yearStoryOpen) { if (yearStoryOpen) controller?.pause() }
     val replayCards = remember(replay.summary) {
         replay.summary?.takeUnless { it.isEmpty }?.cards(context).orEmpty()
     }
@@ -3230,6 +3205,7 @@ private fun BitChordApp(
                                         null
                                     },
                                     contentPadding = listPadding,
+                                    onSortChange = AppSettings::setLibrarySort,
                                 )
                             }
                         } else if (pageRoute == AppRoute.Moods) {
@@ -3725,7 +3701,6 @@ private fun BitChordApp(
                                 onMoodsShowAll = { navigator.push(AppRoute.Moods) },
                                 // Nothing on Home is seen while the greeting covers it.
                                 artworkMotion = artworkMotion,
-                                replayYear = replayYearBadge,
                                 homeLayout = homeLayout,
                                 onTopPickLongPress = { pick ->
                                     pick.browseId?.let { browseId ->
@@ -4300,7 +4275,9 @@ private fun BitChordApp(
                             // folder offers (see `LocalSearchField`), adapted to
                             // the one thing a playlist or album card carries: a
                             // title.
-                            if (route is AppRoute.LibraryShowAll) {
+                            // The Playlists and Albums pages carry their own sort
+                            // control under the search field.
+                            if (route is AppRoute.LibraryShowAll && !usesSpotifyStylePage(route.shelf)) {
                                 Box {
                                     IconButton(onClick = { librarySortMenuOpen = true }) {
                                         Icon(
@@ -5225,10 +5202,8 @@ private fun BitChordApp(
             replayStoryState = replayStoryState,
             showReplayShareState = showReplayShareState,
             replaySharePageState = replaySharePageState,
-            yearStoryOpenState = yearStoryOpenState,
             accountState = accountState,
             replay = replay,
-            replayYear = replayYear,
         )
 
         // ---- Track menu ----
@@ -6020,15 +5995,12 @@ private fun BitChordReplayOverlays(
     replayStoryState: MutableState<ReplayStoryPage?>,
     showReplayShareState: MutableState<Boolean>,
     replaySharePageState: MutableState<ReplayStoryPage?>,
-    yearStoryOpenState: MutableState<Boolean>,
     accountState: State<Account?>,
     replay: ReplayState,
-    replayYear: ReplayYear?,
 ) {
     var replayStory by replayStoryState
     var showReplayShare by showReplayShareState
     var replaySharePage by replaySharePageState
-    var yearStoryOpen by yearStoryOpenState
     val account by accountState
 
     // ---- Replay stories ----
@@ -6073,14 +6045,6 @@ private fun BitChordReplayOverlays(
             }
         }
     }
-
-    // ---- Replay year story ----
-    // Mounted over the window like the Replay story, for the same reason.
-    com.music.bitchord.ui.replay.year.ReplayYearHost(
-        year = replayYear,
-        open = yearStoryOpen,
-        onClose = { yearStoryOpen = false },
-    )
 }
 
 @Composable
