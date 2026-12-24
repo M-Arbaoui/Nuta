@@ -114,7 +114,6 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         // Full tag (zh-Hant / zh-Hans preserved); Innertube maps to hl/gl.
         Innertube.appLanguage = { AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag() }
         migrateScriptOnlyAppLocale()
-        AppIcon.repair(this)
         LyricsTranslation.cacheDir = cacheDir
         // PlaybackService shares this process, so seeding the cookie here means
         // stream resolution is authenticated from the first play onwards.
@@ -158,6 +157,13 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
             CoroutineScope(Dispatchers.IO).launch { Innertube.ensureSessionScope() }
         }
         AppSettings.init(this, authStore)
+        // The icon follows the theme. Repair first (an update can leave every
+        // alias switched off), then sync, which is what moves an install whose
+        // icon and theme drifted apart under the old independent picker onto the
+        // icon of the theme it is actually using - Purple Night for the default.
+        val theme = AppSettings.themeMode.value
+        AppIcon.repair(this, theme)
+        AppIcon.sync(this, theme)
         // The durable scrobble queue: it has to be open before the first listen
         // can be accepted, and delivery starts from the flush below.
         ScrobbleRetry.install(this)

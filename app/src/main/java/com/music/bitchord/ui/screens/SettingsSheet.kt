@@ -2076,7 +2076,7 @@ fun SettingsScreen(
                                 .clip(RoundedCornerShape(16.dp))
                                 .clickable {
                                     selectedIcon = option
-                                    AppIcon.apply(context, option)
+                                    AppIcon.choose(context, option)
                                 }
                                 .padding(vertical = 6.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,

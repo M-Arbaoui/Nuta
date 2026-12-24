@@ -3,6 +3,7 @@ package com.music.bitchord
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import com.music.bitchord.data.settings.ThemeMode
 
 /**
  * The home-screen icon choices. Each is an `<activity-alias>` in the manifest
@@ -12,16 +13,22 @@ import android.content.pm.PackageManager
  * after, so the picker shows it through the launcher's own mask rather than as
  * a flattened preview; [previewRes] stays for a variant that needs artwork of
  * its own. An older build shipped a different ten-icon set under aliases that
- * no longer exist: someone who had picked one of those comes out on Dark, the
- * default, and [repair] still covers the case where an update leaves every
- * alias switched off.
+ * no longer exist: someone who had picked one of those comes out on the
+ * theme's icon, and [repair] still covers the case where an update leaves
+ * every alias switched off.
+ *
+ * The icon follows the theme by default: changing the theme moves the icon to
+ * that theme's own artwork ([followTheme]), and startup puts an install whose
+ * icon and theme drifted apart back together ([sync]). Picking an icon by hand
+ * is an override ([choose]): it holds until the next theme change, which hands
+ * the icon back to the theme.
  */
 enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val previewRes: Int? = null) {
     /*
-     * One icon per look, and the same eight the themes are named for. The icon
-     * and the theme are separate choices: picking an icon changes the launcher
-     * entry and nothing else, and changing the theme changes the colours and
-     * nothing else. Neither moves the other, so any pair is allowed.
+     * One icon per look, and the same eight the themes are named for. Dark
+     * carries Purple Night, the mark's main treatment: Dark is the stored
+     * default theme, so that is the icon an install shows without anyone
+     * choosing anything.
      */
     Dark("LauncherDark", R.mipmap.ic_launcher_dark, R.string.dark),
     Amoled("LauncherAmoled", R.mipmap.ic_launcher_amoled, R.string.amoled),
@@ -45,20 +52,73 @@ enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val p
         ComponentName(context.packageName, "com.music.bitchord.$alias")
 
     companion object {
+        /** The picker's override, in its own prefs: startup reads it before [AppSettings] has opened. */
+        private const val PREFS = "app_icon"
+        private const val KEY_OVERRIDE = "override"
+        private const val KEY_ICON = "icon"
+
+        /** The icon a theme asks for: each theme's icon is that theme's own palette. */
+        fun forTheme(mode: ThemeMode): AppIcon = when (mode) {
+            ThemeMode.DARK -> Dark
+            ThemeMode.AMOLED -> Amoled
+            ThemeMode.NEON_GRADIENT -> NeonGradient
+            ThemeMode.GLASSMORPHISM -> Glassmorphism
+            ThemeMode.LIQUID_CHROME -> LiquidChrome
+            ThemeMode.PRISMATIC_LAYERS -> PrismaticLayers
+            ThemeMode.PINK_BLUSH -> PinkBlush
+            ThemeMode.CERAMIC_CLAY -> CeramicClay
+        }
+
+        private fun prefs(context: Context) =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+        /** The icon the picker chose, while it still holds. */
+        private fun override(context: Context): AppIcon? {
+            val p = prefs(context)
+            if (!p.getBoolean(KEY_OVERRIDE, false)) return null
+            val name = p.getString(KEY_ICON, null) ?: return null
+            return entries.firstOrNull { it.name == name }
+        }
+
+        /** The picker's choice: it holds until the theme changes again. */
+        fun choose(context: Context, icon: AppIcon) {
+            prefs(context).edit()
+                .putBoolean(KEY_OVERRIDE, true)
+                .putString(KEY_ICON, icon.name)
+                .apply()
+            apply(context, icon)
+        }
+
+        /** A theme change hands the icon back to the theme, whatever the picker last chose. */
+        fun followTheme(context: Context, mode: ThemeMode) {
+            prefs(context).edit().putBoolean(KEY_OVERRIDE, false).remove(KEY_ICON).apply()
+            apply(context, forTheme(mode))
+        }
+
+        /**
+         * Startup: put the icon on the theme's artwork unless the picker's choice
+         * still holds. An install that updated from the old independent picker has
+         * an alias that no longer matches its theme, and this is what fixes it
+         * without anyone opening settings.
+         */
+        fun sync(context: Context, mode: ThemeMode) {
+            val wanted = override(context) ?: forTheme(mode)
+            if (current(context) != wanted) apply(context, wanted)
+        }
+
         /**
          * The old icon set had more aliases than this one. Someone who had picked
          * a removed one (and so had Default switched off) would be left with no
-         * launcher entry after updating; this puts Default back in that case.
+         * launcher entry after updating; this puts one back, the picker's choice
+         * if it still holds, otherwise the theme's own icon.
          */
-        fun repair(context: Context) {
+        fun repair(context: Context, mode: ThemeMode) {
             val pm = context.packageManager
             val anyOn = entries.any {
                 pm.getComponentEnabledSetting(it.component(context)) ==
                     PackageManager.COMPONENT_ENABLED_STATE_ENABLED
             }
-            val defaultOff = pm.getComponentEnabledSetting(Dark.component(context)) ==
-                PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-            if (!anyOn && defaultOff) apply(context, Dark)
+            if (!anyOn) apply(context, override(context) ?: forTheme(mode))
         }
 
         fun current(context: Context): AppIcon {
