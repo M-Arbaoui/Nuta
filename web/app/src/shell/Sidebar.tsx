@@ -153,7 +153,7 @@ export function Sidebar() {
   return (
     <>
       <nav
-        className="absolute top-0 bottom-0 left-0 z-(--z-web-chrome) flex w-(--web-navigation-width) -translate-x-full flex-col border-r border-divider bg-page transition-transform duration-(--duration-panel) ease-panel data-[open=true]:translate-none max-sm:bottom-[calc(var(--player-pill-height-sm)+var(--player-bottom-offset)+10px)] max-sm:w-[min(300px,82vw)] lg:translate-none"
+        className="absolute top-0 bottom-0 left-0 z-(--z-web-chrome) flex w-(--web-navigation-width) -translate-x-full flex-col border-r border-divider bg-page transition-transform duration-(--duration-panel) ease-panel data-[open=true]:translate-none max-sm:bottom-[calc(var(--player-pill-height-sm)+var(--player-bottom-offset)+10px)] max-sm:w-[min(300px,82vw)]"
         data-open={drawerOpen}
         aria-label="Main"
       >
@@ -161,7 +161,7 @@ export function Sidebar() {
           <PrefetchLink to="/home" className="inline-flex items-center gap-2 rounded-[6px]" aria-label="Nuta, Home" onClick={close}>
             <Wordmark height={28} />
           </PrefetchLink>
-          <button className="grid size-8 place-items-center rounded-full text-secondary hover:bg-quinary hover:text-primary lg:hidden" aria-label="Close menu" onClick={close}>
+          <button className="grid size-8 place-items-center rounded-full text-secondary hover:bg-quinary hover:text-primary" aria-label="Close menu" onClick={close}>
             <X size={18} strokeWidth={2.2} />
           </button>
         </div>
@@ -196,7 +196,7 @@ export function Sidebar() {
           </div>
         </div>
       </nav>
-      {drawerOpen && <div className="absolute inset-0 z-[calc(var(--z-web-chrome)-1)] bg-scrim" onClick={close} aria-hidden="true" />}
+      {drawerOpen && <div className="absolute inset-0 z-[calc(var(--z-web-chrome)-1)] bg-scrim lg:hidden" onClick={close} aria-hidden="true" />}
     </>
   );
 }

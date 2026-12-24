@@ -21,8 +21,8 @@ export function DesktopTopBar() {
   const onHome = pathname === '/home';
 
   return (
-    <header className={`absolute inset-x-0 top-0 z-[calc(var(--z-web-chrome)-2)] hidden h-(--desktop-top-bar-height) grid-cols-[auto_auto_minmax(0,1fr)_minmax(0,auto)] items-center gap-3 px-4 sm:grid lg:left-(--web-navigation-width) lg:grid-cols-[minmax(0,1fr)_minmax(0,auto)] ${onHome ? 'bg-(--pageBG)/65 backdrop-blur-xl [border-image:none]' : 'glass-material'}`}>
-      <div className="flex items-center gap-0.5 lg:hidden">
+    <header className={`absolute inset-x-0 top-0 z-[calc(var(--z-web-chrome)-2)] hidden h-(--desktop-top-bar-height) grid-cols-[auto_auto_minmax(0,1fr)_minmax(0,auto)] items-center gap-3 px-4 sm:grid lg:transition-[left] lg:duration-(--duration-panel) lg:ease-panel ${drawerOpen ? 'lg:left-(--web-navigation-width)' : 'lg:left-0'} ${onHome ? 'bg-(--pageBG)/65 backdrop-blur-xl [border-image:none]' : 'glass-material'}`}>
+      <div className="flex items-center gap-0.5">
       <button
           className="grid size-9 place-items-center rounded-full text-primary hover:bg-quinary"
           aria-label={drawerOpen ? 'Close menu' : 'Open menu'}
@@ -33,10 +33,10 @@ export function DesktopTopBar() {
         </button>
         <BackButton />
       </div>
-      <PrefetchLink to="/home" className="inline-flex items-center gap-1.5 type-[700_16px/20px] lg:hidden" aria-label="Nuta, Home">
+      <PrefetchLink to="/home" className="inline-flex items-center gap-1.5 type-[700_16px/20px]" aria-label="Nuta, Home">
         <Wordmark height={24} />
       </PrefetchLink>
-      <div className="flex min-w-0 justify-center lg:justify-start lg:pl-2">
+      <div className="flex min-w-0 justify-center">
         {!onSearchPage && (
           <SearchField initial="" onSearch={(q) => void navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search')} />
         )}

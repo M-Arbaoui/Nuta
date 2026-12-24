@@ -59,6 +59,7 @@ export function useKeyboardShortcuts() {
         if ((event.target as HTMLElement | null)?.closest('[role="menu"], [role="dialog"]:not([data-full-screen])')) return;
         if (ui.fullScreen) ui.setFullScreen(false);
         else if (ui.sidePanel) ui.closeSidePanel();
+        else if (ui.drawerOpen) ui.setDrawerOpen(false);
         return;
       }
       if (!command) return;

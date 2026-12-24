@@ -29,6 +29,7 @@ const fading = `${action} ${fadeForVolume}`;
 /** The floating glass player pill (report §1). */
 export function PlayerBar() {
   const sidePanel = useUi((s) => s.sidePanel);
+  const drawerOpen = useUi((s) => s.drawerOpen);
   const toggleSidePanel = useUi((s) => s.toggleSidePanel);
   const hasTrack = usePlayer((s) => s.nowPlaying !== null);
   const videoId = usePlayer((s) => s.nowPlaying?.videoId ?? null);
@@ -47,7 +48,7 @@ export function PlayerBar() {
   return (
     // The side panel overlays the page; the pill re-centres in what's left.
     <div
-      className="pointer-events-none absolute right-0 bottom-(--player-bottom-offset) left-0 lg:left-(--web-navigation-width) z-[calc(var(--z-web-chrome)-1)] flex justify-center px-5 transition-[padding-inline-end] duration-(--duration-panel) ease-panel data-[panel-open=true]:pe-[calc(var(--side-panel-width)+20px)] max-sm:px-3 max-sm:data-[panel-open=true]:pe-3"
+      className={`pointer-events-none absolute right-0 bottom-(--player-bottom-offset) left-0 z-[calc(var(--z-web-chrome)-1)] flex justify-center px-5 lg:transition-[left,padding-inline-end] lg:duration-(--duration-panel) lg:ease-panel ${drawerOpen ? 'lg:left-(--web-navigation-width)' : 'lg:left-0'} transition-[padding-inline-end] duration-(--duration-panel) ease-panel data-[panel-open=true]:pe-[calc(var(--side-panel-width)+20px)] max-sm:px-3 max-sm:data-[panel-open=true]:pe-3`}
       data-panel-open={sidePanel !== null}
     >
       <div
