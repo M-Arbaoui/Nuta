@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One launcher icon per look: the N Wave on that theme's own page colour.
      Which one the launcher shows is decided by which activity-alias is
-     enabled, so the icon and the palette cannot disagree. -->
+     enabled, so the icon and the palette cannot disagree.
+     Foreground is a vector drawable (ic_launcher_fg_ceramic_clay); the monochrome layer lets Android 13+
+     themed icons tint the same mark. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_background_ceramic_clay" />
-    <foreground android:drawable="@mipmap/ic_launcher_ceramic_clay_foreground" />
+    <foreground android:drawable="@drawable/ic_launcher_fg_ceramic_clay" />
+    <monochrome android:drawable="@drawable/ic_nuta_mono_layer" />
 </adaptive-icon>
