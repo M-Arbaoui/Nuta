@@ -1,11 +1,11 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { NutaN } from '@/components/icons/LogoMark';
 import { PlayIcon } from '@/components/icons/Transport';
 import { Artwork } from '@/components/music/Artwork';
 import { playTrack } from '@/components/music/play';
-import { pickTrending, trendingPool } from '@/components/music/trending';
+import { pickTrending, trendingPool, type TrendingSet } from '@/components/music/trending';
 import type { Shelf } from '@/data/music/types';
 import { useReducedMotion } from '@/data/spotify/canvas';
 import { usePlayer } from '@/state/player';
@@ -62,15 +62,30 @@ const DUST_LIVE = dust(22, 11, [2.5, 5.5], [5, 9], [0.25, 0.5, 0.85]);
 export function TrendingHero({ shelves }: { shelves: Shelf[] }) {
   const reduceMotion = useReducedMotion();
   const nowPlayingId = usePlayer((state) => state.nowPlaying?.videoId ?? null);
-  const pool = useMemo(() => trendingPool(shelves, nowPlayingId), [shelves, nowPlayingId]);
-  // One set per pool: the shuffle must not re-run on every render.
-  const set = useMemo(() => pickTrending(pool), [pool]);
+  const pool = useMemo(() => trendingPool(shelves, nowPlayingId), [shelves]);
+  /*
+   * One set for the life of the page: drawn once the feed has tracks, then left
+   * alone. Pressing Play changes now-playing, and the feed itself changes on
+   * that first play too (the Recently played shelf drops out once history
+   * exists); either one used to re-run the shuffle and swap the hero's covers
+   * and title under the user's finger. A new open still gets a new set, because
+   * the component remounts.
+   */
+  const setRef = useRef<TrendingSet | null>(null);
+  const set = useMemo(() => {
+    if (setRef.current) return setRef.current;
+    const next = pickTrending(pool);
+    if (next.items.length > 0) setRef.current = next;
+    return next;
+  }, [pool]);
   // The first render can land before the feed does (empty pool, start 0), so the
-  // set's own starting slide is applied when a real set arrives.
+  // set's own starting slide is applied when a real set arrives - and only then:
+  // keyed on the set's contents, so a re-render never re-seats the slide.
+  const setKey = set.items.map((track) => track.videoId).join(',');
   const [index, setIndex] = useState(0);
   useEffect(() => {
     setIndex(set.start);
-  }, [set]);
+  }, [setKey]);
   const [hovering, setHovering] = useState(false);
   // The field holds still while the page is in a background tab.
   const [hidden, setHidden] = useState(false);
@@ -106,6 +121,22 @@ export function TrendingHero({ shelves }: { shelves: Shelf[] }) {
       .map((k) => ({ track: set.items[(active + k) % count]!, cls: `c1-d${3 - k}` }))
       .reverse();
   }, [set, active, count]);
+
+  // A slide change cross-fades: the outgoing covers stay for the length of the
+  // fade underneath the incoming ones, so the artwork never hard-cuts.
+  const deckRef = useRef(deck);
+  const [outgoing, setOutgoing] = useState<typeof deck | null>(null);
+  // The finger-down state is driven from the pointer, not :active, so the card
+  // comes forward the moment a finger lands and on touch hardware where the
+  // browser is slow to grant :active.
+  const [pressed, setPressed] = useState<string | null>(null);
+  useEffect(() => {
+    if (deckRef.current === deck) return;
+    setOutgoing(deckRef.current);
+    deckRef.current = deck;
+    const timer = setTimeout(() => setOutgoing(null), 480);
+    return () => clearTimeout(timer);
+  }, [deck]);
 
   if (count === 0) return null;
   const slide = set.items[active]!;
@@ -181,34 +212,64 @@ export function TrendingHero({ shelves }: { shelves: Shelf[] }) {
               />
             ))}
           </div>
-          <button
-            type="button"
-            onClick={() => step(-1)}
-            aria-label="Previous"
-            className="grid size-9 place-items-center rounded-full border border-white/30 text-white/80 hover:text-white"
-          >
-            <ChevronLeft size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={() => step(1)}
-            aria-label="Next"
-            className="grid size-9 place-items-center rounded-full border border-white/30 text-white/80 hover:text-white"
-          >
-            <ChevronRight size={16} />
-          </button>
-          <PrefetchLink to="/library" className="type-callout text-white/70 hover:text-white">
-            or browse your library
-          </PrefetchLink>
+          {/* One unit: the two arrows never break across lines, so the pair
+              stays together and the link takes the line under it. */}
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => step(-1)}
+              aria-label="Previous"
+              className="grid size-9 place-items-center rounded-full border border-white/30 text-white/80 hover:text-white"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => step(1)}
+              aria-label="Next"
+              className="grid size-9 place-items-center rounded-full border border-white/30 text-white/80 hover:text-white"
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
+          {/* Its own line: in the copy column the link sat right against the
+              arrows, and it reads better under them at every width. */}
+          <div className="w-full pt-4">
+            <PrefetchLink to="/library" className="type-callout text-white/70 hover:text-white">
+              or browse your library
+            </PrefetchLink>
+          </div>
         </div>
       </div>
 
-      <div className="c1-art" aria-hidden="true">
-        <div className="c1-deck">
-          {deck.map(({ track, cls }) => (
-            <div key={track.videoId} className={`c1-cover ${cls}`}>
-              <Artwork src={track.thumbnail} displayWidth={212} radius={16} eager />
+      <div className="c1-art">
+        <div className={`c1-deck${outgoing ? ' is-swapping' : ''}${pressed ? ' is-holding' : ''}`}>
+          {outgoing?.map(({ track, cls }) => (
+            <div key={`out-${track.videoId}`} className={`c1-cover ${cls} is-out`} aria-hidden="true">
+              <span className="c1-cover-in">
+                <Artwork src={track.thumbnail} displayWidth={212} radius={16} eager />
+              </span>
             </div>
+          ))}
+          {deck.map(({ track, cls }) => (
+            <button
+              key={track.videoId}
+              type="button"
+              onClick={() => playTrack(track)}
+              onPointerDown={(event) => setPressed(event.pointerType === 'mouse' ? null : track.videoId)}
+              onPointerUp={() => setPressed(null)}
+              onPointerCancel={() => setPressed(null)}
+              onPointerLeave={() => setPressed(null)}
+              aria-label={`Play ${track.title}`}
+              className={`c1-cover ${cls}${outgoing ? ' is-in' : ''}${pressed === track.videoId ? ' is-pressed' : ''}`}
+            >
+              <span className="c1-cover-in">
+                <Artwork src={track.thumbnail} displayWidth={212} radius={16} eager />
+                <span className="c1-cover-play" aria-hidden="true">
+                  <PlayIcon size={18} />
+                </span>
+              </span>
+            </button>
           ))}
           <span className="c1-sheen" />
         </div>

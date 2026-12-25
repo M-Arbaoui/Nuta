@@ -282,8 +282,14 @@
   .c1-grain,
   .c1-sweep,
   .c1-wm,
-  .c1-dust i {
+  .c1-dust i,
+  .c1-cover.is-out .c1-cover-in,
+  .c1-cover.is-in .c1-cover-in {
     animation: none !important;
+  }
+
+  .c1-cover-in {
+    transition: none;
   }
 }
 
@@ -345,15 +351,195 @@
 .c1-cover {
   position: absolute;
   bottom: 38px;
+  padding: 0;
+  border: 0;
   border-radius: 16px;
+  background: none;
+  color: inherit;
+  appearance: none;
+  cursor: pointer;
   transform-origin: 50% 100%;
   transition:
     transform 0.5s var(--ease-out-panel),
     opacity 0.5s var(--ease-out-panel);
+}
+
+/*
+ * The card itself sits one level in, so a hover lift composes with the fan
+ * transform of the slot instead of fighting it, and the swap animation has a
+ * transform of its own to run on.
+ */
+.c1-cover-in {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 16px;
   box-shadow:
     0 40px 80px -30px rgba(0, 0, 0, 0.95),
     0 0 0 1px rgba(255, 255, 255, 0.1),
     0 0 70px -18px rgba(139, 92, 246, 0.5);
+  transition:
+    transform 0.45s var(--ease-out-panel),
+    box-shadow 0.45s var(--ease-out-panel),
+    opacity 0.3s ease;
+}
+
+/* The Play control: hidden until the card is picked out. */
+.c1-cover-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  background: linear-gradient(180deg, rgba(10, 6, 20, 0.06) 0%, rgba(10, 6, 20, 0.5) 100%);
+}
+
+.c1-cover-play svg {
+  box-sizing: content-box;
+  width: 18px;
+  height: 18px;
+  padding: 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #180f2c;
+  box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.75);
+  transform: scale(0.88);
+  transition: transform 0.28s var(--ease-out-panel);
+}
+
+/* Desktop: the card under the pointer comes forward, the rest step back. */
+@media (hover: hover) {
+  .c1-cover:hover {
+    z-index: 9;
+  }
+
+  .c1-cover:hover .c1-cover-in {
+    transform: translateY(-16px) scale(1.06);
+    box-shadow:
+      0 48px 92px -28px rgba(0, 0, 0, 0.95),
+      0 0 0 1px rgba(255, 255, 255, 0.18),
+      0 0 92px -14px rgba(139, 92, 246, 0.8);
+  }
+
+  .c1-cover:hover .c1-cover-play {
+    opacity: 1;
+  }
+
+  .c1-cover:hover .c1-cover-play svg {
+    transform: scale(1);
+  }
+
+  .c1-deck:hover .c1-cover:not(:hover) .c1-cover-in {
+    opacity: 0.45;
+    transform: scale(0.985);
+  }
+
+  .c1-deck:hover .c1-sheen {
+    opacity: 0;
+  }
+}
+
+/* Touch: the finger down does the same job as the pointer. */
+@media (hover: none) {
+  .c1-cover:active {
+    z-index: 9;
+  }
+
+  .c1-cover:active .c1-cover-in {
+    transform: translateY(-12px) scale(1.05);
+    box-shadow:
+      0 40px 80px -26px rgba(0, 0, 0, 0.95),
+      0 0 0 1px rgba(255, 255, 255, 0.18),
+      0 0 80px -14px rgba(139, 92, 246, 0.8);
+  }
+
+  .c1-cover:active .c1-cover-play {
+    opacity: 1;
+  }
+
+  .c1-cover:active .c1-cover-play svg {
+    transform: scale(1);
+  }
+
+  .c1-deck:active .c1-cover:not(:active) .c1-cover-in {
+    opacity: 0.5;
+    transform: scale(0.985);
+  }
+}
+
+/* Finger down: same treatment as the pointer, driven by the pointer state so
+   it lands immediately and works on touch hardware. */
+.c1-cover.is-pressed {
+  z-index: 9;
+}
+
+.c1-cover.is-pressed .c1-cover-in {
+  transform: translateY(-12px) scale(1.05);
+  box-shadow:
+    0 40px 80px -26px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 0 80px -14px rgba(139, 92, 246, 0.8);
+}
+
+.c1-cover.is-pressed .c1-cover-play {
+  opacity: 1;
+}
+
+.c1-cover.is-pressed .c1-cover-play svg {
+  transform: scale(1);
+}
+
+.c1-deck.is-holding .c1-cover:not(.is-pressed) .c1-cover-in {
+  opacity: 0.5;
+  transform: scale(0.985);
+}
+
+/* ---- The swap: the outgoing set fades under the incoming one ------------- */
+
+.c1-cover.is-out {
+  pointer-events: none;
+}
+
+.c1-cover.is-out .c1-cover-in {
+  animation: c1-cover-out 0.42s var(--ease-out-panel) both;
+}
+
+.c1-cover.is-in .c1-cover-in {
+  animation: c1-cover-in 0.5s var(--ease-out-panel) both;
+}
+
+.c1-cover.is-in.c1-d2 .c1-cover-in {
+  animation-delay: 0.03s;
+}
+
+.c1-cover.is-in.c1-d1 .c1-cover-in {
+  animation-delay: 0.06s;
+}
+
+.c1-cover.is-in.c1-d0 .c1-cover-in {
+  animation-delay: 0.09s;
+}
+
+@keyframes c1-cover-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+}
+
+@keyframes c1-cover-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .c1-d0 {
@@ -449,6 +635,18 @@
 
   .c1-cover {
     bottom: 22px;
+  }
+
+  .c1-cover-play svg {
+    width: 14px;
+    height: 14px;
+    padding: 10px;
+  }
+
+  @media (hover: hover) {
+    .c1-cover:hover .c1-cover-in {
+      transform: translateY(-10px) scale(1.05);
+    }
   }
 
   .c1-d0 {
