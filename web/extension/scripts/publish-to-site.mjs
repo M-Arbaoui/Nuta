@@ -5,8 +5,10 @@
 //   web/app/public/downloads/nuta-extension-firefox (<version>).zip
 //   web/app/public/downloads/extension.json    { version, builtAt, files }
 //
-// Each zip holds a single folder (nuta-extension-<browser> (<version>)/) rather than
-// loose files, so "Extract here" leaves one tidy folder to load unpacked.
+// Each zip holds the extension's own files, with manifest.json at its root and
+// no folder wrapped around them: addons.mozilla.org rejects a zip whose root is
+// a directory, and a browser's "load unpacked" only wants a folder on disk.
+// Extracting the zip gives that folder, named after the zip.
 //
 //   corepack pnpm --dir web/extension package   (builds both, then runs this)
 
@@ -40,16 +42,16 @@ for (const [browser, folder] of Object.entries(builds)) {
   }
   version = manifest.version;
 
-  // The version in brackets, on the zip and the folder inside it: "nuta-extension-chrome (0.4.3)".
-  const parent = `nuta-extension-${browser} (${manifest.version})`;
+  // The version in brackets, on the zip only: "nuta-extension-chrome (0.4.4)".
+  // The files inside sit at the root, so this zip is what Mozilla is given.
+  const name = `nuta-extension-${browser} (${manifest.version}).zip`;
   const entries = {};
   for (const file of filesUnder(root)) {
-    entries[`${parent}/${relative(root, file).split(sep).join('/')}`] = readFileSync(file);
+    entries[relative(root, file).split(sep).join('/')] = readFileSync(file);
   }
-  const name = `${parent}.zip`;
   writeFileSync(join(target, name), zipSync(entries, { level: 9 }));
   files[browser] = name;
-  console.log(`${folder} -> app/public/downloads/${name} (${parent}/, v${version})`);
+  console.log(`${folder} -> app/public/downloads/${name} (manifest.json at the root, v${version})`);
 }
 
 writeFileSync(

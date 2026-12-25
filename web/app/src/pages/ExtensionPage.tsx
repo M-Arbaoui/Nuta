@@ -40,15 +40,15 @@ function downloadsFor(published: PublishedExtension | null): Download[] {
       href: published ? downloadUrl(published.files.chrome) : config.extensionChromeUrl,
       Icon: FaChrome,
       steps: [
-        `Extract the zip somewhere you’ll keep it. It holds one folder, ${folder('chrome')}.`,
+        'Extract the zip into a folder you’ll keep, for example nuta-extension-chrome.',
         'Open chrome://extensions and turn on Developer mode.',
         'Choose Load unpacked and select that folder.',
         'Come back to this page: the status above turns to Installed.',
       ],
       updateSteps: [
-        `Extract the new zip. It holds ${folder('chrome')}.`,
-        'In chrome://extensions, choose Load unpacked and select that folder. It has the same ID, so it takes the old one’s place and keeps your settings.',
-        'Delete the old folder, then come back to this page: the version above updates on its own.',
+        'Extract the new zip over that same folder.',
+        'In chrome://extensions, choose Load unpacked and select that folder again. It has the same ID, so it takes the old one’s place and keeps your settings.',
+        'Come back to this page: the version above updates on its own.',
       ],
     },
     {
@@ -58,14 +58,14 @@ function downloadsFor(published: PublishedExtension | null): Download[] {
       href: published ? downloadUrl(published.files.firefox) : config.extensionFirefoxUrl,
       Icon: FaFirefoxBrowser,
       steps: [
-        `Extract the zip. It holds one folder, ${folder('firefox')}.`,
+        'Extract the zip into a folder you’ll keep.',
         'Open about:debugging#/runtime/this-firefox and choose Load Temporary Add-on.',
         'Select manifest.json inside that folder.',
         'Firefox removes temporary add-ons when it quits; a signed version is coming.',
       ],
       updateSteps: [
-        `Extract the new zip. It holds ${folder('firefox')}.`,
-        'In about:debugging, choose Load Temporary Add-on and select manifest.json in the new folder.',
+        'Extract the new zip over that same folder.',
+        'In about:debugging, choose Load Temporary Add-on and select manifest.json in that folder.',
         'Come back to this page: the version above updates on its own.',
       ],
     },
