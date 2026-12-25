@@ -1,0 +1,486 @@
+/*
+ * C1: the Home hero as a violet field that keeps moving, with the trending
+ * covers standing on one baseline in front of it.
+ *
+ * Every moving part is a transform or an opacity on its own absolutely
+ * positioned layer: no filters on the animated layers, no canvas, nothing that
+ * repaints the gradient underneath, so the panel costs the compositor a handful
+ * of promoted layers and no layout. The layers stop while the window is hidden
+ * (the panel carries data-paused) and they are removed under Reduce Motion,
+ * which leaves the same field standing still.
+ */
+
+.c1-panel {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1.04fr 0.96fr;
+  min-height: 424px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(120deg, #140c22 0%, #221040 46%, #3d1e72 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.045),
+    0 55px 120px -55px rgba(139, 92, 246, 0.7),
+    0 24px 60px -40px rgba(0, 0, 0, 0.9);
+}
+
+/* ---- The field ---------------------------------------------------------- */
+
+.c1-field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.c1-bloom {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform, opacity;
+}
+
+/* The violet key light, travelling the widest of the three. */
+.c1-bloom-v {
+  top: -380px;
+  right: -300px;
+  width: 1040px;
+  height: 1040px;
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.6) 0%,
+    rgba(139, 92, 246, 0.3) 32%,
+    rgba(139, 92, 246, 0.1) 54%,
+    transparent 72%
+  );
+  animation: c1-bloom-v 14s ease-in-out infinite alternate;
+}
+
+/* The morning cyan, breathing at the other end. */
+.c1-bloom-c {
+  bottom: -340px;
+  left: -260px;
+  width: 880px;
+  height: 880px;
+  background: radial-gradient(
+    circle,
+    rgba(92, 200, 255, 0.24) 0%,
+    rgba(92, 200, 255, 0.09) 40%,
+    transparent 70%
+  );
+  animation: c1-bloom-c 16s ease-in-out infinite alternate;
+}
+
+/* A magenta floor that shifts the mix. */
+.c1-bloom-m {
+  bottom: -300px;
+  right: -180px;
+  width: 760px;
+  height: 760px;
+  background: radial-gradient(
+    circle,
+    rgba(219, 39, 119, 0.26) 0%,
+    rgba(219, 39, 119, 0.1) 42%,
+    transparent 70%
+  );
+  animation: c1-bloom-m 13s ease-in-out infinite alternate;
+}
+
+/* Film grain, stepping rather than sliding, so the gradient never looks frozen. */
+.c1-grain {
+  position: absolute;
+  inset: -12%;
+  opacity: 0.2;
+  mix-blend-mode: overlay;
+  background-size: 160px 160px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  animation: c1-grain-shift 12s steps(12) infinite;
+}
+
+/* One wide band of light crossing the panel; it is what keeps the empty left
+   side from reading as dead space. */
+.c1-sweep {
+  position: absolute;
+  top: -30%;
+  left: -40%;
+  /* Wide and faint: a slow glow passing, not a stripe. */
+  width: 72%;
+  height: 170%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(196, 181, 253, 0.085) 34%,
+    rgba(214, 197, 255, 0.055) 56%,
+    transparent 100%
+  );
+  animation: c1-sweep-move 26s ease-in-out infinite;
+}
+
+/* The N wave, the app's own mark, huge and faint behind the covers. */
+.c1-wm {
+  position: absolute;
+  top: -46px;
+  right: -54px;
+  color: #c4b5fd;
+  opacity: 0.06;
+  z-index: 0;
+  animation: c1-wm-drift 18s ease-in-out infinite alternate;
+}
+
+/* The mark's own ribbons take the time of day's colours; the watermark is one
+   flat violet so it reads as a watermark and not as a second logo. */
+.c1-wm path {
+  stroke: #c4b5fd;
+}
+
+@keyframes c1-bloom-v {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.96);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(-250px, 150px, 0) scale(1.24);
+    opacity: 0.62;
+  }
+}
+
+@keyframes c1-bloom-c {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.94);
+    opacity: 0.32;
+  }
+  100% {
+    transform: translate3d(210px, -150px, 0) scale(1.22);
+    opacity: 0.85;
+  }
+}
+
+@keyframes c1-bloom-m {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.95);
+    opacity: 0.22;
+  }
+  100% {
+    transform: translate3d(-200px, -130px, 0) scale(1.28);
+    opacity: 0.9;
+  }
+}
+
+@keyframes c1-grain-shift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-24px, -16px, 0);
+  }
+}
+
+@keyframes c1-wm-drift {
+  0% {
+    transform: rotate(-8deg) translate3d(0, 0, 0);
+    opacity: 0.04;
+  }
+  100% {
+    transform: rotate(-4deg) translate3d(-52px, 34px, 0);
+    opacity: 0.13;
+  }
+}
+
+@keyframes c1-sweep-move {
+  0% {
+    transform: translateX(0) rotate(-16deg);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  62% {
+    opacity: 1;
+  }
+  86% {
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(2400px) rotate(-16deg);
+    opacity: 0;
+  }
+}
+
+/* ---- The dust ------------------------------------------------------------ */
+
+/*
+ * Small points of light over the field. At rest the calm set drifts slowly and
+ * faintly; while something is playing the panel carries data-playing and the
+ * live set, brighter and on a third of the clock, takes over. The two sets
+ * cross-fade, so the change reads as the room coming alive, not a switch.
+ */
+.c1-dust {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.7s ease;
+}
+
+.c1-dust-calm {
+  opacity: 1;
+}
+
+.c1-dust-live {
+  opacity: 0;
+}
+
+.c1-panel[data-playing='1'] .c1-dust-calm {
+  opacity: 0;
+}
+
+.c1-panel[data-playing='1'] .c1-dust-live {
+  opacity: 1;
+}
+
+.c1-dust i {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.2;
+  background: radial-gradient(circle, rgba(233, 213, 255, 0.95), rgba(196, 181, 253, 0));
+  will-change: transform, opacity;
+  animation:
+    c1-dust-drift var(--d) ease-in-out infinite alternate,
+    c1-dust-fade calc(var(--d) * 0.8) ease-in-out infinite alternate;
+  animation-delay: var(--delay), var(--delay);
+}
+
+@keyframes c1-dust-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.9);
+  }
+  100% {
+    transform: translate3d(var(--dx), var(--dy), 0) scale(1.25);
+  }
+}
+
+@keyframes c1-dust-fade {
+  0% {
+    opacity: var(--o0);
+  }
+  100% {
+    opacity: var(--o1);
+  }
+}
+
+/* The window is hidden: hold every layer where it is instead of burning frames. */
+.c1-panel[data-paused='1'] .c1-bloom,
+.c1-panel[data-paused='1'] .c1-grain,
+.c1-panel[data-paused='1'] .c1-sweep,
+.c1-panel[data-paused='1'] .c1-wm,
+.c1-panel[data-paused='1'] .c1-dust i {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c1-bloom,
+  .c1-grain,
+  .c1-sweep,
+  .c1-wm,
+  .c1-dust i {
+    animation: none !important;
+  }
+}
+
+/* ---- The copy ----------------------------------------------------------- */
+
+.c1-copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  /* Right padding keeps a long title inside the copy column: the deck's back
+     covers fan left, and a two-line title still ends clear of them. */
+  padding: 46px 84px 40px 42px;
+}
+
+.c1-copy h2 {
+  text-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+}
+
+.c1-chip {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 9px;
+  padding: 6px 13px;
+  border: 1px solid rgba(196, 181, 253, 0.26);
+  border-radius: 999px;
+  background: rgba(196, 181, 253, 0.14);
+  color: #ddd6fe;
+  font: 600 10.5px / 14px var(--font-family);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.c1-chip i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #c4b5fd;
+  box-shadow: 0 0 10px #c4b5fd;
+}
+
+/* ---- The standing deck --------------------------------------------------- */
+
+.c1-art {
+  position: relative;
+  z-index: 1;
+  padding: 30px 26px 26px 0;
+}
+
+.c1-deck {
+  position: relative;
+  height: 100%;
+  min-height: 344px;
+}
+
+.c1-cover {
+  position: absolute;
+  bottom: 38px;
+  border-radius: 16px;
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.5s var(--ease-out-panel),
+    opacity 0.5s var(--ease-out-panel);
+  box-shadow:
+    0 40px 80px -30px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 70px -18px rgba(139, 92, 246, 0.5);
+}
+
+.c1-d0 {
+  left: -6%;
+  z-index: 1;
+  width: 186px;
+  height: 186px;
+  transform: rotate(-22deg);
+  opacity: 0.32;
+  filter: saturate(0.75);
+}
+
+.c1-d1 {
+  left: 3%;
+  z-index: 2;
+  width: 192px;
+  height: 192px;
+  transform: rotate(-14deg);
+  opacity: 0.92;
+}
+
+.c1-d2 {
+  left: 25%;
+  z-index: 3;
+  width: 202px;
+  height: 202px;
+  transform: rotate(-4deg);
+}
+
+.c1-d3 {
+  left: 48%;
+  z-index: 4;
+  width: 212px;
+  height: 212px;
+  transform: rotate(6deg);
+}
+
+/* The floor the covers stand on. */
+.c1-deck::after {
+  content: '';
+  position: absolute;
+  right: -14%;
+  bottom: 6px;
+  left: 0;
+  z-index: 0;
+  height: 70px;
+  background: radial-gradient(55% 100% at 50% 100%, rgba(139, 92, 246, 0.55), transparent 72%);
+  filter: blur(20px);
+}
+
+/* The glass sheen on the front cover. */
+.c1-sheen {
+  position: absolute;
+  bottom: 38px;
+  left: 48%;
+  z-index: 5;
+  width: 212px;
+  height: 212px;
+  border-radius: 16px;
+  transform: rotate(6deg);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  background: linear-gradient(
+    128deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.05) 24%,
+    transparent 44%
+  );
+}
+
+/* ---- Narrow windows: covers on top, copy under them --------------------- */
+
+@media (max-width: 639px) {
+  .c1-panel {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    border-radius: 20px;
+  }
+
+  .c1-copy {
+    order: 2;
+    padding: 24px 22px 26px;
+  }
+
+  .c1-art {
+    order: 1;
+    padding: 26px 0 6px;
+  }
+
+  .c1-deck {
+    min-height: 186px;
+  }
+
+  .c1-cover {
+    bottom: 22px;
+  }
+
+  .c1-d0 {
+    width: 96px;
+    height: 96px;
+  }
+
+  .c1-d1 {
+    width: 102px;
+    height: 102px;
+  }
+
+  .c1-d2 {
+    width: 108px;
+    height: 108px;
+  }
+
+  .c1-d3 {
+    width: 114px;
+    height: 114px;
+  }
+
+  .c1-sheen {
+    bottom: 22px;
+    width: 114px;
+    height: 114px;
+  }
+
+  .c1-wm {
+    top: -30px;
+    right: -40px;
+    width: 280px;
+    height: 228px;
+  }
+}

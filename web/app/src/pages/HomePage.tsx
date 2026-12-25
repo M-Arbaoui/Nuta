@@ -193,8 +193,7 @@ export default function HomePage() {
 
   return (
     <>
-      <TrendingHero shelves={feed} />
-
+      {/* The greeting row is the page's first row: the hero starts under it. */}
       <div className="mx-auto w-full max-w-[1180px]">
         <div className="flex flex-wrap items-start justify-between gap-x-8">
           <Greeting />
@@ -202,7 +201,13 @@ export default function HomePage() {
             <Chips value={filter} onChange={setFilter} />
           </div>
         </div>
+      </div>
 
+      <div className="mx-auto w-full max-w-[1180px]">
+        <TrendingHero shelves={feed} />
+      </div>
+
+      <div className="mx-auto w-full max-w-[1180px]">
         {showMusic && recent.length > 0 && (
           <div className="mt-9 grid grid-cols-1 gap-x-10 gap-y-10 px-(--body-gutter) lg:grid-cols-[minmax(0,1fr)_380px]">
             <section aria-label="Jump back in">
