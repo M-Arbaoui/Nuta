@@ -928,6 +928,8 @@
     <string name="automix_models_failed">دانلود مدل ناموفق بود. اتصال خود را بررسی کرده و دوباره تلاش کنید.</string>
     <string name="automix_model_delete_title">مدل اتومیکس حذف شود؟</string>
     <string name="automix_model_delete_warning">این کار %1$d مگابایت فضا آزاد می‌کند و اتومیکس را خاموش می‌کند. روشن کردن دوبارهٔ اتومیکس مدل را دوباره دانلود می‌کند.</string>
+    <string name="automix_same_album">میکس قطعه‌های آلبوم</string>
+    <string name="automix_same_album_subtitle">آهنگ‌های پشت‌سرهم از یک آلبوم را هم میکس کن، به‌جای پخش بدون فاصله</string>
     <string name="advanced_automix">اتومیکس پیشرفته</string>
     <string name="advanced_automix_subtitle">مانند یک دی‌جی میکس می‌کند: ضرب‌آهنگ‌ها را قفل نگه می‌دارد، هر تغییر را سر ضرب انجام می‌دهد و بین آهنگ‌هایی که با هم میکس نمی‌شوند برش می‌زند. بدون پردازش اضافه.</string>
     <string name="no_lyrics_sources_enabled">هیچ‌کدام. متن آهنگ دریافت نخواهد شد.</string>
@@ -1507,4 +1509,6 @@
     <string name="connect_addon_already">%1$s از قبل اینجاست</string>
     <string name="connect_addon_failed">افزودن %1$s ممکن نشد</string>
     <string name="connect_footer">در همان شبکهٔ Wi-Fi یا اترنت، روی هات‌اسپات این گوشی و از طریق اشتراک اینترنت USB کار می‌کند. رایانهٔ جفت‌شده خودش دوباره وصل می‌شود، حتی پس از راه‌اندازی مجدد یا تغییر نشانی IP.</string>
+    <string name="connect_download_pc">دانلود Nuta برای رایانه</string>
+    <string name="connect_download_pc_subtitle">برنامهٔ دسکتاپ، رایگان در GitHub</string>
 </resources>

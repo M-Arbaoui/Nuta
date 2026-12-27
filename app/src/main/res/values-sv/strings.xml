@@ -1377,6 +1377,8 @@
     <string name="automix_models_failed">Det gick inte att ladda ner modellerna. Kontrollera din anslutning och försök igen.</string>
     <string name="automix_model_delete_title">Ta bort Automix- och Karaoke-modellerna?</string>
     <string name="automix_model_delete_warning">Det här frigör %1$d MB och stänger av Automix och Karaoke. Om du slår på någon av dem igen laddas det ner som behövs.</string>
+    <string name="automix_same_album">Mixa albumspår</string>
+    <string name="automix_same_album_subtitle">Mixa även låtar i följd från samma album i stället för att spela dem utan uppehåll</string>
     <string name="karaoke_setting">Karaoke</string>
     <string name="karaoke_setting_subtitle">En mikrofon i låttexten skruvar upp eller ner sång, trummor, bas och instrument</string>
     <string name="karaoke_setting_unsupported">Den här telefonen är inte snabb nog för Karaoke</string>
@@ -1603,4 +1605,6 @@
     <string name="connect_addon_already">%1$s finns redan här</string>
     <string name="connect_addon_failed">Det gick inte att lägga till %1$s</string>
     <string name="connect_footer">Fungerar i samma Wi-Fi- eller Ethernet-nätverk, via telefonens surfzon och via USB-internetdelning. En parkopplad dator återansluter själv, även efter omstart eller byte av IP-adress.</string>
+    <string name="connect_download_pc">Ladda ner Nuta för dator</string>
+    <string name="connect_download_pc_subtitle">Datorappen, gratis på GitHub</string>
 </resources>

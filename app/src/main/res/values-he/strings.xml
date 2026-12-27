@@ -1600,6 +1600,8 @@
     <string name="automix_art_transition_subtitle">ממזג בעדינות את העטיפות בין שירים במהלך AutoMix.</string>
     <string name="automix_mini_art_transition">מעבר עטיפות בנגן המוקטן</string>
     <string name="automix_mini_art_transition_subtitle">מציג מעברי עטיפות בנגן המוקטן במהלך AutoMix.</string>
+    <string name="automix_same_album">מיקס רצועות מאלבום</string>
+    <string name="automix_same_album_subtitle">למקסס גם שירים רצופים מאותו אלבום במקום לנגן אותם ללא הפסקה</string>
     <string name="show_best_part">כפתור החלק הטוב ביותר</string>
     <string name="show_best_part_subtitle">כפתור על העטיפה שמדלג לחלק בשיר שמשמיעים שוב הכי הרבה</string>
     <string name="replay_year_open">פתיחת ה-Replay שלך %1$s</string>
@@ -1748,4 +1750,6 @@
     <string name="connect_addon_already">%1$s כבר נמצא כאן</string>
     <string name="connect_addon_failed">לא ניתן להוסיף את %1$s</string>
     <string name="connect_footer">פועל באותה רשת Wi-Fi או Ethernet, בנקודה החמה של הטלפון ובשיתוף אינטרנט דרך USB. מחשב משויך מתחבר מחדש בעצמו, גם אחרי הפעלה מחדש או שינוי כתובת IP.</string>
+    <string name="connect_download_pc">הורדת Nuta למחשב</string>
+    <string name="connect_download_pc_subtitle">אפליקציית המחשב, בחינם ב-GitHub</string>
 </resources>

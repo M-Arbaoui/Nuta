@@ -1567,6 +1567,8 @@
     <string name="automix_art_transition_subtitle">Funde suavemente las portadas entre canciones durante AutoMix.</string>
     <string name="automix_mini_art_transition">Transición de portada en el minirreproductor</string>
     <string name="automix_mini_art_transition_subtitle">Muestra transiciones de portada en el minirreproductor durante AutoMix.</string>
+    <string name="automix_same_album">Mezclar pistas del álbum</string>
+    <string name="automix_same_album_subtitle">Mezclar también canciones seguidas del mismo álbum en lugar de reproducirlas sin pausas</string>
     <string name="show_best_part">Botón Mejor parte</string>
     <string name="show_best_part_subtitle">Un botón en la portada que salta a la parte de la canción que más se repite</string>
     <string name="replay_year_open">Abrir tu Replay %1$s</string>
@@ -1715,4 +1717,6 @@
     <string name="connect_addon_already">%1$s ya está aquí</string>
     <string name="connect_addon_failed">No se pudo añadir %1$s</string>
     <string name="connect_footer">Funciona en la misma red Wi-Fi o Ethernet, en el punto de acceso de este teléfono y mediante anclaje por USB. Un PC vinculado se vuelve a conectar solo, incluso tras reiniciarse o cambiar de dirección IP.</string>
+    <string name="connect_download_pc">Descargar Nuta para PC</string>
+    <string name="connect_download_pc_subtitle">La app de escritorio, gratis en GitHub</string>
 </resources>

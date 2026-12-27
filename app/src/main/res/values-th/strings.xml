@@ -1577,6 +1577,8 @@
     <string name="automix_art_transition_subtitle">ผสานภาพปกระหว่างเพลงอย่างนุ่มนวลระหว่าง AutoMix</string>
     <string name="automix_mini_art_transition">การเปลี่ยนภาพปกในมินิเพลเยอร์</string>
     <string name="automix_mini_art_transition_subtitle">แสดงการเปลี่ยนภาพปกในมินิเพลเยอร์ระหว่าง AutoMix</string>
+    <string name="automix_same_album">มิกซ์เพลงในอัลบั้ม</string>
+    <string name="automix_same_album_subtitle">มิกซ์เพลงที่ต่อกันจากอัลบั้มเดียวกันด้วย แทนการเล่นแบบไม่มีช่องว่าง</string>
     <string name="show_best_part">ปุ่มท่อนที่ดีที่สุด</string>
     <string name="show_best_part_subtitle">ปุ่มบนภาพปกที่ข้ามไปยังท่อนของเพลงที่คนเปิดซ้ำมากที่สุด</string>
     <string name="replay_year_open">เปิด Replay %1$s ของคุณ</string>
@@ -1715,4 +1717,6 @@
     <string name="connect_addon_already">มี %1$s อยู่แล้ว</string>
     <string name="connect_addon_failed">เพิ่ม %1$s ไม่ได้</string>
     <string name="connect_footer">ใช้งานได้บนเครือข่าย Wi-Fi หรือ Ethernet เดียวกัน บนฮอตสปอตของโทรศัพท์เครื่องนี้ และผ่านการแชร์อินเทอร์เน็ตทาง USB PC ที่จับคู่แล้วจะเชื่อมต่อใหม่เอง แม้หลังรีสตาร์ตหรือเปลี่ยนที่อยู่ IP</string>
+    <string name="connect_download_pc">ดาวน์โหลด Nuta สำหรับ PC</string>
+    <string name="connect_download_pc_subtitle">แอปเดสก์ท็อป ฟรีบน GitHub</string>
 </resources>

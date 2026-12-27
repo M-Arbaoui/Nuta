@@ -1571,6 +1571,8 @@
     <string name="automix_art_transition_subtitle">Memadukan sampul antarlagu dengan mulus selama AutoMix.</string>
     <string name="automix_mini_art_transition">Transisi sampul di pemutar mini</string>
     <string name="automix_mini_art_transition_subtitle">Menampilkan transisi sampul di pemutar mini selama AutoMix.</string>
+    <string name="automix_same_album">Mix lagu album</string>
+    <string name="automix_same_album_subtitle">Mix juga lagu berurutan dari album yang sama, bukan memutarnya tanpa jeda</string>
     <string name="show_best_part">Tombol Bagian Terbaik</string>
     <string name="show_best_part_subtitle">Tombol pada sampul yang melompat ke bagian lagu yang paling sering diputar ulang</string>
     <string name="replay_year_open">Buka Replay %1$s kamu</string>
@@ -1709,4 +1711,6 @@
     <string name="connect_addon_already">%1$s sudah ada di sini</string>
     <string name="connect_addon_failed">Tidak bisa menambahkan %1$s</string>
     <string name="connect_footer">Berfungsi di jaringan Wi-Fi atau Ethernet yang sama, di hotspot ponsel ini, dan lewat tethering USB. PC yang sudah tersambung akan terhubung kembali sendiri, bahkan setelah dimulai ulang atau berganti alamat IP.</string>
+    <string name="connect_download_pc">Unduh Nuta untuk PC</string>
+    <string name="connect_download_pc_subtitle">Aplikasi desktop, gratis di GitHub</string>
 </resources>

@@ -1447,6 +1447,8 @@
     <string name="automix_art_transition_subtitle">Automix 중 곡 사이의 앨범 아트를 부드럽게 전환합니다.</string>
     <string name="automix_mini_art_transition">미니 플레이어 아트 전환</string>
     <string name="automix_mini_art_transition_subtitle">Automix 중 미니 플레이어에 아트워크 전환을 표시합니다.</string>
+    <string name="automix_same_album">앨범 트랙 믹스</string>
+    <string name="automix_same_album_subtitle">같은 앨범의 연속된 곡도 갭리스 재생 대신 믹스합니다</string>
     <string name="show_best_part">베스트 파트 버튼</string>
     <string name="show_best_part_subtitle">곡에서 가장 많이 다시 듣는 부분으로 이동하는 아트워크 위의 버튼</string>
     <string name="replay_year_open">%1$s Replay 열기</string>
@@ -1585,4 +1587,6 @@
     <string name="connect_addon_already">%1$s은(는) 이미 있습니다</string>
     <string name="connect_addon_failed">%1$s을(를) 추가할 수 없습니다</string>
     <string name="connect_footer">같은 Wi-Fi 또는 이더넷 네트워크, 이 휴대전화의 핫스팟, USB 테더링에서 작동합니다. 페어링한 PC는 다시 시작하거나 IP 주소가 바뀌어도 자동으로 다시 연결됩니다.</string>
+    <string name="connect_download_pc">PC용 Nuta 다운로드</string>
+    <string name="connect_download_pc_subtitle">데스크톱 앱, GitHub에서 무료</string>
 </resources>

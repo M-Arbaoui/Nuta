@@ -1572,6 +1572,8 @@
     <string name="automix_art_transition_subtitle">AutoMix中に曲と曲の間でカバーアートを滑らかに切り替えます。</string>
     <string name="automix_mini_art_transition">ミニプレーヤーのアートトランジション</string>
     <string name="automix_mini_art_transition_subtitle">AutoMix中にミニプレーヤーでアートワークのトランジションを表示します。</string>
+    <string name="automix_same_album">アルバム曲をミックス</string>
+    <string name="automix_same_album_subtitle">同じアルバムの連続した曲もギャップレス再生せずにミックスします</string>
     <string name="show_best_part">ベストパートボタン</string>
     <string name="show_best_part_subtitle">曲の中で最もリピートされている部分にジャンプするアートワーク上のボタン</string>
     <string name="replay_year_open">%1$sのReplayを開く</string>
@@ -1710,4 +1712,6 @@
     <string name="connect_addon_already">%1$sはすでに追加されています</string>
     <string name="connect_addon_failed">%1$sを追加できませんでした</string>
     <string name="connect_footer">同じWi-FiまたはEthernetネットワーク、このスマートフォンのテザリング、USBテザリングで利用できます。ペア設定したPCは、再起動やIPアドレスの変更後も自動で再接続します。</string>
+    <string name="connect_download_pc">PC版Nutaをダウンロード</string>
+    <string name="connect_download_pc_subtitle">デスクトップアプリ（GitHubで無料）</string>
 </resources>

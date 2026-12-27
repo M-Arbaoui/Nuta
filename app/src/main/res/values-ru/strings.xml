@@ -1629,6 +1629,8 @@
     <string name="automix_art_transition_subtitle">Плавно смешивает обложки между треками во время AutoMix.</string>
     <string name="automix_mini_art_transition">Переход обложек в мини-плеере</string>
     <string name="automix_mini_art_transition_subtitle">Показывает переходы обложек в мини-плеере во время AutoMix.</string>
+    <string name="automix_same_album">Сводить треки альбома</string>
+    <string name="automix_same_album_subtitle">Сводить и идущие подряд песни одного альбома, а не воспроизводить их без пауз</string>
     <string name="show_best_part">Кнопка «Лучший момент»</string>
     <string name="show_best_part_subtitle">Кнопка на обложке, которая переходит к самому переслушиваемому моменту песни</string>
     <string name="replay_year_open">Открыть ваш Replay %1$s</string>
@@ -1782,4 +1784,6 @@
     <string name="connect_addon_already">%1$s уже есть</string>
     <string name="connect_addon_failed">Не удалось добавить %1$s</string>
     <string name="connect_footer">Работает в одной сети Wi-Fi или Ethernet, через точку доступа этого телефона и через USB-модем. Сопряжённый ПК переподключается сам, даже после перезагрузки или смены IP-адреса.</string>
+    <string name="connect_download_pc">Скачать Nuta для ПК</string>
+    <string name="connect_download_pc_subtitle">Приложение для компьютера, бесплатно на GitHub</string>
 </resources>

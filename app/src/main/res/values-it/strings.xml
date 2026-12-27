@@ -1534,6 +1534,8 @@
     <string name="automix_art_transition_subtitle">Sfuma le copertine tra i brani durante AutoMix.</string>
     <string name="automix_mini_art_transition">Transizione copertina nel mini player</string>
     <string name="automix_mini_art_transition_subtitle">Mostra le transizioni delle copertine nel mini player durante AutoMix.</string>
+    <string name="automix_same_album">Mixa brani dell\'album</string>
+    <string name="automix_same_album_subtitle">Mixa anche brani consecutivi dello stesso album invece di riprodurli senza pause</string>
     <string name="show_best_part">Pulsante Parte migliore</string>
     <string name="show_best_part_subtitle">Un pulsante sulla copertina che salta alla parte del brano più riascoltata</string>
     <string name="replay_year_open">Apri il tuo Replay %1$s</string>
@@ -1682,4 +1684,6 @@
     <string name="connect_addon_already">%1$s è già presente</string>
     <string name="connect_addon_failed">Impossibile aggiungere %1$s</string>
     <string name="connect_footer">Funziona sulla stessa rete Wi-Fi o Ethernet, sull’hotspot di questo telefono e tramite tethering USB. Un PC associato si riconnette da solo, anche dopo un riavvio o un cambio di indirizzo IP.</string>
+    <string name="connect_download_pc">Scarica Nuta per PC</string>
+    <string name="connect_download_pc_subtitle">L’app desktop, gratis su GitHub</string>
 </resources>

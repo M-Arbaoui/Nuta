@@ -1600,6 +1600,8 @@
     <string name="automix_art_transition_subtitle">Funde suavemente as capas entre faixas durante o AutoMix.</string>
     <string name="automix_mini_art_transition">Transição de capa no miniplayer</string>
     <string name="automix_mini_art_transition_subtitle">Mostra transições de capa no miniplayer durante o AutoMix.</string>
+    <string name="automix_same_album">Mixar faixas do álbum</string>
+    <string name="automix_same_album_subtitle">Mixar também músicas seguidas do mesmo álbum em vez de tocá-las sem pausas</string>
     <string name="show_best_part">Botão Melhor parte</string>
     <string name="show_best_part_subtitle">Um botão na capa que pula para a parte da música mais repetida</string>
     <string name="replay_year_open">Abrir seu Replay %1$s</string>
@@ -1748,4 +1750,6 @@
     <string name="connect_addon_already">%1$s já está aqui</string>
     <string name="connect_addon_failed">Não foi possível adicionar %1$s</string>
     <string name="connect_footer">Funciona na mesma rede Wi-Fi ou Ethernet, no hotspot deste celular e por ancoragem USB. Um PC pareado se reconecta sozinho, mesmo após reiniciar ou mudar de endereço IP.</string>
+    <string name="connect_download_pc">Baixar o Nuta para PC</string>
+    <string name="connect_download_pc_subtitle">O app para computador, grátis no GitHub</string>
 </resources>

@@ -1511,6 +1511,8 @@
     <string name="automix_art_transition_subtitle">Chuyển mượt ảnh bìa giữa các bài khi dùng AutoMix.</string>
     <string name="automix_mini_art_transition">Chuyển ảnh bìa trên trình phát mini</string>
     <string name="automix_mini_art_transition_subtitle">Hiển thị hiệu ứng chuyển ảnh bìa trên trình phát mini khi dùng AutoMix.</string>
+    <string name="automix_same_album">Mix bài trong album</string>
+    <string name="automix_same_album_subtitle">Mix cả các bài liên tiếp cùng album thay vì phát liền mạch</string>
     <string name="show_best_part">Nút Đoạn hay nhất</string>
     <string name="show_best_part_subtitle">Nút trên ảnh bìa để nhảy tới đoạn được nghe lại nhiều nhất của bài hát</string>
     <string name="replay_year_open">Mở Replay %1$s của bạn</string>
@@ -1649,4 +1651,6 @@
     <string name="connect_addon_already">%1$s đã có ở đây</string>
     <string name="connect_addon_failed">Không thể thêm %1$s</string>
     <string name="connect_footer">Hoạt động trên cùng mạng Wi-Fi hoặc Ethernet, qua điểm phát sóng của điện thoại này và chia sẻ kết nối qua USB. Máy tính đã ghép đôi sẽ tự kết nối lại, kể cả sau khi khởi động lại hoặc đổi địa chỉ IP.</string>
+    <string name="connect_download_pc">Tải Nuta cho máy tính</string>
+    <string name="connect_download_pc_subtitle">Ứng dụng máy tính, miễn phí trên GitHub</string>
 </resources>

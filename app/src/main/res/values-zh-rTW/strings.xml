@@ -1571,6 +1571,8 @@
     <string name="automix_art_transition_subtitle">AutoMix 期間在曲目之間平順轉換封面。</string>
     <string name="automix_mini_art_transition">迷你播放器封面轉場</string>
     <string name="automix_mini_art_transition_subtitle">AutoMix 期間在迷你播放器中顯示封面轉場。</string>
+    <string name="automix_same_album">混音同專輯曲目</string>
+    <string name="automix_same_album_subtitle">同一專輯的連續歌曲也進行混音，而不是無縫播放</string>
     <string name="show_best_part">精彩片段按鈕</string>
     <string name="show_best_part_subtitle">封面上的按鈕，可跳到歌曲中最常被重播的部分</string>
     <string name="replay_year_open">開啟你的 %1$s 年度回顧</string>
@@ -1709,4 +1711,6 @@
     <string name="connect_addon_already">%1$s已經存在</string>
     <string name="connect_addon_failed">無法新增%1$s</string>
     <string name="connect_footer">適用於相同的 Wi-Fi 或乙太網路、這支手機的熱點，以及 USB 網路共用。已配對的電腦會自動重新連線，即使重新啟動或 IP 位址變更後也一樣。</string>
+    <string name="connect_download_pc">下載電腦版 Nuta</string>
+    <string name="connect_download_pc_subtitle">桌面應用程式，在 GitHub 上免費取得</string>
 </resources>
