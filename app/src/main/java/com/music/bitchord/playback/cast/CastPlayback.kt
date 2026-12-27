@@ -66,11 +66,12 @@ interface CastSink {
  * around a seek would already be down by the time the report arrives, whereas
  * "the receiver is already on this track" stays true.
  *
- * A receiver cannot ask the service to resolve a `bitchord://` address, so the
- * stream URL is resolved here, on the phone, and the receiver is handed the
- * finished URL. It cannot send the headers a resolver may have wanted either,
- * and it cannot reach a file on this phone at all; those tracks are refused
- * with a message rather than loaded and left silent.
+ * A receiver cannot ask the service to resolve a `bitchord://` address, and
+ * it cannot send the headers a resolver may have wanted. So the URL it is
+ * handed is this phone's own: [CastProxy] opens the real stream here and
+ * re-serves the bytes on the LAN, which is also how a downloaded track reaches
+ * a receiver. A track this phone cannot serve at all is refused with a message
+ * rather than loaded and left silent.
  *
  * The receiver's queue holds the playing track and a few after it, so that it
  * moves on by itself with no gap and with the phone asleep. Everything runs on

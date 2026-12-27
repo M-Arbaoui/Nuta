@@ -522,6 +522,13 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- Serves a Cast receiver the bytes it plays while a cast session is
+             up. Not exported: it is started by this app only. -->
+        <service
+            android:name=".playback.cast.CastProxyService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
         <!-- WorkManager promotes the recovery worker before it starts the
              download service. Android 14+ requires the type to be declared on
              the library's service as well. -->

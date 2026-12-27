@@ -83,10 +83,11 @@ import kotlinx.coroutines.guava.future
 import com.music.bitchord.playback.audio.DspChain
 import com.music.bitchord.playback.cast.CastController
 import com.music.bitchord.playback.cast.CastPlayback
+import com.music.bitchord.playback.cast.CastProxy
 import com.music.bitchord.playback.cast.CastSink
+import com.music.bitchord.playback.cast.CastStream
 import com.music.bitchord.playback.cast.RemoteSpeaker
 import com.music.bitchord.playback.cast.Speakers
-import com.music.bitchord.playback.cast.CastStream
 import com.music.bitchord.playback.audio.PrecisionAudioSink
 import com.music.bitchord.playback.dsd.DsdExtractorsFactory
 import com.music.bitchord.playback.audio.DirectAudioProbe
@@ -2440,39 +2441,112 @@ class PlaybackService : MediaLibraryService() {
     }
 
     /**
-     * The stream a Cast receiver can open for [item], or null when there is none
-     * it can: a file on this phone, or a source that needs headers the
-     * receiver cannot send. Runs the same resolver the player's own data source
-     * does, so the receiver is handed the URL the phone would have played.
+     * The stream a Cast receiver can open for [item], or null when this phone
+     * has no way to serve it.
+     *
+     * The receiver is never handed a googlevideo link: that link is minted for
+     * one client, 403s a fetch that does not look like it, is paced to about
+     * playback speed when read in one piece, and is tied to the connection
+     * that asked for it. So the phone opens it — with the app's own resolver,
+     * headers and bounded ranges — and serves the bytes itself. See
+     * [CastProxy].
      */
     private suspend fun resolveForCast(item: MediaItem): CastStream? = withContext(Dispatchers.IO) {
         val uri = item.localConfiguration?.uri ?: return@withContext null
         val resolver = streamResolver ?: return@withContext null
-        // Ungated: the receiver plays items this player is not on.
-        val resolved = DirectSourceGate.ungated { resolver.resolveDataSpec(DataSpec(uri)) }.uri
-        if (resolved.scheme == "http" || resolved.scheme == "https") {
-            CastStream(resolved.toString(), CastPlayback.mimeTypeOf(resolved))
-        } else {
-            // The item's URI may be a local/offline path for a downloaded track.
-            // Fall back to resolving the remote stream URL using the same path
-            // non-downloaded tracks use, so the receiver gets an HTTP URL it can
-            // reach — see #1085. Only allow this when the videoId is a known
-            // downloaded YouTube id (key in Downloads.saved); reject external
-            // local files whose videoId is a content:// URI that cannot resolve.
-            val fallback = if (uri.scheme == "content" || uri.scheme == "file") {
-                item.mediaId.takeIf { it.isNotBlank() }?.let { vid ->
-                    if (Downloads.saved.value.containsKey(vid)) "bitchord://watch?v=$vid" else null
-                }
-            } else null
-            if (fallback != null) {
-                runCatching {
-                    DirectSourceGate.ungated { resolver.resolveDataSpec(DataSpec(fallback.toUri())) }.uri
-                        .takeIf { it.scheme == "http" || it.scheme == "https" }
-                }.getOrNull()?.let { url ->
-                    CastStream(url.toString(), CastPlayback.mimeTypeOf(url))
-                }
-            } else null
+        val videoId = uri.getQueryParameter("v")?.takeIf(::looksLikeVideoId)
+            ?: item.mediaId.takeIf(::looksLikeVideoId)
+
+        // A track already on this phone is served from the file itself: no
+        // resolve, and nothing to expire. Only in a container a receiver
+        // opens — an Opus file saved here plays on this phone and nowhere
+        // else, so that one is fetched again as AAC below instead.
+        if (videoId != null) {
+            val saved = Downloads.savedUri(this@PlaybackService, videoId)
+            val savedMime = saved?.let { castMimeFor(it) }
+            if (saved != null && savedMime != null) {
+                CastProxy.serve(
+                    context = this@PlaybackService,
+                    mediaId = item.mediaId,
+                    local = saved,
+                    mimeType = savedMime,
+                    remote = null,
+                )?.let { return@withContext it }
+            }
         }
+
+        // YouTube: an AAC rendition, which is what a receiver plays, re-asked
+        // whenever the link the proxy holds stops being accepted.
+        if (videoId != null && uri.authority != "source") {
+            val first = castStreamFor(videoId) ?: return@withContext null
+            CastProxy.serve(
+                context = this@PlaybackService,
+                mediaId = item.mediaId,
+                local = null,
+                mimeType = first.mimeType,
+                remote = { castStreamFor(videoId) },
+                first = first,
+            )?.let { return@withContext it }
+        }
+
+        // Anything else — an addon or module source, whose URL is only good
+        // with the headers it came with — is proxied with those headers.
+        val direct = runCatching {
+            DirectSourceGate.ungated { resolver.resolveDataSpec(DataSpec(uri)) }
+        }.getOrNull() ?: return@withContext null
+        if (direct.uri.scheme != "http" && direct.uri.scheme != "https") return@withContext null
+        CastProxy.serve(
+            context = this@PlaybackService,
+            mediaId = item.mediaId,
+            local = null,
+            mimeType = CastPlayback.mimeTypeOf(direct.uri),
+            remote = {
+                runCatching {
+                    val again = DirectSourceGate.ungated { resolver.resolveDataSpec(DataSpec(uri)) }
+                    CastProxy.Remote(
+                        url = again.uri.toString(),
+                        headers = again.httpRequestHeaders,
+                        mimeType = CastPlayback.mimeTypeOf(again.uri),
+                    )
+                }.getOrNull()
+            },
+        )
+    }
+
+    /** An AAC stream for [videoId], as a Cast receiver can play it. */
+    private suspend fun castStreamFor(videoId: String): CastProxy.Remote? {
+        val stream = try {
+            StreamResolver.resolveForDownload(videoId, CAST_MAX_KBPS, requireM4a = true)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (t: Throwable) {
+            try {
+                StreamResolver.resolveForDownload(videoId, CAST_MAX_KBPS, requireM4a = false)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t2: Throwable) {
+                Log.w("BitChord", "nothing to cast for $videoId", t2)
+                null
+            }
+        } ?: return null
+        return CastProxy.Remote(
+            url = stream.url,
+            headers = StreamResolver.mediaHeadersFor(stream.url),
+            mimeType = if (stream.downloadExtension == "m4a") "audio/mp4" else "audio/webm",
+        )
+    }
+
+    /** A YouTube id, as opposed to a content:// address or a source's own key. */
+    private fun looksLikeVideoId(id: String): Boolean =
+        id.length in 8..20 && id.all { it.isLetterOrDigit() || it == '-' || it == '_' }
+
+    /** The type a receiver opens [uri] as, or null when it is one it does not. */
+    private fun castMimeFor(uri: Uri): String? = when (uri.lastPathSegment?.substringAfterLast('.', "")?.lowercase()) {
+        "m4a", "mp4", "aac" -> "audio/mp4"
+        "mp3" -> "audio/mpeg"
+        "flac" -> "audio/flac"
+        "wav" -> "audio/wav"
+        else -> null
     }
 
     private var autoMixArtworkJob: Job? = null
@@ -11812,6 +11886,12 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private companion object {
+        /**
+         * What a Cast receiver is given: the best AAC rendition up to this
+         * ceiling. A receiver plays MP4/AAC; YouTube's Opus is for this phone.
+         */
+        const val CAST_MAX_KBPS = 256
+
         /** How often Karaoke's masks hear the playhead and its button its status. */
         const val KARAOKE_TICK_MS = 250L
 

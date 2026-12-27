@@ -1,7 +1,9 @@
 package com.music.bitchord.playback.cast
 
 import android.content.Context
+import android.content.Intent
 import android.util.Log
+import androidx.core.content.ContextCompat
 import androidx.mediarouter.media.MediaRouteSelector
 import androidx.mediarouter.media.MediaRouter
 import com.google.android.gms.cast.Cast
@@ -53,6 +55,9 @@ object CastController {
     private val _volume = MutableStateFlow(1f)
     val volume: StateFlow<Float> = _volume.asStateFlow()
 
+    /** Kept from [ensureStarted], to run the proxy service that serves the receiver. */
+    private var app: Context? = null
+
     private var castContext: CastContext? = null
     private var router: MediaRouter? = null
     private var selector: MediaRouteSelector? = null
@@ -77,6 +82,7 @@ object CastController {
         override fun onSessionStartFailed(session: CastSession, error: Int) {
             Log.w(TAG, "session start failed: $error")
             update { it.copy(connecting = false) }
+            stopServing()
             playback?.onConnectFailed()
         }
 
@@ -86,6 +92,7 @@ object CastController {
 
         override fun onSessionEnded(session: CastSession, error: Int) {
             stopWatching()
+            stopServing()
             update { it.copy(connecting = false, connectedName = null) }
             playback?.onSessionEnded(error)
             publishDevices()
@@ -114,6 +121,7 @@ object CastController {
         if (started) return
         started = true
         val app = context.applicationContext
+        this.app = app
         if (GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(app) != ConnectionResult.SUCCESS) {
             Log.i(TAG, "Play Services unavailable; casting disabled")
             return
@@ -217,6 +225,7 @@ object CastController {
 
     private fun began(session: CastSession, resumed: Boolean) {
         watch(session)
+        startServing()
         update {
             it.copy(
                 connecting = false,
@@ -225,6 +234,27 @@ object CastController {
         }
         publishDevices()
         playback?.onSessionBegan(session, resumed)
+    }
+
+    /**
+     * Brings up the service that serves the receiver its bytes. The proxy
+     * itself starts with the first track — see [CastProxy.serve].
+     */
+    private fun startServing() {
+        val context = app ?: return
+        runCatching {
+            ContextCompat.startForegroundService(context, Intent(context, CastProxyService::class.java))
+        }.onFailure { Log.w(TAG, "cast proxy service did not start", it) }
+    }
+
+    /** Takes the service down, which takes the proxy with it. */
+    private fun stopServing() {
+        // Closed here as well as in the service's own teardown: a service that
+        // never got to start (a background start the system refused) must not
+        // leave a listening socket behind.
+        CastProxy.end()
+        val context = app ?: return
+        runCatching { context.stopService(Intent(context, CastProxyService::class.java)) }
     }
 
     private fun readVolume(session: CastSession) {
