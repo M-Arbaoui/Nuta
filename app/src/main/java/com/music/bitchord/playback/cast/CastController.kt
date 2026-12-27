@@ -2,11 +2,15 @@ package com.music.bitchord.playback.cast
 
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.util.Log
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.mediarouter.media.MediaRouteSelector
 import androidx.mediarouter.media.MediaRouter
 import com.google.android.gms.cast.Cast
+import com.google.android.gms.cast.CastStatusCodes
 import com.google.android.gms.cast.framework.CastContext
 import com.google.android.gms.cast.framework.CastSession
 import com.google.android.gms.cast.framework.SessionManagerListener
@@ -44,6 +48,12 @@ object CastController {
         val devices: List<Device> = emptyList(),
         val connectedName: String? = null,
         val connecting: Boolean = false,
+        /**
+         * Why the last attempt failed, in words: the framework's own status
+         * name, its number, and the network the phone was on at the time.
+         * Null until something fails, and cleared by the next attempt.
+         */
+        val failure: String? = null,
     ) {
         val casting: Boolean get() = connectedName != null
     }
@@ -74,16 +84,21 @@ object CastController {
     }
 
     private val sessionListener = object : SessionManagerListener<CastSession> {
-        override fun onSessionStarting(session: CastSession) = update { it.copy(connecting = true) }
+        override fun onSessionStarting(session: CastSession) =
+            update { it.copy(connecting = true, failure = null) }
 
         override fun onSessionStarted(session: CastSession, sessionId: String) =
             began(session, resumed = false)
 
         override fun onSessionStartFailed(session: CastSession, error: Int) {
-            Log.w(TAG, "session start failed: $error")
-            update { it.copy(connecting = false) }
+            // The framework's reason, not a generic one: a session that never
+            // starts is either the network or the receiver, and which of the
+            // two it was is in this number.
+            val reason = "Couldn't connect: ${failureName(error)}${networkNote()}"
+            Log.w(TAG, "session start failed: $error ($reason)")
+            update { it.copy(connecting = false, failure = reason) }
             stopServing()
-            playback?.onConnectFailed()
+            toast(reason)
         }
 
         override fun onSessionEnding(session: CastSession) {
@@ -245,6 +260,34 @@ object CastController {
         runCatching {
             ContextCompat.startForegroundService(context, Intent(context, CastProxyService::class.java))
         }.onFailure { Log.w(TAG, "cast proxy service did not start", it) }
+    }
+
+    /**
+     * The framework's name for a failed launch, and its number. A name the
+     * framework does not know is still worth reporting as the number alone.
+     */
+    private fun failureName(error: Int): String {
+        val name = runCatching { CastStatusCodes.getStatusCodeString(error) }.getOrNull()
+        return if (name.isNullOrBlank() || name == "SUCCESS") "status $error" else "$name ($error)"
+    }
+
+    /** Which network the phone was on, for the failure that is the network. */
+    private fun networkNote(): String {
+        val context = app ?: return ""
+        val manager = context.getSystemService(ConnectivityManager::class.java) ?: return ""
+        val caps = manager.getNetworkCapabilities(manager.activeNetwork ?: return "") ?: return ""
+        val transport = when {
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "mobile data — a receiver is on the Wi-Fi network"
+            else -> return ""
+        }
+        return " · $transport"
+    }
+
+    private fun toast(message: String) {
+        val context = app ?: return
+        runCatching { Toast.makeText(context, message, Toast.LENGTH_LONG).show() }
     }
 
     /** Takes the service down, which takes the proxy with it. */

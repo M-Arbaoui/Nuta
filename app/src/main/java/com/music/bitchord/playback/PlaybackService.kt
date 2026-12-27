@@ -1068,6 +1068,7 @@ class PlaybackService : MediaLibraryService() {
         localPlayer = { player },
         resolve = ::resolveForCast,
         say = { message -> Toast.makeText(applicationContext, message, Toast.LENGTH_SHORT).show() },
+        sayText = { message -> Toast.makeText(applicationContext, message, Toast.LENGTH_LONG).show() },
     )
 
     /**

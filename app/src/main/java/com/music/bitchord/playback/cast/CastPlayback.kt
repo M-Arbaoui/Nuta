@@ -82,6 +82,8 @@ class CastPlayback(
     private val localPlayer: () -> ExoPlayer?,
     private val resolve: suspend (MediaItem) -> CastStream?,
     private val say: (Int) -> Unit,
+    /** The same, in words: what actually went wrong, for a report worth reading. */
+    private val sayText: (String) -> Unit,
 ) : RemoteSpeaker {
     override var sink: CastSink? = null
 
@@ -230,7 +232,7 @@ class CastPlayback(
             // the app. A receiver that could not be set up is a failed cast.
             Log.e(TAG, "onSessionBegan threw", t)
             release()
-            say(R.string.cast_connect_failed)
+            sayText("Cast setup failed: ${describe(t)}")
         }
     }
 
@@ -303,6 +305,9 @@ class CastPlayback(
     }
 
     fun onConnectFailed() = say(R.string.cast_connect_failed)
+
+    /** A failure in the words that identify it: the type, then what it said. */
+    private fun describe(t: Throwable): String = "${t.javaClass.simpleName}: ${t.message ?: "no message"}"
 
     /** Lets go of the receiver without touching the phone's player. */
     fun release() {
@@ -411,7 +416,7 @@ class CastPlayback(
                 } else if (status.idleReason == MediaStatus.IDLE_REASON_ERROR) {
                     wantsPlay = false
                     loading = false
-                    say(R.string.cast_track_unsupported)
+                    sayText("The receiver could not play this track (error ${status.idleReason})")
                 }
             }
         }
@@ -469,7 +474,7 @@ class CastPlayback(
                 Log.e(TAG, "load threw", t)
                 loading = false
                 wantsPlay = false
-                say(R.string.cast_connect_failed)
+                sayText("Cast load failed: ${describe(t)}")
                 sink?.onRemotePlaybackChanged()
             }
         }
@@ -507,7 +512,7 @@ class CastPlayback(
                 Log.w(TAG, "load failed: ${result.status.statusCode}")
                 loading = false
                 wantsPlay = false
-                say(R.string.cast_track_unsupported)
+                sayText("The receiver refused the track (status ${result.status.statusCode})")
                 sink?.onRemotePlaybackChanged()
                 return@run
             }

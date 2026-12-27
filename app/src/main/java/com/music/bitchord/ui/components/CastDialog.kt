@@ -101,6 +101,20 @@ fun CastDialog(
                     PipelineRule(Modifier.padding(start = 56.dp))
                 }
             }
+            cast.failure?.let { reason ->
+                PipelineRule(Modifier)
+                // The reason, on the screen rather than in a toast that has
+                // gone before it can be read out: a failed launch is either the
+                // network or the receiver, and this line says which.
+                Text(
+                    text = reason,
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 12.sp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                )
+            }
             if (cast.casting) {
                 CastActionRow(
                     label = stringResource(R.string.cast_stop),
