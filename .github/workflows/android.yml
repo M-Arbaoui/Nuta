@@ -85,8 +85,61 @@ jobs:
     - name: Build Signed Prod Release APK
       run: ./gradlew assembleProdRelease
 
+    # The version a build was *asked* for lives in gradle; the version it
+    # actually carries lives in the APK's own manifest, and the two can drift:
+    # a bump that changes no byte length can be missed by git's stat cache and
+    # never reach the commit, which is how v1.13.1 shipped carrying 1.13.0 and
+    # kept being offered after install. This reads the APK, not the source.
+    - name: Check the APK carries the version it is released as
+      run: |
+        set -euo pipefail
+        want_name=$(sed -n 's/.*bitchordVersionName"\] = "\([^"]*\)".*/\1/p' build.gradle.kts)
+        want_code=$(sed -n 's/.*bitchordVersionCode"\] = \([0-9]*\).*/\1/p' build.gradle.kts)
+        [ -n "$want_name" ] && [ -n "$want_code" ] || { echo "::error::could not read the version out of build.gradle.kts"; exit 1; }
+        echo "build.gradle.kts asks for $want_name (code $want_code)"
+        fail=0
+        for apk in app/build/outputs/apk/prod/release/*.apk; do
+          got=$(python3 scripts/apk-version.py "$apk")
+          echo "  $(basename "$apk") declares $got"
+          if [ "$got" != "$want_name $want_code" ]; then
+            echo "::error::$(basename "$apk") declares $got but gradle says $want_name $want_code - the APK would ship under the wrong version"
+            fail=1
+          fi
+        done
+        [ "$fail" = 0 ]
+        if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
+          [ "v$want_name" = "$GITHUB_REF_NAME" ] || { echo "::error::tag $GITHUB_REF_NAME does not match version $want_name"; exit 1; }
+          echo "tag $GITHUB_REF_NAME matches version $want_name"
+        fi
+
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
       with:
         name: nuta-prod-release-signed
         path: app/build/outputs/apk/prod/release/*.apk
+
+    # The evidence, in the run itself: read the version back out of the asset
+    # the release actually serves, not out of the build directory. On a tag
+    # build the release is published after this workflow, so a missing asset is
+    # a note rather than a failure - but when it is there, it is checked.
+    - name: Read the version back out of the published asset
+      if: startsWith(github.ref, 'refs/tags/v')
+      run: |
+        set -euo pipefail
+        tag=${GITHUB_REF_NAME}
+        url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/Nuta-${tag}.apk"
+        for attempt in $(seq 1 10); do
+          if curl -fsSL --retry 2 -o published.apk "$url"; then
+            got=$(python3 scripts/apk-version.py published.apk)
+            echo "published asset $url declares $got"
+            want=$(sed -n 's/.*bitchordVersionName"\] = "\([^"]*\)".*/\1/p' build.gradle.kts)
+            if [ "${got%% *}" != "$want" ]; then
+              echo "::error::the published asset for $tag declares ${got%% *}, gradle says $want"
+              exit 1
+            fi
+            exit 0
+          fi
+          echo "no published asset yet for $tag (attempt $attempt/10)"
+          sleep 30
+        done
+        echo "::warning::no published asset for $tag yet - the release is published after this workflow, so this check had nothing to read"
