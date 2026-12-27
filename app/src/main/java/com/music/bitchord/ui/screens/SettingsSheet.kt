@@ -2389,6 +2389,10 @@ private fun ThemeMode.localizedLabel(): String = stringResource(
         ThemeMode.SUNSET -> R.string.theme_sunset
         ThemeMode.OCEAN -> R.string.theme_ocean
         ThemeMode.MOCHA -> R.string.theme_mocha
+        ThemeMode.BLUSH_SILK -> R.string.theme_blush_silk
+        ThemeMode.LILAC_MIST -> R.string.theme_lilac_mist
+        ThemeMode.PEACH_CREAM -> R.string.theme_peach_cream
+        ThemeMode.IVORY_LACE -> R.string.theme_ivory_lace
     },
 )
 

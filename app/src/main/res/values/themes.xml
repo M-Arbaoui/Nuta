@@ -96,4 +96,16 @@
     <style name="Theme.BitChord.Launch.LauncherTerracotta" parent="Theme.BitChord">
         <item name="android:windowBackground">@color/ic_launcher_background_terracotta</item>
     </style>
+    <style name="Theme.BitChord.Launch.LauncherBlushSilk" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_blush_silk</item>
+    </style>
+    <style name="Theme.BitChord.Launch.LauncherLilacMist" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_lilac_mist</item>
+    </style>
+    <style name="Theme.BitChord.Launch.LauncherPeachCream" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_peach_cream</item>
+    </style>
+    <style name="Theme.BitChord.Launch.LauncherIvoryLace" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_ivory_lace</item>
+    </style>
 </resources>

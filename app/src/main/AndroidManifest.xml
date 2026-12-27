@@ -807,6 +807,62 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <activity-alias
+            android:name=".LauncherBlushSilk"
+            android:enabled="false"
+            android:theme="@style/Theme.BitChord.Launch.LauncherBlushSilk"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_blush_silk"
+            android:roundIcon="@mipmap/ic_launcher_blush_silk"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherLilacMist"
+            android:enabled="false"
+            android:theme="@style/Theme.BitChord.Launch.LauncherLilacMist"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_lilac_mist"
+            android:roundIcon="@mipmap/ic_launcher_lilac_mist"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherPeachCream"
+            android:enabled="false"
+            android:theme="@style/Theme.BitChord.Launch.LauncherPeachCream"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_peach_cream"
+            android:roundIcon="@mipmap/ic_launcher_peach_cream"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherIvoryLace"
+            android:enabled="false"
+            android:theme="@style/Theme.BitChord.Launch.LauncherIvoryLace"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_ivory_lace"
+            android:roundIcon="@mipmap/ic_launcher_ivory_lace"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
     </application>
 
 </manifest>

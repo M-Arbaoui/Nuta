@@ -185,6 +185,20 @@ enum class ThemeMode(val label: String) {
 
     /** Caramel on coffee-black: the softest of the set. */
     MOCHA("Mocha"),
+
+    /*
+     * The four soft packs. Same app, same layout: only the surfaces and the
+     * accent move, and each carries an icon of its own.
+     */
+
+    /** Dusty rose on a deep rose-black page: the softest of the twelve. */
+    BLUSH_SILK("Blush Silk"),
+    /** Soft lilac on cool violet-charcoal, airy and quiet. */
+    LILAC_MIST("Lilac Mist"),
+    /** Peach on a warm brown page: the cosiest of the twelve. */
+    PEACH_CREAM("Peach Cream"),
+    /** Blush cream with a little gold in it: the palest accent the app has had. */
+    IVORY_LACE("Ivory Lace"),
 }
 
 /**

@@ -74,6 +74,15 @@ enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val p
     Duotone("LauncherDuotone", R.mipmap.ic_launcher_duotone, R.string.icon_duotone),
     Blossom("LauncherBlossom", R.mipmap.ic_launcher_blossom, R.string.icon_blossom),
     Cobalt("LauncherCobalt", R.mipmap.ic_launcher_cobalt, R.string.icon_cobalt),
+
+    /*
+     * Four more, one per theme: each carries the pack of the same name, so a theme
+     * change lands on the mark that was drawn for it.
+     */
+    BlushSilk("LauncherBlushSilk", R.mipmap.ic_launcher_blush_silk, R.string.icon_blush_silk),
+    LilacMist("LauncherLilacMist", R.mipmap.ic_launcher_lilac_mist, R.string.icon_lilac_mist),
+    PeachCream("LauncherPeachCream", R.mipmap.ic_launcher_peach_cream, R.string.icon_peach_cream),
+    IvoryLace("LauncherIvoryLace", R.mipmap.ic_launcher_ivory_lace, R.string.icon_ivory_lace),
     Terracotta("LauncherTerracotta", R.mipmap.ic_launcher_terracotta, R.string.icon_terracotta),
     ;
 
@@ -100,6 +109,10 @@ enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val p
             ThemeMode.SUNSET -> CeramicClay
             ThemeMode.OCEAN -> LiquidChrome
             ThemeMode.MOCHA -> Terracotta
+            ThemeMode.BLUSH_SILK -> BlushSilk
+            ThemeMode.LILAC_MIST -> LilacMist
+            ThemeMode.PEACH_CREAM -> PeachCream
+            ThemeMode.IVORY_LACE -> IvoryLace
         }
 
         private fun prefs(context: Context) =

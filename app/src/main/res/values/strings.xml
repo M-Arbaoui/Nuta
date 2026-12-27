@@ -1663,4 +1663,12 @@
     <string name="theme_sunset" translatable="false">Sunset</string>
     <string name="theme_ocean" translatable="false">Ocean</string>
     <string name="theme_mocha" translatable="false">Mocha</string>
+    <string name="icon_blush_silk" translatable="false">Blush Silk</string>
+    <string name="icon_lilac_mist" translatable="false">Lilac Mist</string>
+    <string name="icon_peach_cream" translatable="false">Peach Cream</string>
+    <string name="icon_ivory_lace" translatable="false">Ivory Lace</string>
+    <string name="theme_blush_silk" translatable="false">Blush Silk</string>
+    <string name="theme_lilac_mist" translatable="false">Lilac Mist</string>
+    <string name="theme_peach_cream" translatable="false">Peach Cream</string>
+    <string name="theme_ivory_lace" translatable="false">Ivory Lace</string>
 </resources>

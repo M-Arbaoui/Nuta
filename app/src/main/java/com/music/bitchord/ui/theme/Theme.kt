@@ -140,6 +140,22 @@ private val mocha = NutaStyle(
     page = Color(0xFF12100C), card = Color(0xFF1C1913), chip = Color(0xFF2A251C),
     line = Color(0xFF3A3327), accent = Color(0xFFD9A566),
 )
+private val blushSilk = NutaStyle(
+    page = Color(0xFF140D11), card = Color(0xFF1F141A), chip = Color(0xFF2E1F27),
+    line = Color(0xFF3F2C36), accent = Color(0xFFE8A0B4),
+)
+private val lilacMist = NutaStyle(
+    page = Color(0xFF100E16), card = Color(0xFF191622), chip = Color(0xFF241F31),
+    line = Color(0xFF332C42), accent = Color(0xFFB79CE8),
+)
+private val peachCream = NutaStyle(
+    page = Color(0xFF181210), card = Color(0xFF241A16), chip = Color(0xFF342721),
+    line = Color(0xFF463730), accent = Color(0xFFF5BC9A),
+)
+private val ivoryLace = NutaStyle(
+    page = Color(0xFF141110), card = Color(0xFF1F1B18), chip = Color(0xFF2E2823),
+    line = Color(0xFF40382F), accent = Color(0xFFEFE3D2),
+)
 
 /**
  * The ink a filled button's label is set in, picked from the accent's own
@@ -311,6 +327,10 @@ fun BitChordTheme(
             ThemeMode.SUNSET -> nutaStyleColors(sunset)
             ThemeMode.OCEAN -> nutaStyleColors(ocean)
             ThemeMode.MOCHA -> nutaStyleColors(mocha)
+            ThemeMode.BLUSH_SILK -> nutaStyleColors(blushSilk)
+            ThemeMode.LILAC_MIST -> nutaStyleColors(lilacMist)
+            ThemeMode.PEACH_CREAM -> nutaStyleColors(peachCream)
+            ThemeMode.IVORY_LACE -> nutaStyleColors(ivoryLace)
         },
         typography = when {
             isPersian -> VazirmatnTypography

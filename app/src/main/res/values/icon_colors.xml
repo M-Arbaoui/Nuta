@@ -23,4 +23,8 @@
     <color name="ic_launcher_background_blossom">#170F14</color>
     <color name="ic_launcher_background_cobalt">#050B18</color>
     <color name="ic_launcher_background_terracotta">#170F0C</color>
+    <color name="ic_launcher_background_blush_silk">#140D11</color>
+    <color name="ic_launcher_background_lilac_mist">#100E16</color>
+    <color name="ic_launcher_background_peach_cream">#181210</color>
+    <color name="ic_launcher_background_ivory_lace">#141110</color>
 </resources>
