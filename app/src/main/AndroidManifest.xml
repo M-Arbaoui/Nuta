@@ -653,6 +653,160 @@
         <meta-data
             android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
             android:value="com.music.bitchord.playback.cast.CastOptionsProvider" />
+        <activity-alias
+            android:name=".LauncherAurora"
+            android:enabled="false"
+            android:theme="@style/Theme.BitChord.Launch.LauncherAurora"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_aurora"
+            android:roundIcon="@mipmap/ic_launcher_aurora"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherDeepSpace"
+            android:enabled="false"
+            android:theme="@style/Theme.BitChord.Launch.LauncherDeepSpace"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_deep_space"
+            android:roundIcon="@mipmap/ic_launcher_deep_space"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherRoseGold"
+            android:enabled="false"
+            android:theme="@style/Theme.BitChord.Launch.LauncherRoseGold"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_rose_gold"
+            android:roundIcon="@mipmap/ic_launcher_rose_gold"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherEmerald"
+            android:enabled="false"
+            android:theme="@style/Theme.BitChord.Launch.LauncherEmerald"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_emerald"
+            android:roundIcon="@mipmap/ic_launcher_emerald"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherIce"
+            android:enabled="false"
+            android:theme="@style/Theme.BitChord.Launch.LauncherIce"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_ice"
+            android:roundIcon="@mipmap/ic_launcher_ice"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherIvory"
+            android:enabled="false"
+            android:theme="@style/Theme.BitChord.Launch.LauncherIvory"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_ivory"
+            android:roundIcon="@mipmap/ic_launcher_ivory"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherHolographic"
+            android:enabled="false"
+            android:theme="@style/Theme.BitChord.Launch.LauncherHolographic"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_holographic"
+            android:roundIcon="@mipmap/ic_launcher_holographic"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherDuotone"
+            android:enabled="false"
+            android:theme="@style/Theme.BitChord.Launch.LauncherDuotone"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_duotone"
+            android:roundIcon="@mipmap/ic_launcher_duotone"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherBlossom"
+            android:enabled="false"
+            android:theme="@style/Theme.BitChord.Launch.LauncherBlossom"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_blossom"
+            android:roundIcon="@mipmap/ic_launcher_blossom"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherCobalt"
+            android:enabled="false"
+            android:theme="@style/Theme.BitChord.Launch.LauncherCobalt"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_cobalt"
+            android:roundIcon="@mipmap/ic_launcher_cobalt"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherTerracotta"
+            android:enabled="false"
+            android:theme="@style/Theme.BitChord.Launch.LauncherTerracotta"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_terracotta"
+            android:roundIcon="@mipmap/ic_launcher_terracotta"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
     </application>
 
 </manifest>

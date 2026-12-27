@@ -1648,4 +1648,19 @@
     <string name="connect_download_pc_subtitle">The desktop app, free on GitHub</string>
     <string name="automix_same_album">Mix album tracks</string>
     <string name="automix_same_album_subtitle">Blend songs in a row from the same album too, instead of playing them gapless</string>
+    <string name="icon_aurora" translatable="false">Aurora</string>
+    <string name="icon_deep_space" translatable="false">Deep Space</string>
+    <string name="icon_rose_gold" translatable="false">Rose Gold</string>
+    <string name="icon_emerald" translatable="false">Emerald</string>
+    <string name="icon_ice" translatable="false">Ice</string>
+    <string name="icon_ivory" translatable="false">Ivory</string>
+    <string name="icon_holographic" translatable="false">Holographic</string>
+    <string name="icon_duotone" translatable="false">Duotone</string>
+    <string name="icon_blossom" translatable="false">Blossom</string>
+    <string name="icon_cobalt" translatable="false">Cobalt</string>
+    <string name="icon_terracotta" translatable="false">Terracotta</string>
+    <string name="theme_forest" translatable="false">Forest</string>
+    <string name="theme_sunset" translatable="false">Sunset</string>
+    <string name="theme_ocean" translatable="false">Ocean</string>
+    <string name="theme_mocha" translatable="false">Mocha</string>
 </resources>

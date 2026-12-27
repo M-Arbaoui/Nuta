@@ -168,6 +168,23 @@ enum class ThemeMode(val label: String) {
 
     /** Muted lilac on slate: the closest of the six to the neutral themes. */
     CERAMIC_CLAY("Ceramic Clay"),
+
+    /*
+     * Four more looks, each named for the palette it paints and each carrying its
+     * own icon: the same app again, with the surfaces and the accent moved.
+     */
+
+    /** Sage green on deep forest green-black. */
+    FOREST("Forest"),
+
+    /** Coral on warm ember: the warmest of the set. */
+    SUNSET("Sunset"),
+
+    /** Sky blue on deep sea navy, cool and crisp. */
+    OCEAN("Ocean"),
+
+    /** Caramel on coffee-black: the softest of the set. */
+    MOCHA("Mocha"),
 }
 
 /**

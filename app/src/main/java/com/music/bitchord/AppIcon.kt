@@ -56,6 +56,25 @@ enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val p
     GoldEdition("LauncherGoldEdition", R.mipmap.ic_launcher_gold_edition, R.string.icon_gold_edition),
     LightMode("LauncherLightMode", R.mipmap.ic_launcher_light_mode, R.string.icon_light_mode),
     ContourStyle("LauncherContourStyle", R.mipmap.ic_launcher_contour_style, R.string.icon_contour_style),
+
+    /*
+     * The second sheet, less Noir. Nine of these are icons and nothing else.
+     * Emerald and Terracotta also carry a theme of their own (Forest and Mocha);
+     * Sunset and Ocean are carried by the two icons already here for their
+     * palettes, Ceramic Clay and Liquid Chrome, so a theme change lands on a mark
+     * that was drawn for it rather than on a stranger.
+     */
+    Aurora("LauncherAurora", R.mipmap.ic_launcher_aurora, R.string.icon_aurora),
+    DeepSpace("LauncherDeepSpace", R.mipmap.ic_launcher_deep_space, R.string.icon_deep_space),
+    RoseGold("LauncherRoseGold", R.mipmap.ic_launcher_rose_gold, R.string.icon_rose_gold),
+    Emerald("LauncherEmerald", R.mipmap.ic_launcher_emerald, R.string.icon_emerald),
+    Ice("LauncherIce", R.mipmap.ic_launcher_ice, R.string.icon_ice),
+    Ivory("LauncherIvory", R.mipmap.ic_launcher_ivory, R.string.icon_ivory),
+    Holographic("LauncherHolographic", R.mipmap.ic_launcher_holographic, R.string.icon_holographic),
+    Duotone("LauncherDuotone", R.mipmap.ic_launcher_duotone, R.string.icon_duotone),
+    Blossom("LauncherBlossom", R.mipmap.ic_launcher_blossom, R.string.icon_blossom),
+    Cobalt("LauncherCobalt", R.mipmap.ic_launcher_cobalt, R.string.icon_cobalt),
+    Terracotta("LauncherTerracotta", R.mipmap.ic_launcher_terracotta, R.string.icon_terracotta),
     ;
 
     private fun component(context: Context) =
@@ -77,6 +96,10 @@ enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val p
             ThemeMode.PRISMATIC_LAYERS -> PrismaticLayers
             ThemeMode.PINK_BLUSH -> PinkBlush
             ThemeMode.CERAMIC_CLAY -> CeramicClay
+            ThemeMode.FOREST -> Emerald
+            ThemeMode.SUNSET -> CeramicClay
+            ThemeMode.OCEAN -> LiquidChrome
+            ThemeMode.MOCHA -> Terracotta
         }
 
         private fun prefs(context: Context) =

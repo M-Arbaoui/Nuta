@@ -12,4 +12,15 @@
     <color name="ic_launcher_background_gold_edition">#1A1207</color>
     <color name="ic_launcher_background_light_mode">#FBF7EE</color>
     <color name="ic_launcher_background_contour_style">#110722</color>
+    <color name="ic_launcher_background_aurora">#070B12</color>
+    <color name="ic_launcher_background_deep_space">#05060E</color>
+    <color name="ic_launcher_background_rose_gold">#1A0E12</color>
+    <color name="ic_launcher_background_emerald">#04150F</color>
+    <color name="ic_launcher_background_ice">#06131F</color>
+    <color name="ic_launcher_background_ivory">#171310</color>
+    <color name="ic_launcher_background_holographic">#0A0912</color>
+    <color name="ic_launcher_background_duotone">#12111A</color>
+    <color name="ic_launcher_background_blossom">#170F14</color>
+    <color name="ic_launcher_background_cobalt">#050B18</color>
+    <color name="ic_launcher_background_terracotta">#170F0C</color>
 </resources>

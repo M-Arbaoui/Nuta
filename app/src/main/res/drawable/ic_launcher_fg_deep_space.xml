@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Deep Space icon foreground: the N Wave, ic_logo.xml's stroke three times at
+     x -40 / -20 / 0, one shade per stroke, each shade running along the stroke so
+     the terminals carry their own tone. Vector only: nothing here is a raster, so
+     no dark fringe can appear at the edges. The mark sits inside the 66dp safe
+     zone of the 108dp adaptive icon. A field of faint stars sits behind it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M40.01,27.46 a0.6,0.6 0 1,0 1.20,0 a0.6,0.6 0 1,0 -1.20,0M20.06,54.57 a0.35,0.35 0 1,0 0.70,0 a0.35,0.35 0 1,0 -0.70,0M47.91,78.84 a0.35,0.35 0 1,0 0.70,0 a0.35,0.35 0 1,0 -0.70,0M60.15,19.77 a0.35,0.35 0 1,0 0.70,0 a0.35,0.35 0 1,0 -0.70,0M57.86,26.12 a0.45,0.45 0 1,0 0.90,0 a0.45,0.45 0 1,0 -0.90,0M29.14,60.20 a0.6,0.6 0 1,0 1.20,0 a0.6,0.6 0 1,0 -1.20,0M42.16,53.75 a0.45,0.45 0 1,0 0.90,0 a0.45,0.45 0 1,0 -0.90,0M70.01,83.42 a0.45,0.45 0 1,0 0.90,0 a0.45,0.45 0 1,0 -0.90,0M86.89,43.02 a0.6,0.6 0 1,0 1.20,0 a0.6,0.6 0 1,0 -1.20,0M53.07,32.58 a0.45,0.45 0 1,0 0.90,0 a0.45,0.45 0 1,0 -0.90,0M71.67,46.24 a0.45,0.45 0 1,0 0.90,0 a0.45,0.45 0 1,0 -0.90,0M28.19,46.52 a0.45,0.45 0 1,0 0.90,0 a0.45,0.45 0 1,0 -0.90,0M47.11,43.27 a0.45,0.45 0 1,0 0.90,0 a0.45,0.45 0 1,0 -0.90,0M33.13,52.86 a0.6,0.6 0 1,0 1.20,0 a0.6,0.6 0 1,0 -1.20,0"
+        android:fillColor="#1AE8E8FF" />
+    <path android:pathData="M47.90,39.88 a0.6,0.6 0 1,0 1.20,0 a0.6,0.6 0 1,0 -1.20,0M53.18,42.10 a0.45,0.45 0 1,0 0.90,0 a0.45,0.45 0 1,0 -0.90,0M61.68,21.56 a0.6,0.6 0 1,0 1.20,0 a0.6,0.6 0 1,0 -1.20,0M28.09,42.00 a0.45,0.45 0 1,0 0.90,0 a0.45,0.45 0 1,0 -0.90,0M65.88,20.61 a0.6,0.6 0 1,0 1.20,0 a0.6,0.6 0 1,0 -1.20,0M64.73,91.48 a0.45,0.45 0 1,0 0.90,0 a0.45,0.45 0 1,0 -0.90,0"
+        android:fillColor="#29E8E8FF" />
+    <path android:pathData="M21.06,56.73 a0.45,0.45 0 1,0 0.90,0 a0.45,0.45 0 1,0 -0.90,0M48.61,21.31 a0.35,0.35 0 1,0 0.70,0 a0.35,0.35 0 1,0 -0.70,0M63.58,60.31 a0.35,0.35 0 1,0 0.70,0 a0.35,0.35 0 1,0 -0.70,0M56.49,59.39 a0.6,0.6 0 1,0 1.20,0 a0.6,0.6 0 1,0 -1.20,0M43.95,57.63 a0.35,0.35 0 1,0 0.70,0 a0.35,0.35 0 1,0 -0.70,0M19.93,31.65 a0.6,0.6 0 1,0 1.20,0 a0.6,0.6 0 1,0 -1.20,0M43.13,34.88 a0.35,0.35 0 1,0 0.70,0 a0.35,0.35 0 1,0 -0.70,0M74.82,22.22 a0.45,0.45 0 1,0 0.90,0 a0.45,0.45 0 1,0 -0.90,0M18.38,66.78 a0.6,0.6 0 1,0 1.20,0 a0.6,0.6 0 1,0 -1.20,0M75.52,78.19 a0.45,0.45 0 1,0 0.90,0 a0.45,0.45 0 1,0 -0.90,0M79.39,87.80 a0.45,0.45 0 1,0 0.90,0 a0.45,0.45 0 1,0 -0.90,0M77.82,81.66 a0.45,0.45 0 1,0 0.90,0 a0.45,0.45 0 1,0 -0.90,0M27.12,29.39 a0.35,0.35 0 1,0 0.70,0 a0.35,0.35 0 1,0 -0.70,0M35.52,16.31 a0.45,0.45 0 1,0 0.90,0 a0.45,0.45 0 1,0 -0.90,0"
+        android:fillColor="#38E8E8FF" />
+    <group android:translateX="24.65" android:translateY="29.25" android:scaleX="0.22" android:scaleY="0.22">
+        <group android:translateX="-40">
+            <path android:pathData="M71,200 L66,110 C65,80 90,62 118,72 C150,85 175,130 200,142 C225,152 245,130 240,100 L229,25"
+                android:strokeWidth="20"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round">
+                <aapt:attr name="android:strokeColor">
+                    <gradient
+                        android:startX="20" android:startY="210"
+                        android:endX="250" android:endY="20"
+                        android:startColor="#FF312E81" android:endColor="#FF4338CA"
+                        android:type="linear" />
+                </aapt:attr>
+            </path>
+        </group>
+        <group android:translateX="-20">
+            <path android:pathData="M71,200 L66,110 C65,80 90,62 118,72 C150,85 175,130 200,142 C225,152 245,130 240,100 L229,25"
+                android:strokeWidth="20"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round">
+                <aapt:attr name="android:strokeColor">
+                    <gradient
+                        android:startX="20" android:startY="210"
+                        android:endX="250" android:endY="20"
+                        android:startColor="#FF4338CA" android:endColor="#FF7C3AED"
+                        android:type="linear" />
+                </aapt:attr>
+            </path>
+        </group>
+        <group android:translateX="0">
+            <path android:pathData="M71,200 L66,110 C65,80 90,62 118,72 C150,85 175,130 200,142 C225,152 245,130 240,100 L229,25"
+                android:strokeWidth="20"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round">
+                <aapt:attr name="android:strokeColor">
+                    <gradient
+                        android:startX="20" android:startY="210"
+                        android:endX="250" android:endY="20"
+                        android:startColor="#FF7C3AED" android:endColor="#FFA78BFA"
+                        android:type="linear" />
+                </aapt:attr>
+            </path>
+        </group>
+    </group>
+</vector>

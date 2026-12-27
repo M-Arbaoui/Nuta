@@ -63,4 +63,37 @@
     <style name="Theme.BitChord.Launch.ContourStyle" parent="Theme.BitChord">
         <item name="android:windowBackground">@color/ic_launcher_background_contour_style</item>
     </style>
+    <style name="Theme.BitChord.Launch.LauncherAurora" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_aurora</item>
+    </style>
+    <style name="Theme.BitChord.Launch.LauncherDeepSpace" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_deep_space</item>
+    </style>
+    <style name="Theme.BitChord.Launch.LauncherRoseGold" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_rose_gold</item>
+    </style>
+    <style name="Theme.BitChord.Launch.LauncherEmerald" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_emerald</item>
+    </style>
+    <style name="Theme.BitChord.Launch.LauncherIce" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_ice</item>
+    </style>
+    <style name="Theme.BitChord.Launch.LauncherIvory" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_ivory</item>
+    </style>
+    <style name="Theme.BitChord.Launch.LauncherHolographic" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_holographic</item>
+    </style>
+    <style name="Theme.BitChord.Launch.LauncherDuotone" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_duotone</item>
+    </style>
+    <style name="Theme.BitChord.Launch.LauncherBlossom" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_blossom</item>
+    </style>
+    <style name="Theme.BitChord.Launch.LauncherCobalt" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_cobalt</item>
+    </style>
+    <style name="Theme.BitChord.Launch.LauncherTerracotta" parent="Theme.BitChord">
+        <item name="android:windowBackground">@color/ic_launcher_background_terracotta</item>
+    </style>
 </resources>

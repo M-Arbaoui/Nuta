@@ -124,6 +124,22 @@ private val ceramicClay = NutaStyle(
     page = Color(0xFF0E1018), card = Color(0xFF1A1C26), chip = Color(0xFF343849),
     line = Color(0xFF454B60), accent = Color(0xFFA9A6E0),
 )
+private val forest = NutaStyle(
+    page = Color(0xFF0A1210), card = Color(0xFF121E1A), chip = Color(0xFF1E2E27),
+    line = Color(0xFF2E443A), accent = Color(0xFF7FD1A0),
+)
+private val sunset = NutaStyle(
+    page = Color(0xFF150F0E), card = Color(0xFF221614), chip = Color(0xFF33211D),
+    line = Color(0xFF46302A), accent = Color(0xFFFF8A5B),
+)
+private val ocean = NutaStyle(
+    page = Color(0xFF061019), card = Color(0xFF0D1B28), chip = Color(0xFF16293A),
+    line = Color(0xFF22394E), accent = Color(0xFF38BDF8),
+)
+private val mocha = NutaStyle(
+    page = Color(0xFF12100C), card = Color(0xFF1C1913), chip = Color(0xFF2A251C),
+    line = Color(0xFF3A3327), accent = Color(0xFFD9A566),
+)
 
 /**
  * The ink a filled button's label is set in, picked from the accent's own
@@ -291,6 +307,10 @@ fun BitChordTheme(
             ThemeMode.PRISMATIC_LAYERS -> nutaStyleColors(prismaticLayers)
             ThemeMode.PINK_BLUSH -> nutaStyleColors(pinkBlush)
             ThemeMode.CERAMIC_CLAY -> nutaStyleColors(ceramicClay)
+            ThemeMode.FOREST -> nutaStyleColors(forest)
+            ThemeMode.SUNSET -> nutaStyleColors(sunset)
+            ThemeMode.OCEAN -> nutaStyleColors(ocean)
+            ThemeMode.MOCHA -> nutaStyleColors(mocha)
         },
         typography = when {
             isPersian -> VazirmatnTypography
