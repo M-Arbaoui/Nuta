@@ -1,3 +1,5 @@
+![Nuta](Banner.png)
+
 # Nuta
 
 A free, open-source music app for Android and the web. Nuta streams from YouTube Music and shows your Spotify playlists on Home.
