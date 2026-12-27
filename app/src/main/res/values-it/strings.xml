@@ -444,7 +444,7 @@
     <string name="integrate_spotify_canvas">Configura Spotify Canvas</string>
     <string name="lastfm_login">Accesso Last.fm</string>
     <string name="lastfm_login_description">Accedi con il tuo account Last.fm per attivare lo scrobbling.</string>
-    <string name="lastfm_waiting_for_approval">Autorizza BitChord nella pagina di Last.fm, poi torna qui. Il resto avviene da sé.</string>
+    <string name="lastfm_waiting_for_approval">Autorizza Nuta nella pagina di Last.fm, poi torna qui. Il resto avviene da sé.</string>
     <string name="lastfm_continue_in_browser">Continua su Last.fm</string>
     <string name="lastfm_open_again">Riapri Last.fm</string>
     <string name="lastfm_sign_in_expired">L\'accesso è scaduto. Tocca Continua su Last.fm per riprovare.</string>
@@ -853,7 +853,7 @@
     <string name="listen_together_leave">Esci dal party</string>
     <string name="auto_party_leave_confirm">Tocca di nuovo per uscire</string>
     <string name="auto_local_permission_title">Consenti l’accesso alla musica del telefono</string>
-    <string name="auto_local_permission_subtitle">Apri BitChord sul telefono per consentirlo</string>
+    <string name="auto_local_permission_subtitle">Apri Nuta sul telefono per consentirlo</string>
     <string name="auto_party_ended">Il party è finito</string>
     <string name="listen_together_leave_subtitle">Gli altri continuano ad ascoltare</string>
     <string name="listen_together_reconnecting">Riconnessione…</string>
@@ -1609,7 +1609,7 @@
     <string name="proxy_auth_failed">Il proxy ha rifiutato il nome utente o la password.</string>
     <string name="proxy_credentials_hint">Solo se il proxy li richiede. La password è memorizzata cifrata su questo dispositivo.</string>
     <string name="proxy_enable">Usa un proxy</string>
-    <string name="proxy_enable_subtitle">Invia le richieste di rete di BitChord tramite il proxy sottostante.</string>
+    <string name="proxy_enable_subtitle">Invia le richieste di rete di Nuta tramite il proxy sottostante.</string>
     <string name="proxy_host">Host</string>
     <string name="proxy_host_hint">proxy.example.com o 192.0.2.10</string>
     <string name="proxy_host_required">Inserisci l\'host del proxy.</string>
@@ -1630,7 +1630,7 @@
     <string name="proxy_protocol_socks5">SOCKS5</string>
     <string name="proxy_reset">Ripristina</string>
     <string name="proxy_save">Salva</string>
-    <string name="proxy_subtitle">Instrada BitChord tramite un proxy HTTP, HTTPS o SOCKS5.</string>
+    <string name="proxy_subtitle">Instrada Nuta tramite un proxy HTTP, HTTPS o SOCKS5.</string>
     <string name="proxy_test">Verifica connessione</string>
     <string name="proxy_test_failed">Impossibile connettersi: %1$s</string>
     <string name="proxy_test_ok">Connesso.</string>
@@ -1663,16 +1663,16 @@
     <string name="connect_pair_decline">Non ora</string>
     <string name="connect_playing_on">In riproduzione su %1$s</string>
     <string name="connect_to_pc">Connetti al PC</string>
-    <string name="connect_subtitle">Riproduci su BitChord per desktop tramite Wi-Fi, hotspot o USB</string>
+    <string name="connect_subtitle">Riproduci su Nuta per desktop tramite Wi-Fi, hotspot o USB</string>
     <string name="connect_off">Disattivato</string>
     <string name="connect_connected_to">Connesso a %1$s</string>
     <string name="connect_paired_count">%1$d associati</string>
     <string name="connect_visible">Visibile al tuo PC</string>
-    <string name="connect_visible_subtitle">Consente a BitChord su un PC di questa rete di trovare questo telefono. Solo i PC associati possono controllarlo.</string>
+    <string name="connect_visible_subtitle">Consente a Nuta su un PC di questa rete di trovare questo telefono. Solo i PC associati possono controllarlo.</string>
     <string name="connect_this_phone">Nome</string>
     <string name="connect_your_pcs">I tuoi PC</string>
     <string name="connect_no_pcs">Nessun PC associato</string>
-    <string name="connect_how_to_pair">Sul PC apri BitChord → Devices → Pair a phone, poi accetta il codice qui.</string>
+    <string name="connect_how_to_pair">Sul PC apri Nuta → Devices → Pair a phone, poi accetta il codice qui.</string>
     <string name="connect_peer_connected">Connesso</string>
     <string name="connect_peer_playing">In riproduzione: %1$s</string>
     <string name="connect_peer_away">Non su questa rete</string>

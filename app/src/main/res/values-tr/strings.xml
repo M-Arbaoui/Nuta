@@ -430,7 +430,7 @@
     <string name="integrate_spotify_canvas">Spotify Canvas\'ı kur</string>
     <string name="lastfm_login">Last.fm girişi</string>
     <string name="lastfm_login_description">Scrobbling\'i etkinleştirmek için Last.fm hesabınızla giriş yapın.</string>
-    <string name="lastfm_waiting_for_approval">Last.fm sayfasında BitChord\'a izin verin, ardından buraya dönün. Gerisi kendiliğinden tamamlanır.</string>
+    <string name="lastfm_waiting_for_approval">Last.fm sayfasında Nuta\'a izin verin, ardından buraya dönün. Gerisi kendiliğinden tamamlanır.</string>
     <string name="lastfm_continue_in_browser">Last.fm\'e devam et</string>
     <string name="lastfm_open_again">Last.fm\'i yeniden aç</string>
     <string name="lastfm_sign_in_expired">Bu oturum açma işleminin süresi doldu. Yeniden denemek için Last.fm\'e devam et\'e dokunun.</string>
@@ -839,7 +839,7 @@
     <string name="listen_together_leave">Partiden ayrıl</string>
     <string name="auto_party_leave_confirm">Ayrılmak için tekrar dokunun</string>
     <string name="auto_local_permission_title">Telefonundaki müziklere erişime izin ver</string>
-    <string name="auto_local_permission_subtitle">İzin vermek için telefonunda BitChord’u aç</string>
+    <string name="auto_local_permission_subtitle">İzin vermek için telefonunda Nuta’u aç</string>
     <string name="auto_party_ended">Parti sona erdi</string>
     <string name="listen_together_leave_subtitle">Diğerleri dinlemeye devam eder</string>
     <string name="listen_together_reconnecting">Yeniden bağlanılıyor…</string>
@@ -1622,7 +1622,7 @@
     <string name="proxy_auth_failed">Proxy kullanıcı adını veya parolayı reddetti.</string>
     <string name="proxy_credentials_hint">Yalnızca proxy isterse girin. Parola bu cihazda şifrelenmiş olarak saklanır.</string>
     <string name="proxy_enable">Proxy kullan</string>
-    <string name="proxy_enable_subtitle">BitChord\'un ağ isteklerini aşağıdaki proxy üzerinden gönder.</string>
+    <string name="proxy_enable_subtitle">Nuta\'un ağ isteklerini aşağıdaki proxy üzerinden gönder.</string>
     <string name="proxy_host">Sunucu</string>
     <string name="proxy_host_hint">proxy.example.com veya 192.0.2.10</string>
     <string name="proxy_host_required">Proxy sunucusunu girin.</string>
@@ -1643,7 +1643,7 @@
     <string name="proxy_protocol_socks5">SOCKS5</string>
     <string name="proxy_reset">Sıfırla</string>
     <string name="proxy_save">Kaydet</string>
-    <string name="proxy_subtitle">BitChord\'u bir HTTP, HTTPS veya SOCKS5 proxy üzerinden yönlendir.</string>
+    <string name="proxy_subtitle">Nuta\'u bir HTTP, HTTPS veya SOCKS5 proxy üzerinden yönlendir.</string>
     <string name="proxy_test">Bağlantıyı test et</string>
     <string name="proxy_test_failed">Bağlanılamadı: %1$s</string>
     <string name="proxy_test_ok">Bağlandı.</string>
@@ -1676,16 +1676,16 @@
     <string name="connect_pair_decline">Şimdi değil</string>
     <string name="connect_playing_on">%1$s cihazında çalınıyor</string>
     <string name="connect_to_pc">Bilgisayara bağlan</string>
-    <string name="connect_subtitle">Wi-Fi, erişim noktası veya USB üzerinden masaüstü BitChord’da çalın</string>
+    <string name="connect_subtitle">Wi-Fi, erişim noktası veya USB üzerinden masaüstü Nuta’da çalın</string>
     <string name="connect_off">Kapalı</string>
     <string name="connect_connected_to">%1$s cihazına bağlı</string>
     <string name="connect_paired_count">%1$d eşleştirildi</string>
     <string name="connect_visible">Bilgisayarınıza görünür</string>
-    <string name="connect_visible_subtitle">Bu ağdaki bir bilgisayarda çalışan BitChord’un bu telefonu bulmasını sağlar. Yalnızca eşleştirdiğiniz bilgisayarlar telefonu denetleyebilir.</string>
+    <string name="connect_visible_subtitle">Bu ağdaki bir bilgisayarda çalışan Nuta’un bu telefonu bulmasını sağlar. Yalnızca eşleştirdiğiniz bilgisayarlar telefonu denetleyebilir.</string>
     <string name="connect_this_phone">Ad</string>
     <string name="connect_your_pcs">Bilgisayarlarınız</string>
     <string name="connect_no_pcs">Henüz eşleştirilmiş bilgisayar yok</string>
-    <string name="connect_how_to_pair">Bilgisayarınızda BitChord → Devices → Pair a phone bölümünü açın, ardından kodu burada onaylayın.</string>
+    <string name="connect_how_to_pair">Bilgisayarınızda Nuta → Devices → Pair a phone bölümünü açın, ardından kodu burada onaylayın.</string>
     <string name="connect_peer_connected">Bağlı</string>
     <string name="connect_peer_playing">%1$s çalıyor</string>
     <string name="connect_peer_away">Bu ağda değil</string>
