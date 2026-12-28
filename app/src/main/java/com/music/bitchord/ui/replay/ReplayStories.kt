@@ -67,6 +67,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -485,11 +486,11 @@ private fun StoryPage(
                     ReplayStoryPage.INTRO -> Intro(summary, headline)
                     ReplayStoryPage.MINUTES -> Minutes(summary, headline)
                     ReplayStoryPage.SONGS ->
-                        Leaderboard(headline, summary.songRows(STORY_ROWS), circular = false)
+                        Leaderboard(summary, page, headline, summary.songRows(STORY_ROWS), circular = false)
                     ReplayStoryPage.ARTISTS ->
-                        Leaderboard(headline, summary.artistRows(STORY_ROWS), circular = true)
+                        Leaderboard(summary, page, headline, summary.artistRows(STORY_ROWS), circular = true)
                     ReplayStoryPage.ALBUMS ->
-                        Leaderboard(headline, summary.albumRows(STORY_ROWS), circular = false)
+                        Leaderboard(summary, page, headline, summary.albumRows(STORY_ROWS), circular = false)
                     ReplayStoryPage.GENRES -> Genres(summary, headline)
                     ReplayStoryPage.HABITS -> Habits(summary, headline)
                     ReplayStoryPage.SUMMARY -> Recap(summary, headline)
@@ -830,6 +831,209 @@ private fun HourCurve(hours: List<Long>, ink: StoryInk, modifier: Modifier = Mod
 
 // ── The cards ───────────────────────────────────────────────────────────────
 
+/**
+ * How much of the period one artist took.
+ *
+ * The hero above already says who and how long; what a card cannot say by
+ * naming a number is whether that is a lot, and the only thing that answers it
+ * is the whole. Every artist's minutes belong to that artist alone, so this is a
+ * partition of the listening time rather than a slice of something overlapping,
+ * and the share can be read literally.
+ */
+@Composable
+private fun ArtistShareBand(summary: ReplaySummary, ink: StoryInk) {
+    val context = LocalContext.current
+    val lead = summary.artists.firstOrNull() ?: return
+    if (summary.totalMs <= 0L) return
+    val share = lead.ms.toFloat() / summary.totalMs.toFloat()
+    StoryLabel(stringResource(R.string.replay_artist_share), ink)
+    Spacer(Modifier.height(6.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        ShareFigure(shareText(share), ink)
+        Spacer(Modifier.width(18.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(
+                    R.string.replay_of_what_you_played,
+                    formatListening(context, summary.totalMs),
+                ),
+                style = bandCaption(),
+                color = ink.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(9.dp))
+            ShareTrack(share, ink)
+        }
+    }
+}
+
+/**
+ * The two plays counts that make the total mean something.
+ *
+ * A thousand plays sounds like a lot until it is divided by the songs it came
+ * from, and the bar is what shows the division: the top song against the
+ * average, on one scale, which is the whole of what "on repeat" looks like.
+ */
+@Composable
+private fun PlaysBand(summary: ReplaySummary, ink: StoryInk) {
+    val lead = summary.songs.firstOrNull() ?: return
+    if (summary.totalPlays <= 0 || summary.distinctSongs <= 0) return
+    val top = lead.plays.coerceAtLeast(1)
+    val average = summary.totalPlays.toFloat() / summary.distinctSongs.toFloat()
+    StoryLabel(stringResource(R.string.replay_plays_per_song), ink)
+    Spacer(Modifier.height(6.dp))
+    PlaysBar(
+        label = stringResource(R.string.replay_top_song_row),
+        value = grouped(top.toLong()),
+        fraction = 1f,
+        ink = ink,
+    )
+    PlaysBar(
+        label = stringResource(R.string.replay_average_song),
+        value = String.format(Locale.US, "%.1f", average),
+        fraction = average / top.toFloat(),
+        ink = ink,
+    )
+}
+
+/**
+ * How far the top five albums reach into the period.
+ *
+ * Five segments and then the unlit rest, the same way the genre ring leaves its
+ * remainder dark: the card names five and the bar shows how much of the whole
+ * those five are, so the shape cannot flatter them by measuring them only
+ * against each other.
+ */
+@Composable
+private fun AlbumShareBand(summary: ReplaySummary, ink: StoryInk) {
+    if (summary.totalMs <= 0L) return
+    val top = summary.albums.take(5)
+    if (top.isEmpty()) return
+    val held = top.sumOf { it.ms }
+    if (held <= 0L) return
+    val share = held.toFloat() / summary.totalMs.toFloat()
+    StoryLabel(
+        stringResource(R.string.replay_top_albums, grouped(top.size.toLong())),
+        ink,
+    )
+    Spacer(Modifier.height(6.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        ShareFigure(shareText(share), ink)
+        Spacer(Modifier.width(18.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.replay_of_your_listening),
+                style = bandCaption(),
+                color = ink.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(9.dp))
+            StackedTrack(top.map { it.ms.toFloat() / summary.totalMs.toFloat() }, ink)
+        }
+    }
+}
+
+/** A share as it is printed: never "0%", which reads as nothing rather than little. */
+private fun shareText(share: Float): String {
+    val percent = (share * 100f).roundToInt()
+    return if (percent < 1) "<1%" else "$percent%"
+}
+
+/** The figure at the head of a band, in the same ink and tracking as the card's own. */
+@Composable
+private fun ShareFigure(text: String, ink: StoryInk) {
+    Text(
+        text = text,
+        style = huge(BAND_FIGURE_SIZE.sp).copy(
+            letterSpacing = (BAND_FIGURE_SIZE * NUMERAL_TRACKING).sp,
+            brush = Brush.verticalGradient(listOf(ink.ink, ink.inkDeep)),
+        ),
+        maxLines = 1,
+    )
+}
+
+/** The line under a band's label: what the figure is a share of. */
+@Composable
+private fun bandCaption() = MaterialTheme.typography.bodySmall.copy(
+    fontSize = 12.5.sp,
+    lineHeight = 16.sp,
+    fontWeight = FontWeight.W500,
+)
+
+/** One proportion of a whole, drawn as a track that is filled to it. */
+@Composable
+private fun ShareTrack(fraction: Float, ink: StoryInk, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(TRACK_HEIGHT)
+            .clip(RoundedCornerShape(TRACK_HEIGHT / 2))
+            .background(ink.faint),
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth(fraction.coerceIn(0.015f, 1f))
+                .fillMaxHeight()
+                .clip(RoundedCornerShape(TRACK_HEIGHT / 2))
+                .background(Brush.horizontalGradient(listOf(ink.ink, ink.inkDeep))),
+        )
+    }
+}
+
+/** Several proportions of one whole, stepped down from the accent like the ring. */
+@Composable
+private fun StackedTrack(fractions: List<Float>, ink: StoryInk, modifier: Modifier = Modifier) {
+    if (fractions.isEmpty()) return
+    Row(
+        modifier
+            .fillMaxWidth()
+            .height(TRACK_HEIGHT)
+            .clip(RoundedCornerShape(TRACK_HEIGHT / 2))
+            .background(ink.faint),
+    ) {
+        fractions.forEachIndexed { index, fraction ->
+            Box(
+                Modifier
+                    .weight(fraction.coerceAtLeast(0.002f))
+                    .fillMaxHeight()
+                    .background(ink.segment(index)),
+            )
+        }
+    }
+}
+
+/** One plays count against the biggest one, with its own figure at the end. */
+@Composable
+private fun PlaysBar(label: String, value: String, fraction: Float, ink: StoryInk) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = bandCaption(),
+            color = ink.muted,
+            maxLines = 1,
+            modifier = Modifier.width(92.dp),
+        )
+        Box(Modifier.weight(1f)) { ShareTrack(fraction, ink) }
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontSize = 15.sp,
+                fontWeight = FontWeight.W700,
+                letterSpacing = 0.sp,
+            ),
+            color = Color.White,
+            textAlign = TextAlign.End,
+            maxLines = 1,
+            modifier = Modifier.width(48.dp),
+        )
+    }
+}
+
 @Composable
 private fun ColumnScope.Intro(summary: ReplaySummary, headline: List<HeadlineRun>) {
     Headline(headline)
@@ -895,17 +1099,20 @@ private fun ColumnScope.Minutes(summary: ReplaySummary, headline: List<HeadlineR
  */
 @Composable
 private fun ColumnScope.Leaderboard(
+    summary: ReplaySummary,
+    page: ReplayStoryPage,
     headline: List<HeadlineRun>,
     rows: List<ReplayRow>,
     circular: Boolean,
 ) {
     val context = LocalContext.current
+    val ink = storyInk()
     val lead = rows.firstOrNull() ?: return
     val shape = if (circular) CircleShape else RoundedCornerShape(10.dp)
     Headline(headline)
-    Spacer(Modifier.height(18.dp))
+    Spacer(Modifier.height(14.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Cover(lead.artworkUrl, lead.title, 116.dp, shape, HEADER_ART_PX, elevated = true)
+        Cover(lead.artworkUrl, lead.title, 100.dp, shape, HEADER_ART_PX, elevated = true)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -940,9 +1147,20 @@ private fun ColumnScope.Leaderboard(
         }
     }
     Spacer(Modifier.weight(1f))
+    // The band these three cards were missing: the hero at the top and the list
+    // at the foot left the middle of the card empty, which read as a card that
+    // had not finished loading. Each one answers a question its own rows cannot,
+    // from the same minutes and plays they print.
+    when (page) {
+        ReplayStoryPage.ARTISTS -> ArtistShareBand(summary, ink)
+        ReplayStoryPage.SONGS -> PlaysBand(summary, ink)
+        ReplayStoryPage.ALBUMS -> AlbumShareBand(summary, ink)
+        else -> Unit
+    }
+    Spacer(Modifier.weight(1f))
     rows.drop(1).forEach { row ->
         Row(
-            Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            Modifier.fillMaxWidth().padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             RankBadge(row.rank, AccentRed)
@@ -1315,6 +1533,14 @@ private val BAND_PAGES = setOf(ReplayStoryPage.GENRES, ReplayStoryPage.HABITS, R
  */
 private const val NUMERAL_TRACKING = -0.04f
 
+/**
+ * The figure's own style, which the shared card figure and the band figures both
+ * start from so a 34sp share and a 112sp minute count are the same face.
+ */
+private val Huge = TextStyle(fontWeight = FontWeight.W900, color = Color.White)
+
+private fun huge(size: TextUnit) = Huge.copy(fontSize = size, lineHeight = size * 0.95f)
+
 /** The figure's size, by how long the number is: a lifetime is longer than a week. */
 private fun figureSize(figure: String): Float = when {
     figure.length <= 3 -> 112f
@@ -1334,6 +1560,10 @@ private const val RING_GAP = 2.4f
 
 /** The height of the hour curve, ticks and peak label included. */
 private val CURVE_HEIGHT = 150.dp
+
+/** A band's figure, and the track a share is drawn on. */
+private const val BAND_FIGURE_SIZE = 34f
+private val TRACK_HEIGHT = 8.dp
 
 /**
  * The shape of a story card, everywhere. See [StoryFrame] for why it is fixed
