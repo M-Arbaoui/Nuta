@@ -877,7 +877,9 @@
     <string name="replay_hours_across">%1$s hours</string>
     <string name="replay_intro_end"> is ready.</string>
     <string name="replay_intro_start">Your </string>
+    <string name="replay_listening_by_hour">Listening by hour</string>
     <string name="replay_minutes_end"> with music.</string>
+    <string name="replay_minutes_listened">Minutes listened</string>
     <string name="replay_minutes_start">You spent </string>
     <string name="replay_minutes_value">%1$s</string>
     <plurals name="replay_minutes_unit">
@@ -887,6 +889,7 @@
     <string name="replay_mostly_around">%1$s</string>
     <string name="replay_private_counting">Built privately from your listening history on this device.</string>
     <string name="replay_share_card_description">A polished card with your main listening highlights.</string>
+    <string name="replay_genre_mix">Genre mix</string>
     <string name="replay_share_summary_description">A full picture with songs, artists, albums, genres, and habits.</string>
     <string name="replay_songs_end"> filled your month.</string>
     <string name="replay_songs_end_week"> filled your week.</string>

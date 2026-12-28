@@ -3,6 +3,7 @@ package com.music.bitchord.ui.replay
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -44,6 +46,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -52,6 +56,11 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
@@ -60,9 +69,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.ColorUtils
@@ -78,6 +89,8 @@ import com.music.bitchord.ui.player.MeshPalette
 import com.music.bitchord.ui.player.rememberArtworkColors
 import com.music.bitchord.ui.theme.AccentRed
 import kotlinx.coroutines.launch
+import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * The Replay as a run of full-screen cards you tap through.
@@ -208,10 +221,14 @@ fun ReplayStories(
 
 
     val page = pages.getOrElse(current) { ReplayStoryPage.INTRO }
-    val artwork = summary.storyArtwork(page)
-    // Rotated per card, so the backdrop is visibly a different colour on every
-    // one — see [storyHue].
-    val palette = rememberArtworkColors(artwork).rotated(storyHue(page))
+    // The three cards with a middle band are one set, so they are the exception
+    // to the rotation below: they take the colour of the record that defined the
+    // period — the same artwork the Replay page itself is washed in — and none
+    // of the per-card hue shift, so the ring, the curve and the figure are drawn
+    // on the same ground. Every other card keeps its own colour.
+    val banded = page in BAND_PAGES
+    val artwork = if (banded) summary.storyArtwork(ReplayStoryPage.SONGS) else summary.storyArtwork(page)
+    val palette = rememberArtworkColors(artwork).rotated(if (banded) 0f else storyHue(page))
 
     // The system bars are kept outside the frame rather than padded for inside
     // it: the card is a fixed canvas and its own margins are part of the
@@ -533,6 +550,284 @@ private fun Headline(parts: List<HeadlineRun>) {
     )
 }
 
+// ── The middle band ─────────────────────────────────────────────────────────
+
+/**
+ * The ink the three cards with a middle band are drawn in.
+ *
+ * One palette for Genres, Habits and Recap, built once per card off the app's
+ * own accent, so the ring, the curve and the figure read as one family: [accent]
+ * for whatever the card is answering, [ink] for the marks that carry the data,
+ * and two muted steps for everything that is only a caption.
+ *
+ * Every second tone is mixed from those rather than picked, which is the
+ * difference between three cards that match and three cards that happen to be
+ * violet on the same day.
+ */
+private class StoryInk(private val accentColor: Color) {
+    /** Whatever the card is answering: the lead ring segment, the peak, the glow. */
+    val accent: Color = accentColor
+
+    /** The data itself: the curve's line, the top of the figure. */
+    val ink: Color = lerp(Color.White, accentColor, 0.22f)
+
+    /** The figure's foot, where its gradient lands. */
+    val inkDeep: Color = lerp(Color.White, accentColor, 0.46f)
+
+    /** A caption that names something. */
+    val label: Color = Color.White.copy(alpha = 0.42f)
+
+    /** A caption that is read rather than named: the ring's centre, the foot line. */
+    val muted: Color = Color.White.copy(alpha = 0.55f)
+
+    /** The quietest step: every hairline on the three cards. */
+    val faint: Color = Color.White.copy(alpha = 0.10f)
+
+    /** The axis a chart sits on, a touch above a hairline. */
+    val axis: Color = Color.White.copy(alpha = 0.16f)
+
+    /** Axis labels. */
+    val tick: Color = Color.White.copy(alpha = 0.35f)
+
+    /** The peak's own name, the one label allowed to be loud. */
+    val labelStrong: Color = Color.White.copy(alpha = 0.85f)
+
+    /** Ring segments step down from the accent; they never leave it. */
+    fun segment(index: Int): Color = if (index == 0) {
+        accent
+    } else {
+        accent.copy(alpha = (0.52f - index * 0.09f).coerceAtLeast(0.14f))
+    }
+}
+
+@Composable
+private fun storyInk(): StoryInk = remember(AccentRed) { StoryInk(AccentRed) }
+
+/**
+ * The one small-caps style the three cards use.
+ *
+ * Only the size ever changes — a grid cell has less room than a band label —
+ * so the tracking and the weight stay identical and the captions read as one
+ * voice wherever they land.
+ */
+@Composable
+private fun labelStyle(size: TextUnit = 9.5.sp) = MaterialTheme.typography.labelSmall.copy(
+    fontSize = size,
+    lineHeight = size + 2.5.sp,
+    letterSpacing = 1.9.sp,
+    fontWeight = FontWeight.W600,
+)
+
+/**
+ * The small-caps line that says what a card's middle band is showing.
+ *
+ * The label cut with its tracking opened up, which is the one typographic move
+ * that separates a caption from a heading at this size — and the only kind of
+ * text on these cards that is allowed to be quiet.
+ */
+@Composable
+private fun StoryLabel(text: String, ink: StoryInk) {
+    Text(
+        text = text.uppercase(Locale.getDefault()),
+        style = labelStyle(),
+        color = ink.label,
+    )
+}
+
+/** A rule at the weight a printed one would be, rather than a divider. */
+@Composable
+private fun Hairline(color: Color) {
+    Box(Modifier.fillMaxWidth().height(0.5.dp).background(color))
+}
+
+/**
+ * The soft light a card's figure sits in.
+ *
+ * Taken from the shared accent rather than from the artwork, and kept at the
+ * edge of visible: it is there to lift the figure off the mesh behind it, not to
+ * be looked at. Same footprint as the figure itself, so it costs the card no
+ * height it would not otherwise have.
+ */
+@Composable
+private fun FocalGlow(ink: StoryInk, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val radius = size.minDimension * 0.85f
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(ink.accent.copy(alpha = 0.22f), Color.Transparent),
+                center = center,
+                radius = radius,
+            ),
+            radius = radius,
+            center = center,
+        )
+    }
+}
+
+/**
+ * Each genre's share of the period, as a ring.
+ *
+ * Built from [ReplayRow.ms] — the same minutes the rows under it print — so the
+ * picture and the figures can never tell different stories, and measured against
+ * every genre in the summary rather than against the five the card has room to
+ * name: the unlit stretch of the ring is the rest of the mix, so the shape is
+ * never a lie about what it leaves out. The first segment is the accent and the
+ * rest step down through it, which is how one genre reads as the answer without
+ * a legend saying so.
+ *
+ * Genre minutes are counted per artist tag and overlap, so this is the mix of
+ * the genres rather than a partition of the listening time — which is what the
+ * rows underneath have always meant too.
+ */
+@Composable
+private fun GenreRing(rows: List<ReplayRow>, total: Long, ink: StoryInk, modifier: Modifier = Modifier) {
+    if (total <= 0L || rows.isEmpty()) return
+    val lead = rows.first()
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val stroke = 9.dp.toPx()
+            drawArc(
+                color = ink.faint,
+                startAngle = 0f,
+                sweepAngle = 360f,
+                useCenter = false,
+                style = Stroke(width = stroke),
+                topLeft = Offset(stroke / 2f, stroke / 2f),
+                size = Size(size.width - stroke, size.height - stroke),
+            )
+            var start = -90f
+            rows.forEachIndexed { index, row ->
+                val sweep = 360f * row.ms.toFloat() / total.toFloat()
+                drawArc(
+                    color = ink.segment(index),
+                    startAngle = start + RING_GAP / 2f,
+                    sweepAngle = (sweep - RING_GAP).coerceAtLeast(0f),
+                    useCenter = false,
+                    style = Stroke(width = stroke),
+                    topLeft = Offset(stroke / 2f, stroke / 2f),
+                    size = Size(size.width - stroke, size.height - stroke),
+                )
+                start += sweep
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = "${(lead.ms * 100.0 / total).roundToInt()}%",
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontSize = 34.sp,
+                    lineHeight = 38.sp,
+                    fontWeight = FontWeight.W800,
+                    letterSpacing = (34f * NUMERAL_TRACKING).sp,
+                ),
+                color = ink.ink,
+            )
+            Text(
+                text = lead.title.uppercase(Locale.getDefault()),
+                style = labelStyle(),
+                color = ink.muted,
+            )
+        }
+    }
+}
+
+/**
+ * The period's listening, hour by hour.
+ *
+ * [hours] is the summary's own `hourOfDay`, so every point on this line was
+ * measured. The hours are not drawn at equal visual weight: the four a listener
+ * actually names are labelled and the rest are simply the shape between them,
+ * because twenty-four labels would be a spreadsheet.
+ */
+@Composable
+private fun HourCurve(hours: List<Long>, ink: StoryInk, modifier: Modifier = Modifier) {
+    val peak = hours.maxOrNull() ?: 0L
+    if (hours.size < 24 || peak <= 0L) return
+    val peakHour = hours.indexOf(peak)
+    val context = LocalContext.current
+    BoxWithConstraints(modifier) {
+        val tickGap = 22.dp
+        val topInset = 20.dp
+        val stepX = maxWidth / 23f
+        Canvas(Modifier.fillMaxSize()) {
+            val baseY = size.height - tickGap.toPx()
+            val plotTop = topInset.toPx()
+            fun x(i: Int) = stepX.toPx() * i
+            fun y(v: Long) = baseY - (v.toFloat() / peak.toFloat()) * (baseY - plotTop)
+            val line = Path()
+            hours.forEachIndexed { i, v ->
+                if (i == 0) line.moveTo(x(i), y(v)) else line.lineTo(x(i), y(v))
+            }
+            val area = Path()
+            area.addPath(line)
+            area.lineTo(x(hours.lastIndex), baseY)
+            area.lineTo(x(0), baseY)
+            area.close()
+            drawPath(
+                area,
+                Brush.verticalGradient(
+                    listOf(ink.accent.copy(alpha = 0.30f), Color.Transparent),
+                    startY = plotTop,
+                    endY = baseY,
+                ),
+            )
+            drawPath(
+                line,
+                ink.ink,
+                style = Stroke(width = 1.4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+            drawLine(ink.axis, Offset(0f, baseY), Offset(size.width, baseY), strokeWidth = 0.5.dp.toPx())
+            val px = x(peakHour)
+            val py = y(peak)
+            drawLine(
+                ink.axis,
+                Offset(px, py),
+                Offset(px, baseY),
+                strokeWidth = 0.75.dp.toPx(),
+            )
+            drawCircle(ink.accent, radius = 3.6.dp.toPx(), center = Offset(px, py))
+            drawCircle(
+                ink.accent.copy(alpha = 0.28f),
+                radius = 7.dp.toPx(),
+                center = Offset(px, py),
+                style = Stroke(width = 0.75.dp.toPx()),
+            )
+        }
+        listOf(0 to "12 AM", 6 to "6 AM", 12 to "12 PM", 18 to "6 PM", 23 to "11 PM").forEach { (hour, label) ->
+            Text(
+                text = label,
+                style = labelStyle(9.sp),
+                color = ink.tick,
+                maxLines = 1,
+                textAlign = when (hour) {
+                    0 -> TextAlign.Start
+                    23 -> TextAlign.End
+                    else -> TextAlign.Center
+                },
+                modifier = Modifier
+                    .width(52.dp)
+                    .offset(
+                        x = (stepX * hour - 26.dp).coerceIn(0.dp, maxWidth - 52.dp),
+                        y = maxHeight - 13.dp,
+                    ),
+            )
+        }
+        // The peak, named once, where the dot is.
+        Text(
+            text = formatHour(context, peakHour),
+            style = labelStyle(),
+            color = ink.labelStrong,
+            maxLines = 1,
+            textAlign = TextAlign.End,
+            modifier = Modifier
+                .width(64.dp)
+                .offset(
+                    x = (stepX * peakHour - 58.dp).coerceIn(0.dp, maxWidth - 64.dp),
+                    y = 0.dp,
+                ),
+        )
+    }
+}
+
 // ── The cards ───────────────────────────────────────────────────────────────
 
 @Composable
@@ -676,8 +971,24 @@ private fun ColumnScope.Genres(summary: ReplaySummary, headline: List<HeadlineRu
     val context = LocalContext.current
     val rows = summary.genreRows(STORY_ROWS)
     val lead = rows.firstOrNull() ?: return
+    val ink = storyInk()
     Headline(headline)
+    Spacer(Modifier.weight(0.5f))
+    // What the card is about, in the band the file's own note calls the middle
+    // one: how the genres divide the period, from the same minutes the rows
+    // below print, so the ring can never disagree with them.
+    val genreTotal = summary.genres.sumOf { it.ms }
+    if (genreTotal > 0L) {
+        StoryLabel(stringResource(R.string.replay_genre_mix), ink)
+        Spacer(Modifier.height(10.dp))
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            FocalGlow(ink, Modifier.size(RING_SIZE))
+            GenreRing(rows, genreTotal, ink, Modifier.size(RING_SIZE))
+        }
+    }
     Spacer(Modifier.weight(1f))
+    Hairline(ink.faint)
+    Spacer(Modifier.height(18.dp))
     Text(
         text = lead.title,
         style = MaterialTheme.typography.displayLarge,
@@ -720,7 +1031,20 @@ private fun ColumnScope.Genres(summary: ReplaySummary, headline: List<HeadlineRu
 @Composable
 private fun ColumnScope.Habits(summary: ReplaySummary, headline: List<HeadlineRun>) {
     val context = LocalContext.current
+    val ink = storyInk()
     Headline(headline)
+    Spacer(Modifier.weight(0.5f))
+    // The summary keeps a bucket per hour of the day, so this curve is measured
+    // rather than modelled: the shape is his, and the peak the dot sits on is
+    // the same hour the foot of the card names.
+    if (summary.hourOfDay.size >= 24 && summary.hourOfDay.any { it > 0L }) {
+        StoryLabel(stringResource(R.string.replay_listening_by_hour), ink)
+        Spacer(Modifier.height(10.dp))
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            FocalGlow(ink, Modifier.fillMaxWidth().height(CURVE_HEIGHT))
+            HourCurve(summary.hourOfDay, ink, Modifier.fillMaxWidth().height(CURVE_HEIGHT))
+        }
+    }
     Spacer(Modifier.weight(1f))
     if (summary.distinctAlbums > 0) {
         BigStat(grouped(summary.distinctAlbums.toLong()), stringResource(R.string.different_albums))
@@ -756,41 +1080,105 @@ private fun BigStat(value: String, label: String) {
 
 @Composable
 private fun ColumnScope.Recap(summary: ReplaySummary, headline: List<HeadlineRun>) {
+    val album = summary.albums.firstOrNull()
+    val figure = grouped(summary.minutes)
+    val ink = storyInk()
     Headline(headline)
-    Spacer(Modifier.height(20.dp))
-    RecapLine(stringResource(R.string.minutes), formatMinutes(summary.totalMs))
-    summary.songs.firstOrNull()?.let { RecapLine(stringResource(R.string.top_song), it.song.title) }
-    summary.artists.firstOrNull()?.let { RecapLine(stringResource(R.string.top_artist), it.title) }
-    summary.albums.firstOrNull()?.let { RecapLine(stringResource(R.string.top_album), it.title) }
-    summary.genres.firstOrNull()?.let { RecapLine(stringResource(R.string.top_genre), it.title) }
+    Spacer(Modifier.height(16.dp))
+    // The band: the figure the card is named after, with the record it belongs
+    // to beside it. The minutes are stated once, here, and the grid below is
+    // the four answers that are not the number.
+    Row(
+        Modifier.fillMaxWidth().height(BAND_HEIGHT),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            StoryLabel(stringResource(R.string.replay_minutes_listened), ink)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = figure,
+                // Sized off the figure rather than left to clip: a lifetime of
+                // listening is a longer number than a week's, and the card has
+                // one line to hold it in.
+                style = huge(figureSize(figure).sp).copy(
+                    letterSpacing = (figureSize(figure) * NUMERAL_TRACKING).sp,
+                    brush = Brush.verticalGradient(listOf(ink.ink, ink.inkDeep)),
+                ),
+                maxLines = 1,
+            )
+        }
+        if (album != null) {
+            Spacer(Modifier.width(18.dp))
+            Cover(
+                url = album.artworkUrl,
+                fallbackText = album.title,
+                size = COVER_SIZE,
+                shape = RoundedCornerShape(14.dp),
+                px = CARD_ART_PX,
+            )
+        }
+    }
+    Spacer(Modifier.height(24.dp))
+    Hairline(ink.faint)
+    val cells = mutableListOf<Pair<String, String>>()
+    summary.songs.firstOrNull()?.let { cells += stringResource(R.string.top_song) to it.song.title }
+    summary.artists.firstOrNull()?.let { cells += stringResource(R.string.top_artist) to it.title }
+    album?.let { cells += stringResource(R.string.top_album) to it.title }
+    summary.genres.firstOrNull()?.let {
+        cells += stringResource(R.string.top_genre) to it.title.replaceFirstChar { c -> c.titlecase(Locale.getDefault()) }
+    }
+    StatGrid(cells, ink)
     Spacer(Modifier.weight(1f))
     Text(
         text = stringResource(R.string.tap_share_for_picture),
         style = MaterialTheme.typography.bodyLarge,
-        color = Color.White.copy(alpha = 0.55f),
+        color = ink.muted,
     )
 }
 
+/**
+ * The four answers that are not the number, as a page rather than a stack.
+ *
+ * Two columns with a hairline between them, because four facts of the same kind
+ * are a table and a table is read, not scrolled past.
+ */
 @Composable
-private fun RecapLine(label: String, value: String) {
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+private fun StatGrid(rows: List<Pair<String, String>>, ink: StoryInk, modifier: Modifier = Modifier) {
+    if (rows.isEmpty()) return
+    Column(modifier.fillMaxWidth()) {
+        rows.chunked(2).forEachIndexed { index, pair ->
+            if (index > 0) Hairline(ink.faint)
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                StatCell(pair[0], ink, Modifier.weight(1f))
+                if (pair.size > 1) {
+                    Box(Modifier.width(0.5.dp).fillMaxHeight().background(ink.faint))
+                    StatCell(pair[1], ink, Modifier.weight(1f), start = 14.dp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatCell(row: Pair<String, String>, ink: StoryInk, modifier: Modifier = Modifier, start: Dp = 0.dp) {
+    Column(modifier.padding(start = start, top = 26.dp, bottom = 26.dp)) {
         Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = Color.White.copy(alpha = 0.5f),
-            modifier = Modifier.width(96.dp),
+            text = row.first.uppercase(Locale.getDefault()),
+            style = labelStyle(8.5.sp),
+            color = ink.label,
+            maxLines = 1,
         )
+        Spacer(Modifier.height(8.dp))
         Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.W700,
+            text = row.second,
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontSize = 17.sp,
+                fontWeight = FontWeight.W700,
+                letterSpacing = 0.sp,
+            ),
             color = Color.White,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -916,6 +1304,36 @@ internal val CHROME_HEIGHT = 96.dp
 
 /** How far down a chart a card goes. */
 private const val STORY_ROWS = 5
+
+/** The cards that carry a middle band, which share one backdrop and one ink. */
+private val BAND_PAGES = setOf(ReplayStoryPage.GENRES, ReplayStoryPage.HABITS, ReplayStoryPage.SUMMARY)
+
+/**
+ * How far the figure's tracking closes, as a share of its own size, so the small
+ * numeral in the ring and the huge one on the card tighten by the same amount
+ * rather than by two numbers somebody picked.
+ */
+private const val NUMERAL_TRACKING = -0.04f
+
+/** The figure's size, by how long the number is: a lifetime is longer than a week. */
+private fun figureSize(figure: String): Float = when {
+    figure.length <= 3 -> 112f
+    figure.length == 4 -> 88f
+    figure.length == 5 -> 72f
+    figure.length == 6 -> 58f
+    else -> 50f
+}
+
+/** The band the figure and its record sit in, and the record's own size. */
+private val BAND_HEIGHT = 180.dp
+private val COVER_SIZE = 124.dp
+
+/** The genre ring, and the gap it leaves between segments. */
+private val RING_SIZE = 158.dp
+private const val RING_GAP = 2.4f
+
+/** The height of the hour curve, ticks and peak label included. */
+private val CURVE_HEIGHT = 150.dp
 
 /**
  * The shape of a story card, everywhere. See [StoryFrame] for why it is fixed
