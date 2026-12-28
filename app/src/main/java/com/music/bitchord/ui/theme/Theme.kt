@@ -62,7 +62,7 @@ private fun nutaDarkColors(d: Daypart) = darkColorScheme(
     surface = Color(0xFF1D2231),
     onSurface = Color(0xFFEDF1E4),
     surfaceVariant = Color(0xFF282E40),
-    onSurfaceVariant = Color(0xFF9AA1B2),
+    onSurfaceVariant = Color(0xFFA6AEC0),
     outline = Color(0xFF353C50),
 )
 
@@ -82,15 +82,14 @@ private fun nutaAmoledColors(d: Daypart) = darkColorScheme(
     surface = Color(0xFF0B0B0E),
     onSurface = Color(0xFFEDF1E4),
     surfaceVariant = Color(0xFF17171B),
-    onSurfaceVariant = Color(0xFF9AA1B2),
+    onSurfaceVariant = Color(0xFFA6AEC0),
     outline = Color(0xFF26262C),
 )
 
 /**
- * One of the six optional looks: the four surfaces the app paints and the
- * accent it paints them with. Measured off the rendered style sheets, and
- * checked so body text on the page and secondary text on a card both stay
- * above 7:1, the same as the neutral themes.
+ * Fourteen optional looks, each with its own page, card, chip, line and accent.
+ * Secondary text uses one shared colour across the looks. It clears 7:1 on
+ * every card and 4.5:1 on every chip surface.
  */
 private class NutaStyle(
     val page: Color,
@@ -180,7 +179,7 @@ private fun nutaStyleColors(style: NutaStyle) = darkColorScheme(
     surface = style.card,
     onSurface = Color(0xFFEDF1E4),
     surfaceVariant = style.chip,
-    onSurfaceVariant = Color(0xFF9AA1B2),
+    onSurfaceVariant = Color(0xFFA6AEC0),
     outline = style.line,
 )
 
