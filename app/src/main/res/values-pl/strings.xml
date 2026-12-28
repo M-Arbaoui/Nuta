@@ -1794,4 +1794,17 @@
     <string name="connect_footer">Działa w tej samej sieci Wi-Fi lub Ethernet, przez hotspot tego telefonu i przez udostępnianie internetu przez USB. Sparowany komputer łączy się ponownie sam, nawet po restarcie lub zmianie adresu IP.</string>
     <string name="connect_download_pc">Pobierz Nuta na komputer</string>
     <string name="connect_download_pc_subtitle">Aplikacja na komputer, za darmo na GitHubie</string>
+
+    <string name="replay_artist_share">Udział jednego artysty</string>
+    <string name="replay_artist_start_all_time">Przez cały ten czas, </string>
+    <string name="replay_artist_start_year">Przez cały rok, </string>
+    <string name="replay_average_song">Przeciętna piosenka</string>
+    <string name="replay_genre_mix">Miks gatunków</string>
+    <string name="replay_listening_by_hour">Słuchanie według godziny</string>
+    <string name="replay_of_what_you_played">z %1$s, których słuchałeś</string>
+    <string name="replay_of_your_listening">twojego słuchania</string>
+    <string name="replay_plays_per_song">Odtworzenia na piosenkę</string>
+    <string name="replay_songs_end_all_time"> od pierwszego dnia.</string>
+    <string name="replay_songs_end_year"> wypełniły twój rok.</string>
+    <string name="replay_top_albums">Top %1$s albumów</string>
 </resources>

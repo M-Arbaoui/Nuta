@@ -1511,4 +1511,17 @@
     <string name="connect_footer">در همان شبکهٔ Wi-Fi یا اترنت، روی هات‌اسپات این گوشی و از طریق اشتراک اینترنت USB کار می‌کند. رایانهٔ جفت‌شده خودش دوباره وصل می‌شود، حتی پس از راه‌اندازی مجدد یا تغییر نشانی IP.</string>
     <string name="connect_download_pc">دانلود Nuta برای رایانه</string>
     <string name="connect_download_pc_subtitle">برنامهٔ دسکتاپ، رایگان در GitHub</string>
+
+    <string name="replay_artist_share">سهم یک هنرمند</string>
+    <string name="replay_artist_start_all_time">در تمام این مدت، </string>
+    <string name="replay_artist_start_year">در تمام سال، </string>
+    <string name="replay_average_song">میانگین آهنگ</string>
+    <string name="replay_genre_mix">ترکیب سبک‌ها</string>
+    <string name="replay_listening_by_hour">گوش دادن در هر ساعت</string>
+    <string name="replay_of_what_you_played">از %1$s که گوش دادید</string>
+    <string name="replay_of_your_listening">از شنیدن شما</string>
+    <string name="replay_plays_per_song">پخش به ازای هر آهنگ</string>
+    <string name="replay_songs_end_all_time"> از همان روز اول.</string>
+    <string name="replay_songs_end_year"> سال شما را پر کرد.</string>
+    <string name="replay_top_albums">برترین %1$s آلبوم</string>
 </resources>

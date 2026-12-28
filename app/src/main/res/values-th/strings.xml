@@ -1719,4 +1719,17 @@
     <string name="connect_footer">ใช้งานได้บนเครือข่าย Wi-Fi หรือ Ethernet เดียวกัน บนฮอตสปอตของโทรศัพท์เครื่องนี้ และผ่านการแชร์อินเทอร์เน็ตทาง USB PC ที่จับคู่แล้วจะเชื่อมต่อใหม่เอง แม้หลังรีสตาร์ตหรือเปลี่ยนที่อยู่ IP</string>
     <string name="connect_download_pc">ดาวน์โหลด Nuta สำหรับ PC</string>
     <string name="connect_download_pc_subtitle">แอปเดสก์ท็อป ฟรีบน GitHub</string>
+
+    <string name="replay_artist_share">สัดส่วนของศิลปินหนึ่งคน</string>
+    <string name="replay_artist_start_all_time">ตลอดเวลาที่ผ่านมา </string>
+    <string name="replay_artist_start_year">ตลอดทั้งปี </string>
+    <string name="replay_average_song">เพลงเฉลี่ย</string>
+    <string name="replay_genre_mix">สัดส่วนแนวเพลง</string>
+    <string name="replay_listening_by_hour">การฟังในแต่ละชั่วโมง</string>
+    <string name="replay_of_what_you_played">จาก %1$s ที่คุณฟัง</string>
+    <string name="replay_of_your_listening">ของการฟังของคุณ</string>
+    <string name="replay_plays_per_song">จำนวนเล่นต่อเพลง</string>
+    <string name="replay_songs_end_all_time"> ตั้งแต่วันแรก</string>
+    <string name="replay_songs_end_year"> เติมเต็มปีของคุณ</string>
+    <string name="replay_top_albums">%1$s อัลบั้มยอดนิยม</string>
 </resources>

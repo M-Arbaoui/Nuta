@@ -1742,4 +1742,17 @@
     <string name="connect_footer">यह उसी Wi-Fi या Ethernet नेटवर्क पर, इस फ़ोन के हॉटस्पॉट पर और USB टेदरिंग से काम करता है। पेयर किया गया PC रीस्टार्ट या IP पता बदलने के बाद भी अपने-आप दोबारा कनेक्ट हो जाता है।</string>
     <string name="connect_download_pc">PC के लिए Nuta डाउनलोड करें</string>
     <string name="connect_download_pc_subtitle">डेस्कटॉप ऐप, GitHub पर मुफ़्त</string>
+
+    <string name="replay_artist_share">एक कलाकार का हिस्सा</string>
+    <string name="replay_artist_start_all_time">इस पूरे समय, </string>
+    <string name="replay_artist_start_year">पूरे साल, </string>
+    <string name="replay_average_song">औसत गाना</string>
+    <string name="replay_genre_mix">शैली मिश्रण</string>
+    <string name="replay_listening_by_hour">हर घंटे की सुनवाई</string>
+    <string name="replay_of_what_you_played">%1$s में से जो आपने सुने</string>
+    <string name="replay_of_your_listening">आपकी सुनवाई का</string>
+    <string name="replay_plays_per_song">प्रति गाना प्ले</string>
+    <string name="replay_songs_end_all_time"> पहले दिन से।</string>
+    <string name="replay_songs_end_year"> ने आपका साल भर दिया।</string>
+    <string name="replay_top_albums">टॉप %1$s एल्बम</string>
 </resources>

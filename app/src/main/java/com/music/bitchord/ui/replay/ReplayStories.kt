@@ -884,7 +884,7 @@ private fun PlaysBand(summary: ReplaySummary, ink: StoryInk) {
     StoryLabel(stringResource(R.string.replay_plays_per_song), ink)
     Spacer(Modifier.height(6.dp))
     PlaysBar(
-        label = stringResource(R.string.replay_top_song_row),
+        label = stringResource(R.string.top_song),
         value = grouped(top.toLong()),
         fraction = 1f,
         ink = ink,
@@ -1311,7 +1311,7 @@ private fun ColumnScope.Recap(summary: ReplaySummary, headline: List<HeadlineRun
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            StoryLabel(stringResource(R.string.replay_minutes_listened), ink)
+            StoryLabel(stringResource(R.string.minutes_listened), ink)
             Spacer(Modifier.height(4.dp))
             Text(
                 text = figure,

@@ -1752,4 +1752,17 @@
     <string name="connect_footer">פועל באותה רשת Wi-Fi או Ethernet, בנקודה החמה של הטלפון ובשיתוף אינטרנט דרך USB. מחשב משויך מתחבר מחדש בעצמו, גם אחרי הפעלה מחדש או שינוי כתובת IP.</string>
     <string name="connect_download_pc">הורדת Nuta למחשב</string>
     <string name="connect_download_pc_subtitle">אפליקציית המחשב, בחינם ב-GitHub</string>
+
+    <string name="replay_artist_share">החלק של אמן אחד</string>
+    <string name="replay_artist_start_all_time">כל הזמן הזה, </string>
+    <string name="replay_artist_start_year">כל השנה, </string>
+    <string name="replay_average_song">שיר ממוצע</string>
+    <string name="replay_genre_mix">תמהיל ז\'אנרים</string>
+    <string name="replay_listening_by_hour">האזנה לפי שעה</string>
+    <string name="replay_of_what_you_played">מתוך %1$s שהאזנת</string>
+    <string name="replay_of_your_listening">מהאזנה שלך</string>
+    <string name="replay_plays_per_song">השמעות לשיר</string>
+    <string name="replay_songs_end_all_time"> מאז היום הראשון.</string>
+    <string name="replay_songs_end_year"> מילאו את השנה שלך.</string>
+    <string name="replay_top_albums">%1$s האלבומים המובילים</string>
 </resources>

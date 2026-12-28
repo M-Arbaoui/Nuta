@@ -1653,4 +1653,17 @@
     <string name="connect_footer">Hoạt động trên cùng mạng Wi-Fi hoặc Ethernet, qua điểm phát sóng của điện thoại này và chia sẻ kết nối qua USB. Máy tính đã ghép đôi sẽ tự kết nối lại, kể cả sau khi khởi động lại hoặc đổi địa chỉ IP.</string>
     <string name="connect_download_pc">Tải Nuta cho máy tính</string>
     <string name="connect_download_pc_subtitle">Ứng dụng máy tính, miễn phí trên GitHub</string>
+
+    <string name="replay_artist_share">Phần của một nghệ sĩ</string>
+    <string name="replay_artist_start_all_time">Suốt thời gian qua, </string>
+    <string name="replay_artist_start_year">Cả năm, </string>
+    <string name="replay_average_song">Bài hát trung bình</string>
+    <string name="replay_genre_mix">Tỷ lệ thể loại</string>
+    <string name="replay_listening_by_hour">Nghe theo giờ</string>
+    <string name="replay_of_what_you_played">trong %1$s bạn đã nghe</string>
+    <string name="replay_of_your_listening">thời gian nghe của bạn</string>
+    <string name="replay_plays_per_song">Lượt phát mỗi bài</string>
+    <string name="replay_songs_end_all_time"> từ ngày đầu tiên.</string>
+    <string name="replay_songs_end_year"> đã lấp đầy năm của bạn.</string>
+    <string name="replay_top_albums">%1$s album hàng đầu</string>
 </resources>

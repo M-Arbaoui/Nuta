@@ -1713,4 +1713,17 @@
     <string name="connect_footer">Berfungsi di jaringan Wi-Fi atau Ethernet yang sama, di hotspot ponsel ini, dan lewat tethering USB. PC yang sudah tersambung akan terhubung kembali sendiri, bahkan setelah dimulai ulang atau berganti alamat IP.</string>
     <string name="connect_download_pc">Unduh Nuta untuk PC</string>
     <string name="connect_download_pc_subtitle">Aplikasi desktop, gratis di GitHub</string>
+
+    <string name="replay_artist_share">Porsi satu artis</string>
+    <string name="replay_artist_start_all_time">Sepanjang waktu ini, </string>
+    <string name="replay_artist_start_year">Sepanjang tahun ini, </string>
+    <string name="replay_average_song">Lagu rata-rata</string>
+    <string name="replay_genre_mix">Campuran genre</string>
+    <string name="replay_listening_by_hour">Mendengarkan per jam</string>
+    <string name="replay_of_what_you_played">dari %1$s yang Anda dengarkan</string>
+    <string name="replay_of_your_listening">dari waktu mendengarkan Anda</string>
+    <string name="replay_plays_per_song">Pemutaran per lagu</string>
+    <string name="replay_songs_end_all_time"> sejak hari pertama.</string>
+    <string name="replay_songs_end_year"> mengisi tahun Anda.</string>
+    <string name="replay_top_albums">%1$s album teratas</string>
 </resources>

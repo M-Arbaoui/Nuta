@@ -1714,4 +1714,17 @@
     <string name="connect_footer">同じWi-FiまたはEthernetネットワーク、このスマートフォンのテザリング、USBテザリングで利用できます。ペア設定したPCは、再起動やIPアドレスの変更後も自動で再接続します。</string>
     <string name="connect_download_pc">PC版Nutaをダウンロード</string>
     <string name="connect_download_pc_subtitle">デスクトップアプリ（GitHubで無料）</string>
+
+    <string name="replay_artist_share">1人のアーティストの割合</string>
+    <string name="replay_artist_start_all_time">これまでのすべてで、</string>
+    <string name="replay_artist_start_year">一年を通して、</string>
+    <string name="replay_average_song">平均的な曲</string>
+    <string name="replay_genre_mix">ジャンルの内訳</string>
+    <string name="replay_listening_by_hour">時間帯別の再生</string>
+    <string name="replay_of_what_you_played">聴いた%1$sのうち</string>
+    <string name="replay_of_your_listening">再生時間のうち</string>
+    <string name="replay_plays_per_song">曲あたりの再生回数</string>
+    <string name="replay_songs_end_all_time">最初の日から。</string>
+    <string name="replay_songs_end_year">があなたの1年を彩りました。</string>
+    <string name="replay_top_albums">トップ%1$sアルバム</string>
 </resources>
