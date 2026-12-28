@@ -614,7 +614,7 @@ private fun storyInk(): StoryInk = remember(AccentRed) { StoryInk(AccentRed) }
 @Composable
 private fun labelStyle(size: TextUnit = 9.5.sp) = MaterialTheme.typography.labelSmall.copy(
     fontSize = size,
-    lineHeight = size + 2.5.sp,
+    lineHeight = (size.value + 2.5f).sp,
     letterSpacing = 1.9.sp,
     fontWeight = FontWeight.W600,
 )
