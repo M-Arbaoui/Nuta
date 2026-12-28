@@ -1748,4 +1748,17 @@
     <string name="connect_footer">Fonctionne sur le même réseau Wi-Fi ou Ethernet, sur le point d’accès de ce téléphone et en partage de connexion USB. Un PC associé se reconnecte tout seul, même après un redémarrage ou un changement d’adresse IP.</string>
     <string name="connect_download_pc">Télécharger Nuta pour PC</string>
     <string name="connect_download_pc_subtitle">L’app de bureau, gratuite sur GitHub</string>
+
+    <string name="replay_artist_share">La part d\'un artiste</string>
+    <string name="replay_artist_start_all_time">Depuis le début, </string>
+    <string name="replay_artist_start_year">Toute l\'année, </string>
+    <string name="replay_average_song">Chanson moyenne</string>
+    <string name="replay_genre_mix">Mix de genres</string>
+    <string name="replay_listening_by_hour">Écoute par heure</string>
+    <string name="replay_of_what_you_played">des %1$s que vous avez écoutées</string>
+    <string name="replay_of_your_listening">de votre écoute</string>
+    <string name="replay_plays_per_song">Écoutes par chanson</string>
+    <string name="replay_songs_end_all_time"> depuis le premier jour.</string>
+    <string name="replay_songs_end_year"> ont rempli votre année.</string>
+    <string name="replay_top_albums">Vos %1$s albums principaux</string>
 </resources>

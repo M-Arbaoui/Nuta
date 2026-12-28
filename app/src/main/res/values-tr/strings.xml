@@ -1699,4 +1699,17 @@
     <string name="connect_footer">Aynı Wi-Fi veya Ethernet ağında, bu telefonun erişim noktasında ve USB üzerinden internet paylaşımında çalışır. Eşleştirilen bilgisayar, yeniden başlatma veya IP adresi değişikliğinden sonra bile kendiliğinden yeniden bağlanır.</string>
     <string name="connect_download_pc">Bilgisayar için Nuta\'u indir</string>
     <string name="connect_download_pc_subtitle">Masaüstü uygulaması, GitHub\'da ücretsiz</string>
+
+    <string name="replay_artist_share">Bir sanatçının payı</string>
+    <string name="replay_artist_start_all_time">Bunca zaman, </string>
+    <string name="replay_artist_start_year">Yıl boyunca, </string>
+    <string name="replay_average_song">Ortalama şarkı</string>
+    <string name="replay_genre_mix">Tür karışımı</string>
+    <string name="replay_listening_by_hour">Saate göre dinleme</string>
+    <string name="replay_of_what_you_played">dinlediğin %1$s içinden</string>
+    <string name="replay_of_your_listening">dinlediklerinin</string>
+    <string name="replay_plays_per_song">Şarkı başına çalma</string>
+    <string name="replay_songs_end_all_time"> ilk günden beri.</string>
+    <string name="replay_songs_end_year"> yılını doldurdu.</string>
+    <string name="replay_top_albums">En iyi %1$s albüm</string>
 </resources>

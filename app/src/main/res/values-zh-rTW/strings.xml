@@ -1713,4 +1713,17 @@
     <string name="connect_footer">適用於相同的 Wi-Fi 或乙太網路、這支手機的熱點，以及 USB 網路共用。已配對的電腦會自動重新連線，即使重新啟動或 IP 位址變更後也一樣。</string>
     <string name="connect_download_pc">下載電腦版 Nuta</string>
     <string name="connect_download_pc_subtitle">桌面應用程式，在 GitHub 上免費取得</string>
+
+    <string name="replay_artist_share">一位藝人的佔比</string>
+    <string name="replay_artist_start_all_time">一直以來，</string>
+    <string name="replay_artist_start_year">全年，</string>
+    <string name="replay_average_song">平均歌曲</string>
+    <string name="replay_genre_mix">流派組成</string>
+    <string name="replay_listening_by_hour">依小時收聽</string>
+    <string name="replay_of_what_you_played">在你聽的 %1$s 中</string>
+    <string name="replay_of_your_listening">佔你的收聽</string>
+    <string name="replay_plays_per_song">每首歌的播放次數</string>
+    <string name="replay_songs_end_all_time"> 從第一天起。</string>
+    <string name="replay_songs_end_year"> 填滿了你這一年。</string>
+    <string name="replay_top_albums">熱門 %1$s 張專輯</string>
 </resources>

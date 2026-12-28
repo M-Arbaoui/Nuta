@@ -878,7 +878,6 @@
     <string name="replay_songs_end_all_time">since day one.</string>
     <string name="replay_songs_end_year">filled your year.</string>
     <string name="replay_top_albums">Top %1$s albums</string>
-    <string name="replay_top_song_row">Your top song</string>
     <string name="replay_empty_description">Listen a little more and Nuta will turn your history into a Replay.</string>
     <string name="replay_genre_end"> shaped your sound.</string>
     <string name="replay_genre_focus">your genres</string>
@@ -890,7 +889,6 @@
     <string name="replay_intro_start">Your </string>
     <string name="replay_listening_by_hour">Listening by hour</string>
     <string name="replay_minutes_end"> with music.</string>
-    <string name="replay_minutes_listened">Minutes listened</string>
     <string name="replay_minutes_start">You spent </string>
     <string name="replay_minutes_value">%1$s</string>
     <plurals name="replay_minutes_unit">

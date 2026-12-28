@@ -1719,4 +1719,17 @@
     <string name="connect_footer">Funciona en la misma red Wi-Fi o Ethernet, en el punto de acceso de este teléfono y mediante anclaje por USB. Un PC vinculado se vuelve a conectar solo, incluso tras reiniciarse o cambiar de dirección IP.</string>
     <string name="connect_download_pc">Descargar Nuta para PC</string>
     <string name="connect_download_pc_subtitle">La app de escritorio, gratis en GitHub</string>
+
+    <string name="replay_artist_share">La parte de un artista</string>
+    <string name="replay_artist_start_all_time">Todo este tiempo, </string>
+    <string name="replay_artist_start_year">Todo el año, </string>
+    <string name="replay_average_song">Canción media</string>
+    <string name="replay_genre_mix">Mezcla de géneros</string>
+    <string name="replay_listening_by_hour">Escucha por hora</string>
+    <string name="replay_of_what_you_played">de los %1$s que escuchaste</string>
+    <string name="replay_of_your_listening">de lo que escuchaste</string>
+    <string name="replay_plays_per_song">Reproducciones por canción</string>
+    <string name="replay_songs_end_all_time"> desde el primer día.</string>
+    <string name="replay_songs_end_year"> llenaron tu año.</string>
+    <string name="replay_top_albums">Tus %1$s álbumes principales</string>
 </resources>

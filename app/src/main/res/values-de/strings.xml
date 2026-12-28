@@ -1742,4 +1742,17 @@
     <string name="connect_footer">Funktioniert im selben WLAN- oder Ethernet-Netzwerk, über den Hotspot dieses Telefons und per USB-Tethering. Ein gekoppelter PC verbindet sich von selbst wieder, auch nach einem Neustart oder einem Wechsel der IP-Adresse.</string>
     <string name="connect_download_pc">Nuta für PC herunterladen</string>
     <string name="connect_download_pc_subtitle">Die Desktop-App, kostenlos auf GitHub</string>
+
+    <string name="replay_artist_share">Anteil eines Künstlers</string>
+    <string name="replay_artist_start_all_time">Die ganze Zeit, </string>
+    <string name="replay_artist_start_year">Das ganze Jahr, </string>
+    <string name="replay_average_song">Durchschnittlicher Song</string>
+    <string name="replay_genre_mix">Genre-Mix</string>
+    <string name="replay_listening_by_hour">Hörzeit pro Stunde</string>
+    <string name="replay_of_what_you_played">der %1$s, die du gehört hast</string>
+    <string name="replay_of_your_listening">deiner Hörzeit</string>
+    <string name="replay_plays_per_song">Aufrufe pro Song</string>
+    <string name="replay_songs_end_all_time"> seit dem ersten Tag.</string>
+    <string name="replay_songs_end_year"> dein Jahr.</string>
+    <string name="replay_top_albums">Top-%1$s-Alben</string>
 </resources>

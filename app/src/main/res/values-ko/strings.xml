@@ -1589,4 +1589,17 @@
     <string name="connect_footer">같은 Wi-Fi 또는 이더넷 네트워크, 이 휴대전화의 핫스팟, USB 테더링에서 작동합니다. 페어링한 PC는 다시 시작하거나 IP 주소가 바뀌어도 자동으로 다시 연결됩니다.</string>
     <string name="connect_download_pc">PC용 Nuta 다운로드</string>
     <string name="connect_download_pc_subtitle">데스크톱 앱, GitHub에서 무료</string>
+
+    <string name="replay_artist_share">한 아티스트의 비중</string>
+    <string name="replay_artist_start_all_time">지금까지, </string>
+    <string name="replay_artist_start_year">올해 내내, </string>
+    <string name="replay_average_song">평균 곡</string>
+    <string name="replay_genre_mix">장르 구성</string>
+    <string name="replay_listening_by_hour">시간대별 감상</string>
+    <string name="replay_of_what_you_played">들은 %1$s 중</string>
+    <string name="replay_of_your_listening">감상 시간의</string>
+    <string name="replay_plays_per_song">곡당 재생 수</string>
+    <string name="replay_songs_end_all_time"> 첫날부터.</string>
+    <string name="replay_songs_end_year">과 한 해를 함께 했어요.</string>
+    <string name="replay_top_albums">상위 %1$s개 앨범</string>
 </resources>

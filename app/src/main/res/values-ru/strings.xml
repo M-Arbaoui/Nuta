@@ -1786,4 +1786,17 @@
     <string name="connect_footer">Работает в одной сети Wi-Fi или Ethernet, через точку доступа этого телефона и через USB-модем. Сопряжённый ПК переподключается сам, даже после перезагрузки или смены IP-адреса.</string>
     <string name="connect_download_pc">Скачать Nuta для ПК</string>
     <string name="connect_download_pc_subtitle">Приложение для компьютера, бесплатно на GitHub</string>
+
+    <string name="replay_artist_share">Доля одного исполнителя</string>
+    <string name="replay_artist_start_all_time">Всё это время </string>
+    <string name="replay_artist_start_year">Весь год </string>
+    <string name="replay_average_song">Средняя песня</string>
+    <string name="replay_genre_mix">Смесь жанров</string>
+    <string name="replay_listening_by_hour">Прослушивания по часам</string>
+    <string name="replay_of_what_you_played">из %1$s, что вы слушали</string>
+    <string name="replay_of_your_listening">от вашего прослушивания</string>
+    <string name="replay_plays_per_song">Прослушиваний на песню</string>
+    <string name="replay_songs_end_all_time"> с первого дня.</string>
+    <string name="replay_songs_end_year"> наполнили ваш год.</string>
+    <string name="replay_top_albums">Топ-%1$s альбомов</string>
 </resources>
