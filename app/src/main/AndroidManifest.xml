@@ -44,6 +44,14 @@
       only lets the request reach the installer.
     -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!--
+      The glass lock-screen player's fallback route. Android 12 refuses a
+      background activity start from the playback service, so the card is drawn
+      as an overlay window instead once he has allowed it. Special permission:
+      granted from Settings, never by a dialog, and the app runs unchanged when
+      it is refused.
+    -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <!-- Reading local audio files across the device -->
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
@@ -166,6 +174,11 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:turnScreenOn="true"
             tools:targetApi="27" />
+
+        <!-- The overlay route: the same card as a system overlay window. -->
+        <service
+            android:name=".lockscreen.LockOverlayService"
+            android:exported="false" />
 
         <activity
             android:name=".MainActivity"

@@ -3,6 +3,7 @@ package com.music.bitchord.lockscreen
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 
 /**
  * Dev-only glass lock-screen player.
@@ -47,8 +48,26 @@ object LockScreenPlayer {
         return next
     }
 
+    /** Whether the system will let us draw over other apps, including the lock screen. */
+    fun canOverlay(context: Context): Boolean = runCatching { Settings.canDrawOverlays(context) }.getOrDefault(false)
+
+    /**
+     * The overlay is the route that actually survives Android 12's refusal of a
+     * background activity start, so it goes first when he has allowed it. The
+     * window route stays behind it: with no permission the old behaviour is
+     * exactly what he had, and a failed overlay start falls through to it.
+     */
+    private fun startOverlay(context: Context): Boolean {
+        if (!canOverlay(context)) return false
+        val intent = Intent(context, LockOverlayService::class.java)
+        // A plain started service: the playback service is already in the
+        // foreground, so this one is allowed to start from the background.
+        return runCatching { context.startService(intent) }.isSuccess
+    }
+
     /** Brings the player up now, whatever the lock state. */
     fun show(context: Context) {
+        if (startOverlay(context)) return
         val intent = Intent(context, LockScreenPlayerActivity::class.java)
             .addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -65,6 +84,12 @@ object LockScreenPlayer {
      */
     fun maybeShow(context: Context) {
         if (showing) return
+        // The overlay does not need the lock check to be safe: it only appears
+        // over the lock screen anyway, and it is the playback service that asks.
+        if (canOverlay(context)) {
+            show(context)
+            return
+        }
         val keyguard = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager ?: return
         if (!keyguard.isKeyguardLocked) return
         show(context)

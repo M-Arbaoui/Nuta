@@ -100,6 +100,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.DisposableEffect
+import com.music.bitchord.lockscreen.LockScreenPlayer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -1036,6 +1038,44 @@ fun SettingsScreen(
                     },
                     onClick = { AppSettings.setSmartTrackBuffering(!smartTrackBuffering) },
                 )
+            }
+            // Dev build only: the glass lock-screen player needs this one
+            // permission to draw its card over the lock screen on Android 12+.
+            // Plain words and one tap to the system page that grants it; the
+            // app behaves exactly as before if he leaves it off.
+            if (com.music.bitchord.BuildConfig.DEBUG) {
+                val lockContext = LocalContext.current
+                val lockLifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current
+                var overlayGranted by remember { mutableStateOf(LockScreenPlayer.canOverlay(lockContext)) }
+                DisposableEffect(lockLifecycle) {
+                    val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+                        if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                            overlayGranted = LockScreenPlayer.canOverlay(lockContext)
+                        }
+                    }
+                    lockLifecycle.lifecycle.addObserver(observer)
+                    onDispose { lockLifecycle.lifecycle.removeObserver(observer) }
+                }
+                val overlayTitle = "Lock screen player"
+                row(overlayTitle, "lock", "screen", "overlay", "permission", "card") {
+                    SettingsRow(
+                        icon = SfIcons.SmartButton,
+                        title = overlayTitle,
+                        subtitle = if (overlayGranted) {
+                            "Allowed. The glass card can appear over the lock screen."
+                        } else {
+                            "Allow Nuta to show its player over other apps, so the glass card can appear on the lock screen. Android opens one settings page; nothing else changes if you leave it off."
+                        },
+                        value = if (overlayGranted) "On" else "Off",
+                        onClick = {
+                            val intent = Intent(
+                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:" + lockContext.packageName),
+                            )
+                            runCatching { lockContext.startActivity(intent) }
+                        },
+                    )
+                }
             }
             val hapticFeedbackTitle = stringResource(R.string.haptic_feedback)
             row(hapticFeedbackTitle, "haptic", "vibration", "feedback", "touch", "watch") {
