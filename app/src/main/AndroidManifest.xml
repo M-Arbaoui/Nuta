@@ -150,6 +150,23 @@
           uiMode is deliberately *not* in the list: a day/night change should
           still recreate the Activity so the theme is rebuilt from resources.
         -->
+        <!--
+          The glass lock-screen player (dev build). A translucent, bottom-anchored
+          window over the keyguard: showWhenLocked lets it draw on top of the
+          lock screen and turnScreenOn wakes the phone for it, so it comes up the
+          way a music app's player does rather than as a media notification.
+        -->
+        <activity
+            android:name=".lockscreen.LockScreenPlayerActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:turnScreenOn="true"
+            tools:targetApi="27" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

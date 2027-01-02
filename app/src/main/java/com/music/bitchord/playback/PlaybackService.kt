@@ -1277,6 +1277,9 @@ class PlaybackService : MediaLibraryService() {
                 consecutiveErrorSkips = 0
             }
             if (isPlaying) registerCurrentPlay()
+            // Dev: bring up the glass lock-screen player when sound starts while
+            // the phone is locked. It does nothing when the device is unlocked.
+            if (isPlaying) com.music.bitchord.lockscreen.LockScreenPlayer.maybeShow(this@PlaybackService)
             // Nothing to read ahead for while paused, and a pause is often
             // the last thing that happens before the process goes idle.
             if (isPlaying) prefetchAround(exoPlayer) else cancelPrefetch()

@@ -1,0 +1,36 @@
+name: Nuta Dev (lock screen test)
+
+# A Dev build to try on the phone: no release, no tag, nothing signed with the
+# release key. arm64 only, because his phone is a Galaxy A33 and a four-ABI
+# artifact is 340 MB to download for one file.
+on:
+  push:
+    branches: [lockscreen-dev]
+  workflow_dispatch:
+
+jobs:
+  build-dev-debug:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+      - name: local.properties
+        run: |
+          echo "LASTFM_API_KEY=" > local.properties
+          echo "LASTFM_SECRET=" >> local.properties
+          echo "LISTEN_TOGETHER_SERVER=" >> local.properties
+          echo "ADDON_AUTH_SERVER=" >> local.properties
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+      - name: Build Nuta Dev
+        run: ./gradlew assembleDevDebug -Pandroid.injected.build.abi=arm64-v8a
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuta-dev-debug-arm64
+          path: app/build/outputs/apk/dev/debug/*.apk
